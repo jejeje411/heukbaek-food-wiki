@@ -1,0 +1,12 @@
+---
+description: 흑백요리사 위키의 로컬 개발과 기존 시안 유지
+alwaysApply: true
+---
+
+작업 전에 루트의 AGENTS.md와 README.md를 읽으세요.
+
+src/에 있는 최신 페이지형 시안을 기반으로 로컬에서 작업합니다. 표지, 전체 상세 화면, 흑백 디자인, 요리 및 셰프 연결, 노션 출처를 유지하세요.
+
+실행은 npm run dev, 검사는 npm run check, 배포 파일 생성은 npm run build입니다. 사용자 요청에 필요한 범위만 바꾸고 검증하세요.
+
+사용자는 jejeje411/heukbaek-food-wiki 공개 저장소와 GitHub Pages 배포를 승인했습니다. tools/github.mjs의 프로젝트 전용 로그인으로 작업하세요. 기본 인증이 BM 계정일 수 있으므로 업로드 전에 확인하고, 전역 인증 설정은 바꾸지 마세요.

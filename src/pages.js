@@ -1,0 +1,127 @@
+(() => {
+  'use strict';
+  const DATA=window.WIKI_DATA, archive=window.WikiArchive;
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dishes=new Map(DATA.dishes.map(d=>[d.id,d])), chefs=new Map(DATA.chefs.map(c=>[c.id,c]));
+  const snapshots={dishes:{...archive.snapshot(),mode:'dishes'},chefs:{...archive.snapshot(),mode:'chefs',team:'white'}};
+  const views=['welcomePage','archive','gamesPage','behindPage','detailDialog','aboutDialog'];
+  let currentRoute='',renderedURL='';
+  try{history.scrollRestoration='manual';}catch{}
+  function parse(){
+    let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash);}catch{}
+    const parts=hash.split('/'),type=parts[0]||'home';
+    return{type,id:parts[1],team:['black','white'].includes(parts[2])?parts[2]:undefined,hash:'#'+(hash||'home')};
+  }
+  function remember(){
+    const route=parse();
+    const next={...(history.state||{}),wiki:true,index:Number(history.state?.index)||0,scroll:window.scrollY};
+    if(route.type==='dishes'||route.type==='chefs'){
+      next.archiveState=archive.snapshot();snapshots[route.type]={...next.archiveState};
+    }
+    history.replaceState(next,'',location.href);
+  }
+  function go(hash,options={}){
+    if(!hash.startsWith('#'))hash='#'+hash;
+    if(hash===parse().hash){
+      if(hash==='#dishes'||hash==='#chefs')scrollArchive();else window.scrollTo(0,0);
+      return;
+    }
+    remember();
+    const next={wiki:true,index:(Number(history.state?.index)||0)+1,anchor:options.anchor||null};
+    history.pushState(next,'',hash);renderRoute({anchor:options.anchor});
+  }
+  function back(){
+    if(history.state?.wiki&&history.state.index>0)history.back();
+    else go(parse().type==='chef'?'chefs':'dishes',{anchor:'archive'});
+  }
+  function scrollArchive(){
+    const node=$('#archive');if(node.hidden)return;
+    window.scrollTo(0,Math.max(0,node.getBoundingClientRect().top+window.scrollY-110));
+  }
+  function updateNavigation(){
+    const t=parse().type,mode=t==='dish'?'dishes':t==='chef'?'chefs':t;
+    $$('.main-nav button').forEach(b=>{
+      const value=b.dataset.mode||b.dataset.view||(b.id==='aboutButton'?'about':'');
+      const active=value===mode;b.classList.toggle('active',active);
+      if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    });
+  }
+  function arrangeDish(){
+    const body=$('#dialogBody'),photo=body.querySelector('.detail-photo'),credit=body.querySelector('.photo-credit');
+    const summary=body.querySelector('.detail-summary'),facts=body.querySelector('.detail-facts,.detail-pending');
+    const overview=document.createElement('div');overview.className='dish-overview'+(photo?'':' without-photo');
+    if(photo){const figure=document.createElement('figure');figure.className='dish-photo-column';figure.append(photo);if(credit)figure.append(credit);overview.append(figure);}
+    const info=document.createElement('div');info.className='dish-facts-column';if(summary)info.append(summary);if(facts)info.append(facts);overview.append(info);
+    body.insertBefore(overview,body.querySelector('.detail-section,.detail-actions'));
+  }
+  function notFound(){
+    $('#detailDialog').hidden=false;$('#detailDialog').dataset.team='white';
+    $('#dialogBody').innerHTML='<h1 id="detailTitle" tabindex="-1">기록을 찾을 수 없어요.</h1><p>목록에서 요리를 다시 골라주세요.</p><a class="page-inline-link" href="#dishes">요리 목록 보기 ↗</a>';
+    $('#dialogContext').textContent='요리 위키';document.title='기록 찾기 | 흑백요리사 요리 위키';
+  }
+  function renderRoute({restore=false,anchor=null}={}){
+    const route=parse();currentRoute=route.hash;renderedURL=location.href;
+    views.forEach(id=>$('#'+id).hidden=true);$('.hero').hidden=true;
+    document.body.style.overflow='';delete document.body.dataset.detailTeam;
+    document.body.classList.remove('chef-mode');
+    document.body.dataset.view=['dish','chef'].includes(route.type)?'detail':route.type==='dishes'||route.type==='chefs'?'archive':route.type;
+    let focus;
+    if(route.type==='home'){
+      $('#welcomePage').hidden=false;focus=$('#welcomeTitle');document.title='흑백요리사 요리 위키';
+    }else if(route.type==='dishes'||route.type==='chefs'){
+      $('#archive').hidden=false;$('.hero').hidden=route.type==='chefs';
+      const old=restore&&history.state?.archiveState?.mode===route.type?history.state.archiveState:snapshots[route.type];
+      archive.apply({...old,mode:route.type});focus=route.type==='dishes'?$('#heroTitle'):$('#archiveTitle');
+      document.title=(route.type==='dishes'?'요리 기록':'셰프 노트')+' | 흑백요리사 요리 위키';
+    }else if(route.type==='dish'){
+      const d=dishes.get(route.id);$('#detailDialog').hidden=false;
+      if(d){archive.openDish(route.id,route.team);arrangeDish();const team=route.team||d.team;document.body.dataset.detailTeam=team;
+        $('#detailListLink').href='#dishes';$('#detailListLink').textContent='요리 목록 보기 ↗';document.title=d.title+' | 흑백요리사 요리 위키';
+      }else notFound();focus=$('#detailTitle');
+    }else if(route.type==='chef'){
+      const c=chefs.get(route.id);$('#detailDialog').hidden=false;
+      if(c){archive.openChef(route.id);document.body.dataset.detailTeam=c.team;
+        $('#detailListLink').href='#chefs';$('#detailListLink').textContent='셰프 목록 보기 ↗';document.title=c.name+' 셰프 | 흑백요리사 요리 위키';
+      }else notFound();focus=$('#detailTitle');
+    }else if(route.type==='games'||route.type==='behind'){
+      $('#'+(route.type==='games'?'gamesPage':'behindPage')).hidden=false;
+      focus=$('#'+(route.type==='games'?'gamesTitle':'behindTitle'));
+      document.title=(route.type==='games'?'게이밍':'개발자 비하인드')+' | 흑백요리사 요리 위키';
+    }else if(route.type==='about'){
+      $('#aboutDialog').hidden=false;focus=$('#aboutTitle');document.title='프로그램 소개 | 흑백요리사 요리 위키';
+    }else{
+      history.replaceState({...history.state,wiki:true},'','#home');renderRoute();return;
+    }
+    updateNavigation();
+    requestAnimationFrame(()=>{
+      if(focus){focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});}
+      if(restore&&Number.isFinite(history.state?.scroll))window.scrollTo(0,history.state.scroll);
+      else if(anchor==='archive')scrollArchive();else window.scrollTo(0,0);
+    });
+  }
+  document.addEventListener('click',e=>{
+    if(e.button!==0)return;
+    const target=e.target;
+    if(target.closest('#skipMain')){e.preventDefault();const h=$('main section:not([hidden]) h1,main section:not([hidden]) h2')||$('#mainContent');h.setAttribute('tabindex','-1');h.focus();h.scrollIntoView({block:'start'});return;}
+    const link=target.closest('a');if(link&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;
+    let hash,options={};
+    const dish=target.closest('[data-open-dish]'),chef=target.closest('[data-open-chef]'),mode=target.closest('[data-mode]'),view=target.closest('button[data-view]');
+    if(target.closest('[data-go-back]')){e.preventDefault();e.stopImmediatePropagation();back();return;}
+    if(dish){const id=dish.dataset.openDish,d=dishes.get(id);hash='#dish/'+id+'/'+(dish.closest('[data-team]')?.dataset.team||d?.team||'white');}
+    else if(chef)hash='#chef/'+chef.dataset.openChef;
+    else if(mode){hash='#'+mode.dataset.mode;options.anchor='archive';}
+    else if(view)hash='#'+view.dataset.view;
+    else if(target.closest('#homeLink'))hash='#home';
+    else if(target.closest('#aboutButton'))hash='#about';
+    else if(link&&/^#(?:home|dishes|chefs|dish\/|chef\/|games|behind|about)/.test(link.getAttribute('href')||'')){
+      hash=link.getAttribute('href');if((hash==='#dishes'||hash==='#chefs')&&!target.closest('#enterWiki'))options.anchor='archive';
+    }
+    if(hash){e.preventDefault();e.stopImmediatePropagation();go(hash,options);}
+  },true);
+  const onHistory=()=>{if(location.href!==renderedURL)renderRoute({restore:true});};
+  window.addEventListener('popstate',onHistory);window.addEventListener('hashchange',onHistory);
+  document.addEventListener('wiki:archive-render',updateNavigation);
+  if(!history.state?.wiki)history.replaceState({wiki:true,index:0,scroll:0},'',location.hash||'#home');
+  renderRoute();
+})();

@@ -1,0 +1,16 @@
+{
+  "name": "heukbaek-food-wiki",
+  "version": "1.0.0",
+  "private": true,
+  "description": "흑백요리사 요리 위키의 로컬 Cursor 프로젝트",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node tools/serve.mjs src --port 5180",
+    "check": "node tools/check.mjs",
+    "build": "node tools/build.mjs",
+    "preview": "node tools/serve.mjs dist --port 4180",
+    "github:login": "node tools/github.mjs login",
+    "github:status": "node tools/github.mjs status"
+  }
+}

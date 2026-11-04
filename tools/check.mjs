@@ -1,0 +1,45 @@
+import { readFile, access, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
+
+export const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const sourceRoot = path.join(projectRoot, 'src');
+
+export async function check() {
+  const html = await readFile(path.join(sourceRoot, 'index.html'), 'utf8');
+  const scriptNames = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1]);
+  if (scriptNames.join(',') !== 'data.js,app.js,extras.js,pages.js') {
+    throw new Error('기존 화면에 필요한 스크립트와 로딩 순서를 확인하세요.');
+  }
+  for (const name of scriptNames) {
+    new Script(await readFile(path.join(sourceRoot, name), 'utf8'), { filename: name });
+  }
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const value = match[1];
+    if (/^(?:https?:|data:|#)/.test(value)) continue;
+    if (value.startsWith('/')) throw new Error(`상대 경로가 필요합니다: ${value}`);
+    await access(path.join(sourceRoot, value));
+  }
+  const serialized = await readFile(path.join(sourceRoot, 'data.js'), 'utf8');
+  const prefix = 'window.WIKI_DATA = ';
+  if (!serialized.startsWith(prefix)) throw new Error('요리 데이터 형식을 확인하세요.');
+  const data = JSON.parse(serialized.slice(prefix.length).trim().replace(/;$/, ''));
+  if (!data.dishes?.length || !data.chefs?.length) throw new Error('요리 또는 셰프 데이터가 없습니다.');
+  const photos = new Set(data.dishes.map(d => d.photo).filter(Boolean));
+  for (const photo of photos) {
+    const file = path.resolve(sourceRoot, photo);
+    if (!file.startsWith(sourceRoot + path.sep)) throw new Error(`이미지 경로 오류: ${photo}`);
+    if (!(await stat(file)).isFile()) throw new Error(`이미지가 없습니다: ${photo}`);
+  }
+  for (const id of ['welcomePage', 'enterWiki', 'archive', 'detailDialog', 'gamesPage', 'behindPage']) {
+    if (!html.includes(`id="${id}"`)) throw new Error(`필수 화면이 없습니다: ${id}`);
+  }
+  if (/<dialog\b/i.test(html)) throw new Error('요리와 셰프는 전체 상세 페이지를 사용합니다.');
+  console.log(`확인 완료: 요리 기록 ${data.dishes.length}개, 셰프 ${data.chefs.length}명, 이미지 파일 ${photos.size}개`);
+  return data;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await check();
+}
