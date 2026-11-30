@@ -4,8 +4,8 @@
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dishes=new Map(DATA.dishes.map(d=>[d.id,d])), chefs=new Map(DATA.chefs.map(c=>[c.id,c]));
-  const snapshots={dishes:{...archive.snapshot(),mode:'dishes'},chefs:{...archive.snapshot(),mode:'chefs',team:'white'}};
-  const views=['welcomePage','archive','gamesPage','behindPage','detailDialog','aboutDialog'];
+  const snapshots={dishes:{...archive.snapshot(),mode:'dishes'},chefs:{...archive.snapshot(),mode:'chefs',team:'all'}};
+  const views=['welcomePage','archive','roundsPage','gamesPage','behindPage','detailDialog','aboutDialog'];
   let currentRoute='',renderedURL='';
   try{history.scrollRestoration='manual';}catch{}
   function parse(){
@@ -86,6 +86,8 @@
       if(c){archive.openChef(route.id);document.body.dataset.detailTeam=c.team;
         $('#detailListLink').href='#chefs';$('#detailListLink').textContent='셰프 목록 보기 ↗';document.title=c.name+' 셰프 | 흑백요리사 요리 위키';
       }else notFound();focus=$('#detailTitle');
+    }else if(route.type==='rounds'){
+      $('#roundsPage').hidden=false;window.WikiCompetition.renderRounds(route.id,route.hash.split('/')[2]);focus=$('#roundsTitle');document.title='대진 및 생존 기록 | 흑백요리사 요리 위키';
     }else if(route.type==='games'||route.type==='behind'){
       $('#'+(route.type==='games'?'gamesPage':'behindPage')).hidden=false;
       focus=$('#'+(route.type==='games'?'gamesTitle':'behindTitle'));
@@ -95,7 +97,7 @@
     }else{
       history.replaceState({...history.state,wiki:true},'','#home');renderRoute();return;
     }
-    updateNavigation();
+    updateNavigation();window.WikiCompetition.stripNotion();
     requestAnimationFrame(()=>{
       if(focus){focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});}
       if(restore&&Number.isFinite(history.state?.scroll))window.scrollTo(0,history.state.scroll);
@@ -158,7 +160,7 @@
     else if(target.closest('#homeLink'))hash='#home';
     else if(target.closest('#enterWiki')){e.preventDefault();e.stopImmediatePropagation();openCover();return;}
     else if(target.closest('#aboutButton'))hash='#about';
-    else if(link&&/^#(?:home|dishes|chefs|dish\/|chef\/|games|behind|about)/.test(link.getAttribute('href')||'')){
+    else if(link&&/^#(?:home|dishes|chefs|dish\/|chef\/|rounds(?:\/|$)|games|behind|about)/.test(link.getAttribute('href')||'')){
       hash=link.getAttribute('href');if((hash==='#dishes'||hash==='#chefs')&&!target.closest('#enterWiki'))options.anchor='archive';
     }
     if(hash){e.preventDefault();e.stopImmediatePropagation();go(hash,options);}
@@ -169,4 +171,5 @@
   document.addEventListener('wiki:archive-render',updateNavigation);
   if(!history.state?.wiki)history.replaceState({wiki:true,index:0,scroll:0},'',location.hash||'#home');
   renderRoute();
+  new MutationObserver(()=>window.WikiCompetition.stripNotion()).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
 })();

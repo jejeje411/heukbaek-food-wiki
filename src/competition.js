@@ -1,0 +1,115 @@
+(() => {
+  'use strict';
+  const data=window.WIKI_DATA;
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm=v=>String(v??'').replace(/\s|[()]/g,'');
+  const clean=v=>String(v??'').replace(/\s*\(팀장[^)]*\)|\s*\(팀\)/g,'').trim();
+  const sheet='';
+  const roster='https://m.namu.moe/w/'+encodeURIComponent('흑백요리사: 요리 계급 전쟁(시즌 2)')+'/'+encodeURIComponent('참가자');
+  // Season 1 names: team collection. Season 2: public participant roster.
+  const black1=[
+    ['나폴리 맛피아','권성준'],['요리하는 돌아이','윤남노'],['이모카세 1호','김미령'],['트리플 스타','강승원'],['급식 대가','이미영'],['만찢남','조광효'],['반찬 셰프','송하슬람'],['철가방 요리사','임태훈'],['불꽃 남자','박성우'],['중식 여신','박은영'],['히든 천재','김태성'],['간귀','현상욱'],['고기 깡패','데이비드 리'],['셀럽의 셰프','임희원'],['승우아빠','목진화'],['야키토리왕','김병묵','야끼토리왕'],['영탉','오준탁'],['원투쓰리','배경준'],['장사천재 조사장','조서형'],['키친 갱스터','박지영']
+  ];
+  const black2=[
+    ['술 빚는 윤주모','윤나라'],['서울 엄마','우정욱'],['뉴욕에 간 돼지곰탕','옥동식'],['4평 외톨이','김상훈'],['쓰리스타 킬러','안진호'],['아기 맹수','김시현'],['요리괴물','이하성'],['프렌치 파파','타미 리 (이동준)'],['중식 마녀','이문정'],['삐딱한 천재','이찬양'],['바베큐연구소장','유용욱'],['키친 보스','김호윤'],['반찬술사','김시연'],['칼마카세','신현도'],['무쇠팔','박주성'],['유행왕','김훈'],['안녕 봉주르','고효일 (마티유 몰스)'],['천생연분','박가람'],['부채도사','김태우']
+  ];
+  const labels={1:[['1','1R 흑수저 결정전'],['2','2R 흑백 대전'],['3','3R 팀전'],['revival','패자부활전'],['4a','4R 레스토랑'],['5a','5-1R 인생을 요리하라'],['5b','5-2R 요리 지옥'],['6','결승']],2:[['1','1R 결정전'],['2','2R 흑백 대전'],['3','3R 팀전'],['revival','패자부활전'],['4a','4-1R 연합전'],['4b','4-2R 사생전'],['5a','5R 요리 천국'],['5b','5R 요리 지옥'],['6','결승']]};
+  const unique=xs=>[...new Map(xs.map(x=>[x.season+'|'+x.id,x])).values()];
+  const list=unique(data.dishes);
+  const source=(url,label='출처')=>url&&!/notion\.(?:com|so)/i.test(url)?'<a class="inline-source" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':'';
+  const row=(d,label)=>d.factRows?.find(f=>f.label===label);
+  function matches(c,name){return [c.name,c.nickname,...(c.aliases||[])].filter(Boolean).some(a=>norm(a)===norm(clean(name)));}
+  function chefFor(name,season){return data.chefs.find(c=>c.season===season&&matches(c,name));}
+  const nameList=d=>{
+    const names=[...d.chefs.map(clean)];
+    // The archived team-composition field explicitly lists the participants.
+    const group=row(d,'팀 구성')?.text?.split(/\/\s*상대/)[0]||'';
+    if(group&&!/\d인 팀/.test(group)){
+      const members=group.replace(/^[^:：]*[:：]\s*/,'').replace(/백수저|흑수저|의 연합/g,'').replace(/\s*\(최현석 팀에서 방출된 3인\)/g,'');
+      names.push(...members.split(/,|과\s+|와\s+/).map(clean));
+    }
+    return names;
+  };
+  function records(c){return unique(data.dishes.filter(d=>d.season===c.season&&(c.dishes?.includes(d.id)||nameList(d).some(n=>matches(c,n)))));}
+  function lastRecord(c){return records(c).sort((a,b)=>labels[c.season].findIndex(x=>x[0]===a.roundKey)-labels[c.season].findIndex(x=>x[0]===b.roundKey)).at(-1);}
+  const restaurantEliminations=new Set(['이미영','송하슬람','조광효','임태훈','이영숙','남정석','안유성']);
+  function eliminated(c,k,ds){
+    if(c.season===1&&k==='4a')return restaurantEliminations.has(c.name);
+    if(!['1','2','revival','4b','5b','6'].includes(k))return false;
+    const last=ds.at(-1);
+    return !!last&&/탈락/.test(last.result||'')&&!/추가 생존|추가생존|슈퍼패스|패자부활전 진출/.test(last.result||'');
+  }
+  for(const [season,rosterRows] of [[1,black1],[2,black2]]){
+    rosterRows.forEach(([nickname,name,...extra],i)=>{
+      const aliases=[nickname,name,nickname+' '+name,nickname+'('+name+')',...extra];
+      const old=data.chefs.find(c=>c.season===season&&c.team==='black'&&c.name===name);
+      const c=old||{id:'s'+season+'-black-'+(i+1),name,season,team:'black',hidden:false,html:'',dishes:[],url:season===1?sheet:roster,generated:true};
+      c.nickname=nickname;c.aliases=[...new Set([...(c.aliases||[]),...aliases])];c.nameSource=season===1?sheet:roster;
+      if(!old)data.chefs.push(c);
+    });
+  }
+  // Complete season 1 white roster from the documented individual match records.
+  for(const d of data.dishes.filter(d=>d.season===1&&d.team==='white'&&d.roundKey==='2')){
+    const name=d.chefs[0]; if(chefFor(name,1))continue;
+    data.chefs.push({id:'s1-white-'+d.id,name,season:1,team:'white',hidden:false,html:'',dishes:[],generated:true,url:d.url});
+  }
+  for(const c of data.chefs){
+    c.dishes=records(c).map(d=>d.id);
+    if(c.generated){const d=lastRecord(c);c.finalRound=labels[c.season].find(x=>x[0]===d?.roundKey)?.[1]||'';c.final=d?('마지막 확인: '+c.finalRound):'경연 기록 준비 중';if(d&&['2','revival','5b','6'].includes(d.roundKey)&&/탈락|우승/.test(d.result||''))c.final=c.finalRound+' / '+d.result;if(d&&c.season===1&&d.roundKey==='4a'&&restaurantEliminations.has(c.name))c.final='4R 레스토랑 미션 탈락';}
+  }
+  const display=c=>c.nickname||c.name;
+  const chefLink=(name,season)=>{const c=chefFor(name,season);return c?'<a class="round-chef-link" href="#chef/'+c.id+'">'+esc(display(c))+'</a>':esc(clean(name));};
+  const dishLink=d=>'<a class="round-dish-link" href="#dish/'+d.id+'/'+d.team+'">'+esc(d.title)+'</a>';
+  const roundHref=(s,k)=>'#rounds/'+s+'/'+k;
+  const matchMap=new Map(), pairGroups=new Map();
+  function setPair(s,k,a,b){if(!a||!b||a.id===b.id||matchMap.has(a.id)||matchMap.has(b.id))return;matchMap.set(a.id,b);matchMap.set(b.id,a);const key=s+'|'+k;const arr=pairGroups.get(key)||[];arr.push([a,b]);pairGroups.set(key,arr);}
+  for(const s of [1,2]){
+    const round=data.dishes.filter(d=>d.season===s&&d.roundKey==='2');
+    for(const a of round.filter(d=>d.team==='black')){
+      const opponent=norm(row(a,'대결 상대')?.text||a.note);
+      const candidates=round.filter(d=>d.team==='white'&&norm(d.chefs[0])&&opponent.includes(norm(d.chefs[0])));
+      if(candidates.length===1)setPair(s,'2',a,candidates[0]);
+    }
+    const final=list.filter(d=>d.season===s&&d.roundKey==='6');if(final.length===2)setPair(s,'6',...final);
+  }
+  const sudden=list.filter(d=>d.season===2&&d.roundKey==='4b');
+  for(const a of sudden){const candidates=sudden.filter(b=>b!==a&&b.chefs[0]&&norm(a.result).includes(norm(b.chefs[0])));if(candidates.length===1)setPair(2,'4b',a,candidates[0]);}
+  // Teams are matched by their explicitly recorded contest order, not by chef elimination.
+  for(const s of [1,2]){const black=list.filter(d=>d.season===s&&d.roundKey==='3'&&d.team==='black'),white=list.filter(d=>d.season===s&&d.roundKey==='3'&&d.team==='white');if(black.length===white.length)black.forEach((a,i)=>setPair(s,'3',a,white[i]));}
+  const criteria=(s,k)=>k==='2'?'지정 재료로 1대1 대결, 블라인드 시식':k==='3'?'팀별 요리 대결 및 팀 결과':k==='revival'?'패자부활 미션의 생존자 선발':k==='4a'?(s===1?'레스토랑 운영 및 매출 비교':'2인 연합 요리 및 심사') : k==='4b'?'연합전 이후 1대1 사생전':k==='5a'?(s===1?'인생 요리, 두 심사위원의 점수 합산':'무한 요리 천국, 요리별 심사 점수'):k==='5b'?'차수별 요리 미션, 탈락자 결정':k==='6'?'최종 미션 및 심사 결과':'자유 요리 심사 및 생존자 선발';
+  function bars(c){return labels[c.season].map(([k])=>{const ds=records(c).filter(d=>d.roundKey===k);return '<span class="'+(eliminated(c,k,ds)?'last':ds.length?'alive':'')+'"></span>';}).join('');}
+  function profile(c){
+    const ds=records(c),last=Math.max(-1,...ds.map(d=>labels[c.season].findIndex(x=>x[0]===d.roundKey)));
+    return '<section class="detail-section round-profile"><h3>라운드별 요리와 생존 기록</h3><p>확보된 요리 및 결과 기준으로 표시합니다. 팀 요리에는 해당 팀 참가 기록을 함께 표시합니다.</p><div class="round-profile-grid">'+labels[c.season].map(([k,label],i)=>{
+      const entries=ds.filter(d=>d.roundKey===k);
+      const out=entries.length&&eliminated(c,k,entries);
+      return '<div class="round-profile-cell '+(out||!entries.length&&i>last?'round-muted':'')+'"><a class="round-stage-link" href="'+roundHref(c.season,k)+'">'+esc(label)+'</a>'+(out?'<strong class="round-eliminated">탈락</strong>':'')+ (entries.length?entries.map(d=>'<div class="round-profile-entry">'+dishLink(d)+'<small>'+esc(d.result||'결과 확인 필요')+'</small></div>').join(''):'<small>'+(i>last?'이후 요리 기록 없음':'출전 기록 없음')+'</small>')+'</div>';
+    }).join('')+'</div></section>';
+  }
+  function dishSections(d){
+    const prose=(d.sections||[]).filter(s=>!s.title.includes('한 줄')&&!/실제 요리|레시피/.test(s.title));
+    const description=prose.filter(s=>/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
+    const other=prose.filter(s=>!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
+    // Only existing, explicitly attributed commentary is shown in the judge section.
+    const reaction=other.filter(p=>/(백종원|안성재|심사위원)/.test(p.text)&&/평가|극찬|칭찬|지적|아쉽|느꼈|맛이|맛을|식감|풍미|선택|점수|표를|투표|심사/.test(p.text));
+    const story=other.filter(p=>!reaction.includes(p));
+    const section=(title,body)=>'<section class="detail-section"><h3>'+title+'</h3>'+body+'</section>';
+    const paras=a=>a.map(p=>'<p>'+p.html+'</p>').join('');
+    const rival=matchMap.get(d.id);
+    const res=row(d,'경연 결과');
+    return section('미션과 평가 방식','<p>'+esc(d.round)+' / '+esc(d.episode||'회차 확인 필요')+'</p><p>'+esc(criteria(d.season,d.roundKey))+' '+source(d.roundSource||d.url)+'</p><a class="round-stage-link" href="'+roundHref(d.season,d.roundKey)+'">이 라운드 전체 대진과 결과 보기</a>')+
+      section('설명과 재료',paras(description)||'<p>'+esc(d.ingredients||'상세 재료 확인 필요')+'</p>')+
+      section('요리에 담긴 서사와 방송 장면',paras(story)||'<p class="round-empty">별도로 확인된 서사 기록이 아직 없어요.</p>')+
+      section('심사위원 반응과 평가',paras(reaction)||'<p class="round-empty">구체적인 심사평은 현재 수집 자료에서 확인되지 않았어요.</p>')+
+      section('경연 결과','<p>'+(res?.html||esc(d.result||'결과 확인 필요'))+'</p>'+(rival?'<div class="related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'결과 확인 필요')+'</small></div>':''));
+  }
+  function matchCard(d){return '<article class="match-card" data-team="'+d.team+'">'+(d.photo?'<a href="#dish/'+d.id+'/'+d.team+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="eyebrow">시즌 '+d.season+' / '+esc(d.episode||'회차 확인 필요')+'</div>'+dishLink(d)+'<p>'+[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))].map(c=>chefLink(c.name,c.season)).join(', ')+'</p><strong>'+esc(d.result||'결과 확인 필요')+'</strong></div></article>';}
+  function renderRounds(s,k){
+    s=Number(s)===1?1:2;k=labels[s].some(x=>x[0]===k)?k:'2';
+    const records=list.filter(d=>d.season===s&&d.roundKey===k),pairs=pairGroups.get(s+'|'+k)||[],paired=new Set(pairs.flat().map(d=>d.id));
+    const label=labels[s].find(x=>x[0]===k)[1];
+    document.querySelector('#roundsContent').innerHTML='<div class="round-tabs" aria-label="시즌 선택">'+[1,2].map(n=>'<a class="'+(n===s?'active':'')+'" href="'+roundHref(n,k)+'">시즌 '+n+'</a>').join('')+'</div><nav class="round-tabs round-stage-tabs" aria-label="라운드 선택">'+labels[s].map(([key,text])=>'<a class="'+(key===k?'active':'')+'" href="'+roundHref(s,key)+'">'+esc(text)+'</a>').join('')+'</nav><h2>'+esc(label)+'</h2><p>'+esc(criteria(s,k))+'</p><p class="round-empty">기존 수집 자료 기준. 팀전 및 재심사, 추가 생존은 기록된 결과를 그대로 표시합니다.</p>'+pairs.map(([a,b])=>'<div class="match-pair">'+matchCard(a)+'<div class="match-vs">VS</div>'+matchCard(b)+'</div>').join('')+(records.some(d=>!paired.has(d.id))?'<div class="match-grid">'+records.filter(d=>!paired.has(d.id)).map(matchCard).join('')+'</div>':'')+(records.length?'':'<p>아직 등록된 기록이 없어요.</p>')+'<h2 class="round-roster-title">셰프별 라운드 기록</h2><div class="round-roster">'+data.chefs.filter(c=>c.season===s).map(c=>{const entries=records.filter(d=>c.dishes.includes(d.id));const has=entries.length>0;return '<div class="round-roster-card '+(!has?'round-muted':'')+'" data-team="'+c.team+'">'+chefLink(c.name,s)+'<div>'+ (has?entries.map(d=>dishLink(d)).join(''):'<small>이 라운드 요리 기록 없음</small>')+'</div></div>';}).join('')+'</div>';
+  }
+  function stripNotion(root=document){for(const a of root.querySelectorAll('a[href]')){if(!/https?:\/\/([^/]*\.)?notion\.(com|so)(?:\/|$)/i.test(a.getAttribute('href')||''))continue;if(a.classList.contains('primary')||a.classList.contains('source-link')||a.classList.contains('profile-source')||a.classList.contains('inline-source')||/^(노션|팀 노션|원본 노션|원문|출처|자료 출처|사진 출처|문제 출처)/.test(a.textContent.trim()))a.remove();else a.replaceWith(document.createTextNode(a.textContent));}}
+  window.WikiCompetition={chefFor,display,profile,bars,dishSections,renderRounds,stripNotion,matchMap,pairGroups};
+})();

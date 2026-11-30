@@ -1,15 +1,15 @@
 import { readFile, access, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Script } from 'node:vm';
+import { Script, createContext } from 'node:vm';
 
 export const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const sourceRoot = path.join(projectRoot, 'src');
 
 export async function check() {
   const html = await readFile(path.join(sourceRoot, 'index.html'), 'utf8');
-  const scriptNames = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1]);
-  if (scriptNames.join(',') !== 'data.js,app.js,extras.js,pages.js') {
+  const scriptNames = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1].split(/[?#]/,1)[0]);
+  if (scriptNames.join(',') !== 'data.js,competition.js,app.js,extras.js,pages.js') {
     throw new Error('기존 화면에 필요한 스크립트와 로딩 순서를 확인하세요.');
   }
   for (const name of scriptNames) {
@@ -27,13 +27,18 @@ export async function check() {
   if (!serialized.startsWith(prefix)) throw new Error('요리 데이터 형식을 확인하세요.');
   const data = JSON.parse(serialized.slice(prefix.length).trim().replace(/;$/, ''));
   if (!data.dishes?.length || !data.chefs?.length) throw new Error('요리 또는 셰프 데이터가 없습니다.');
+  const runtime = createContext({ window: { WIKI_DATA: data } });
+  new Script(await readFile(path.join(sourceRoot, 'competition.js'), 'utf8')).runInContext(runtime);
+  const competition = runtime.window.WikiCompetition;
+  if (data.chefs.some(c => c.team === 'black' && !c.nickname)) throw new Error('흑수저 닉네임을 확인하세요.');
+  if (data.dishes.some(d => d.chefs.some(n => !competition.chefFor(n, d.season)))) throw new Error('셰프 연결을 확인하세요.');
   const photos = new Set(data.dishes.map(d => d.photo).filter(Boolean));
   for (const photo of photos) {
     const file = path.resolve(sourceRoot, photo);
     if (!file.startsWith(sourceRoot + path.sep)) throw new Error(`이미지 경로 오류: ${photo}`);
     if (!(await stat(file)).isFile()) throw new Error(`이미지가 없습니다: ${photo}`);
   }
-  for (const id of ['welcomePage', 'enterWiki', 'archive', 'detailDialog', 'gamesPage', 'behindPage']) {
+  for (const id of ['welcomePage', 'enterWiki', 'archive', 'detailDialog', 'roundsPage', 'gamesPage', 'behindPage']) {
     if (!html.includes(`id="${id}"`)) throw new Error(`필수 화면이 없습니다: ${id}`);
   }
   if (/<dialog\b/i.test(html)) throw new Error('요리와 셰프는 전체 상세 페이지를 사용합니다.');
