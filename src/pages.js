@@ -22,6 +22,7 @@
     history.replaceState(next,'',location.href);
   }
   function go(hash,options={}){
+    cancelCover();
     if(!hash.startsWith('#'))hash='#'+hash;
     if(hash===parse().hash){
       if(hash==='#dishes'||hash==='#chefs')scrollArchive();else window.scrollTo(0,0);
@@ -61,6 +62,7 @@
     $('#dialogContext').textContent='요리 위키';document.title='기록 찾기 | 흑백요리사 요리 위키';
   }
   function renderRoute({restore=false,anchor=null}={}){
+    cancelCover();
     const route=parse();currentRoute=route.hash;renderedURL=location.href;
     views.forEach(id=>$('#'+id).hidden=true);$('.hero').hidden=true;
     document.body.style.overflow='';delete document.body.dataset.detailTeam;
@@ -100,6 +102,47 @@
       else if(anchor==='archive')scrollArchive();else window.scrollTo(0,0);
     });
   }
+  let coverTransition=null;
+  function cancelCover(){
+    if(!coverTransition)return;
+    const {page,timer,onEnd,motion,onMotionChange,background,view}=coverTransition;
+    coverTransition=null;
+    clearTimeout(timer);
+    page.removeEventListener('transitionend',onEnd);
+    motion.removeEventListener('change',onMotionChange);
+    background.forEach(({node,hidden,inert})=>{node.hidden=hidden;node.inert=inert;});
+    document.body.dataset.view=view;
+    page.classList.remove('is-opening');
+    page.removeAttribute('aria-busy');
+    $('#enterWiki').removeAttribute('aria-disabled');
+    document.body.classList.remove('is-cover-opening');
+  }
+  function openCover(){
+    const page=$('#welcomePage');
+    if(!page||page.hidden||coverTransition||parse().type!=='home')return;
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    if(motion.matches){go('#dishes');return;}
+    const background=[$('.site-header'),$('.hero'),$('#archive'),$('.site-footer')]
+      .map(node=>({node,hidden:node.hidden,inert:node.inert}));
+    const transition={page,motion,background,view:document.body.dataset.view};
+    const finish=()=>{
+      if(coverTransition!==transition)return;
+      go('#dishes');
+    };
+    transition.onEnd=e=>{if(e.target.matches?.('.welcome-panel.is-white')&&e.propertyName==='transform')finish();};
+    transition.onMotionChange=e=>{if(e.matches)finish();};
+    coverTransition=transition;
+    archive.apply({...snapshots.dishes,mode:'dishes'});
+    background.forEach(({node})=>{node.hidden=false;node.inert=true;});
+    document.body.dataset.view='archive';
+    document.body.classList.add('is-cover-opening');
+    page.setAttribute('aria-busy','true');
+    $('#enterWiki').setAttribute('aria-disabled','true');
+    page.addEventListener('transitionend',transition.onEnd);
+    motion.addEventListener('change',transition.onMotionChange);
+    page.classList.add('is-opening');
+    transition.timer=setTimeout(finish,1600);
+  }
   document.addEventListener('click',e=>{
     if(e.button!==0)return;
     const target=e.target;
@@ -113,6 +156,7 @@
     else if(mode){hash='#'+mode.dataset.mode;options.anchor='archive';}
     else if(view)hash='#'+view.dataset.view;
     else if(target.closest('#homeLink'))hash='#home';
+    else if(target.closest('#enterWiki')){e.preventDefault();e.stopImmediatePropagation();openCover();return;}
     else if(target.closest('#aboutButton'))hash='#about';
     else if(link&&/^#(?:home|dishes|chefs|dish\/|chef\/|games|behind|about)/.test(link.getAttribute('href')||'')){
       hash=link.getAttribute('href');if((hash==='#dishes'||hash==='#chefs')&&!target.closest('#enterWiki'))options.anchor='archive';
@@ -121,6 +165,7 @@
   },true);
   const onHistory=()=>{if(location.href!==renderedURL)renderRoute({restore:true});};
   window.addEventListener('popstate',onHistory);window.addEventListener('hashchange',onHistory);
+  window.addEventListener('pagehide',cancelCover);
   document.addEventListener('wiki:archive-render',updateNavigation);
   if(!history.state?.wiki)history.replaceState({wiki:true,index:0,scroll:0},'',location.hash||'#home');
   renderRoute();

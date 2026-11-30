@@ -7,3 +7,61 @@ a.dish-open{display:block}a.chef-card{display:block;text-align:left}.chef-pill{d
 @media(max-width:900px){.dish-overview{gap:28px}.detail-reading{width:calc(100% - 48px)}.page-backbar{width:calc(100% - 48px)}.detail-page .detail-facts{grid-template-columns:82px minmax(0,1fr)}.detail-page .detail-facts dd{font-size:12px}.detail-page .chef-profile td,.detail-page .chef-profile th{padding:12px 10px}}
 @media(max-width:700px){.welcome-page{padding:26px 22px}.welcome-edition{font-size:8px;letter-spacing:1px}.welcome-center{padding:62px 0}.welcome-eyebrow{font-size:8px;letter-spacing:3px;margin-bottom:22px}.welcome-center h1{font-size:clamp(50px,11.2vw,76px);letter-spacing:-3.7px}.welcome-center h1 span{letter-spacing:-3px}.welcome-description{font-size:12px;margin:24px 0 30px}.welcome-enter{font-size:13px;padding:14px 20px;gap:56px}.welcome-bottom{font-size:8px;letter-spacing:0;gap:14px}.dish-overview{grid-template-columns:1fr;gap:27px;margin-bottom:35px}.detail-page .dialog-body{padding-top:30px}.detail-reading{width:calc(100% - 36px)}.page-backbar{width:calc(100% - 36px);gap:12px;min-height:65px}.page-backbar>span{font-size:9px;line-height:1.7}.page-back{font-size:11px;gap:5px}.page-list-link{font-size:10px}.detail-page .dialog-body>h1{font-size:31px;letter-spacing:-1.3px;margin-bottom:25px}.detail-page .detail-topline{font-size:9px;letter-spacing:.5px;gap:6px}.detail-page .detail-summary{font-size:15px}.detail-page .detail-facts{grid-template-columns:85px minmax(0,1fr)}.detail-page .detail-facts dd{font-size:13px}.detail-page .detail-section h3{font-size:19px}.detail-page .detail-section p{font-size:13px;line-height:2}.detail-page .trending-note{padding:15px}.detail-page .trending-note p{font-size:12px}.detail-page .experience-options{grid-template-columns:1fr;gap:15px}.detail-page .experience-option{padding:20px}.detail-page .chef-profile table,.detail-page .chef-profile .round-table{font-size:11px}.detail-page .chef-profile td,.detail-page .chef-profile th{padding:11px 7px}.detail-page .profile-banner h1{font-size:38px}.detail-page .profile-final{font-size:13px}.detail-page .chef-profile h2{font-size:20px}.detail-page .chef-profile p{font-size:12px}.detail-page .chef-profile .round-table td:first-child,.detail-page .chef-profile .round-table th:first-child{width:23%}.detail-page .chef-profile .round-table td:nth-child(2),.detail-page .chef-profile .round-table th:nth-child(2){width:29%}.about-page .about-content{width:calc(100% - 36px);padding-top:35px}.about-page h1{font-size:34px}.about-page .about-content>p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.welcome-enter{transition:none}}
+
+.welcome-page{background:transparent;overflow:clip;min-height:100vh;min-height:100svh}
+.welcome-panels{position:absolute;inset:0;display:flex;z-index:0;pointer-events:none}
+.welcome-panel{flex:1;background:#fff}
+.welcome-panel.is-black{background:#111}
+.welcome-top,.welcome-bottom{position:relative;z-index:1}
+/* 제목과 아이콘이 양쪽 배경에 직접 섞이도록 가운데 묶음의 겹침 맥락을 만들지 않습니다. */
+.welcome-center{position:relative;z-index:auto;padding:18px 0 28px}
+.welcome-eyebrow{margin-bottom:14px}
+.welcome-service{width:min(420px,74vw);margin:0 auto 8px;mix-blend-mode:difference;color:#fff}
+.welcome-service-svg{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:none}
+.welcome-description{font-size:16px}
+.welcome-enter{font-size:16px;min-height:52px;min-width:180px;justify-content:center}
+.welcome-bottom{font-size:12px;flex-wrap:wrap}
+.svc-spoon,.svc-knife,.svc-bowl,.svc-ripple{transform-box:fill-box;transform-origin:center}
+.svc-spoon{fill:#fff;stroke:#fff;transform:rotate(16deg);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.svc-spoon ellipse{fill:#fff;stroke:none}
+.svc-spoon path{fill:none;stroke:#fff;stroke-width:8px}
+.svc-bowl{transform:none;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.svc-bowl ellipse,.svc-bowl path{fill:none;stroke:#fff;stroke-width:6px;stroke-dasharray:1;stroke-dashoffset:0}
+.svc-bowl-inner{stroke-width:3px}
+.svc-knife{fill:#fff;stroke:none;transform:rotate(-18deg);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.svc-knife path,.svc-knife rect{fill:#fff;stroke:none}
+.svc-ripple{fill:none;stroke:#fff;stroke-width:2px;opacity:0}
+.welcome-page:has(.welcome-enter:hover) .svc-spoon,.welcome-page:has(.welcome-enter:focus-visible) .svc-spoon{transform:translate(16px,-2px) rotate(28deg)}
+.welcome-page:has(.welcome-enter:hover) .svc-knife,.welcome-page:has(.welcome-enter:focus-visible) .svc-knife{transform:translate(-16px,-2px) rotate(-30deg)}
+.welcome-page:has(.welcome-enter:hover) .svc-bowl,.welcome-page:has(.welcome-enter:focus-visible) .svc-bowl{transform:scale(1.06)}
+body.is-cover-opening{overflow:hidden}
+.welcome-page.is-opening{position:fixed;inset:0;z-index:80;width:100%;height:100%;min-height:0;pointer-events:none}
+.welcome-page.is-opening .welcome-panel{transition:transform .78s cubic-bezier(.76,0,.18,1) .48s}
+.welcome-page.is-opening .welcome-panel.is-black{transform:translateX(-101%)}
+.welcome-page.is-opening .welcome-panel.is-white{transform:translateX(101%)}
+.welcome-page.is-opening .welcome-top,.welcome-page.is-opening .welcome-bottom,.welcome-page.is-opening .welcome-eyebrow,.welcome-page.is-opening .welcome-center h1,.welcome-page.is-opening .welcome-description,.welcome-page.is-opening .welcome-enter{opacity:0;transform:translateY(-16px);transition:opacity .28s ease,transform .36s ease}
+.welcome-page.is-opening .svc-spoon,.welcome-page.is-opening .svc-knife,.welcome-page.is-opening .svc-bowl{transition:none}
+.welcome-page.is-opening .svc-spoon{animation:spoon-open .92s cubic-bezier(.18,.84,.32,1) forwards}
+.welcome-page.is-opening .svc-knife{animation:knife-open .92s cubic-bezier(.18,.84,.32,1) forwards}
+.welcome-page.is-opening .svc-bowl{animation:bowl-open .92s cubic-bezier(.18,.84,.32,1) forwards}
+.welcome-page.is-opening .svc-bowl ellipse,.welcome-page.is-opening .svc-bowl path{animation:bowl-draw .46s ease both}
+.welcome-page.is-opening .svc-ripple{animation:svc-ripple .5s ease-out .18s forwards}
+@keyframes spoon-open{0%{transform:rotate(16deg);opacity:1}40%{transform:translate(26px,2px) rotate(30deg)}64%{transform:translate(4px,0) rotate(14deg)}100%{transform:translate(-110px,-14px) rotate(-8deg);opacity:0}}
+@keyframes knife-open{0%{transform:rotate(-18deg);opacity:1}40%{transform:translate(-26px,2px) rotate(-32deg)}64%{transform:translate(-4px,0) rotate(-16deg)}100%{transform:translate(110px,-14px) rotate(8deg);opacity:0}}
+@keyframes bowl-open{0%{transform:scale(.82);opacity:1}42%{transform:scale(1.08)}66%{transform:scale(1)}100%{transform:scale(1.35);opacity:0}}
+@keyframes bowl-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes svc-ripple{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(3.6)}}
+@media(max-width:700px){.welcome-center{padding:8px 0 18px}.welcome-service{width:min(300px,82vw);margin-bottom:2px}.welcome-eyebrow{margin-bottom:8px}}
+@media(max-height:540px) and (min-width:701px){
+  .welcome-page{padding:18px 28px}
+  .welcome-center{display:grid;grid-template-columns:1fr 1fr;gap:10px 36px;max-width:700px;padding:18px 0;text-align:left}
+  .welcome-service{grid-row:1/5;grid-column:1;width:100%;align-self:center;margin:0}
+  .welcome-eyebrow,.welcome-center h1,.welcome-description,.welcome-enter{grid-column:2;margin:0}
+  .welcome-center h1{font-size:46px;letter-spacing:-3px;line-height:1.15}
+  .welcome-center h1 span{letter-spacing:-2px}
+  .welcome-description{font-size:14px;line-height:1.6}
+  .welcome-enter{justify-self:start;gap:30px;padding:10px 18px;min-height:44px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .welcome-page *{animation:none!important;transition:none!important}
+}
