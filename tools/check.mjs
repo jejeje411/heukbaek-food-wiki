@@ -19,7 +19,8 @@ export async function check() {
     const value = match[1];
     if (/^(?:https?:|data:|#)/.test(value)) continue;
     if (value.startsWith('/')) throw new Error(`상대 경로가 필요합니다: ${value}`);
-    await access(path.join(sourceRoot, value));
+    const assetPath = value.split(/[?#]/, 1)[0];
+    await access(path.join(sourceRoot, assetPath));
   }
   const serialized = await readFile(path.join(sourceRoot, 'data.js'), 'utf8');
   const prefix = 'window.WIKI_DATA = ';
