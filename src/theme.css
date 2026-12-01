@@ -1,0 +1,114 @@
+/* Optional night palette; the archive's spoon team colors remain independent. */
+.theme-toggle {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;
+  min-width:42px;min-height:42px;padding:9px 13px;border-radius:24px;
+  border:1px solid #d8d8d8;background:var(--glass-light);color:#222;
+  font-size:12px;font-weight:650;white-space:nowrap;
+  box-shadow:inset 0 1px 0 #fff,0 3px 9px #0000000a;
+}
+.theme-toggle svg{width:19px;height:19px;stroke-width:1.7}
+.theme-toggle .theme-sun{display:none}
+.theme-toggle:hover{background:#fff;border-color:#aaa}
+.header-inner{gap:14px}
+.header-inner .brand{margin-right:auto;flex:none}
+@media(max-width:950px){.header-inner{gap:10px}.theme-toggle span{display:none}.theme-toggle{padding:9px}}
+@media(max-width:700px){.main-nav .nav-link{padding:8px 9px}}
+@media(max-width:560px){
+  .header-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
+  .header-inner .brand{grid-row:1;grid-column:1;width:auto}
+  .theme-toggle{grid-row:1;grid-column:2;justify-self:end;min-height:36px;min-width:36px;padding:7px}
+  .main-nav{grid-column:1/-1;grid-row:2}
+  .main-nav .nav-link{padding:7px 9px}
+}
+@media(max-width:360px){.main-nav .nav-link{padding:7px 6px}}
+
+html[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#121212;--ink:#f3f3f3;--card:#202020;--line:#363636;
+  --muted:#a2a2a2;--soft:#272727;--accent:#eee;
+  --night-glass:linear-gradient(145deg,#353535,#202020 75%);
+  --night-panel:linear-gradient(145deg,#222,#171717 85%);
+  --night-shadow:inset 0 1px 0 #ffffff10,0 6px 20px #0003;
+}
+[data-theme=dark] body{color:#f3f3f3;background:#111}
+[data-theme=dark] body:not([data-view=home]):not([data-detail-team=black]){
+  background:radial-gradient(ellipse at 85% 0%,#2d2d2d 0,transparent 42%),linear-gradient(#161616,#101010 700px);
+}
+[data-theme=dark] .site-header{background:rgba(19,19,19,.88);border-color:#363636;color:#fafafa}
+[data-theme=dark] .brand small{color:#aaa}
+[data-theme=dark] .main-nav{background:rgba(255,255,255,.065);border-color:#484848;box-shadow:inset 0 1px 0 #ffffff14}
+[data-theme=dark] .main-nav .nav-link{color:#c6c6c6}
+[data-theme=dark] .main-nav .nav-link:hover{background:#ffffff13;color:white}
+[data-theme=dark] .main-nav .nav-link.active{background:var(--glass-light);color:#111;box-shadow:inset 0 1px 0 #fff,0 3px 9px #0004}
+[data-theme=dark] .theme-toggle{background:var(--night-glass);border-color:#565656;color:#fafafa;box-shadow:var(--night-shadow)}
+[data-theme=dark] .theme-toggle:hover{border-color:#999;background:#404040}
+[data-theme=dark] .theme-toggle .theme-moon{display:none}
+[data-theme=dark] .theme-toggle .theme-sun{display:block}
+[data-theme=dark] .wiki-home{color:#f2f2f2}
+[data-theme=dark] .wiki-intro{border-color:#515151;box-shadow:0 14px 30px #0005,inset 0 1px 0 #ffffff22}
+[data-theme=dark] .wiki-path-row,[data-theme=dark] .page-intro,[data-theme=dark] .behind-body section,
+[data-theme=dark] .round-stage-tabs,[data-theme=dark] .wiki-search-result-grid li{border-color:#404040}
+[data-theme=dark] .wiki-path-card,[data-theme=dark] .wiki-search-results,[data-theme=dark] .game-panel:not(.panel-dark){
+  background:var(--night-panel);color:#f4f4f4;border-color:#464646;box-shadow:var(--night-shadow);
+}
+[data-theme=dark] .wiki-path-card:hover,[data-theme=dark] .wiki-path-card:focus-visible{background:linear-gradient(145deg,#393939,#242424);border-color:#777;color:#fff}
+[data-theme=dark] .wiki-path-card p,[data-theme=dark] .wiki-path-label span,[data-theme=dark] .wiki-kicker,
+[data-theme=dark] .wiki-search-results small,[data-theme=dark] .wiki-search-result-grid span,[data-theme=dark] .wiki-search-result-grid p,
+[data-theme=dark] .archive-heading h1>span,[data-theme=dark] .results-row p,[data-theme=dark] .page-intro p,[data-theme=dark] .page-intro .eyebrow,
+[data-theme=dark] .panel-desc,[data-theme=dark] .panel-label,[data-theme=dark] .vote-notice,[data-theme=dark] .vote-candidate small,
+[data-theme=dark] .my-vote-row small,[data-theme=dark] .match-vs{color:#bcbcbc}
+[data-theme=dark] .wiki-path-icon{background:var(--night-glass);color:#eee;border-color:#626262;box-shadow:inset 0 1px 0 #ffffff20}
+[data-theme=dark] .wiki-analysis-card .wiki-path-icon{background:var(--glass-light);color:#171717;border-color:#fff6}
+[data-theme=dark] .wiki-card-note{background:#ffffff0c;border-color:#666;color:#ddd}
+[data-theme=dark] .archive-heading h1,[data-theme=dark] .empty-state h3{color:#f4f4f4}
+[data-theme=dark] #archive .search-box,[data-theme=dark] .round-chip,[data-theme=dark] .round-tabs a,
+[data-theme=dark] .load-more,[data-theme=dark] .game-button,[data-theme=dark] .vote-search,
+[data-theme=dark] .vote-candidate,[data-theme=dark] .vote-more,[data-theme=dark] .wiki-search-results button,
+[data-theme=dark] .empty-state button,[data-theme=dark] .empty-state a{
+  color:#eee;background:var(--night-glass);border-color:#5d5d5d;box-shadow:var(--night-shadow);
+}
+[data-theme=dark] #archive .search-box input::placeholder,[data-theme=dark] .empty-state p{color:#b5b5b5}
+[data-theme=dark] .team-tabs button,[data-theme=dark] .saved-filter,[data-theme=dark] .season-switch button,
+[data-theme=dark] .sort-label select,[data-theme=dark] .vote-tabs button{color:#b9b9b9}
+[data-theme=dark] .team-tabs button.active,[data-theme=dark] .trending-filter:has(input:checked),[data-theme=dark] .vote-tabs button.active{color:#fff;border-color:#eee}
+[data-theme=dark] .black-dot,[data-theme=dark] .candidate-dot.black{background:#171717;border:1px solid #aaa}
+[data-theme=dark] .season-switch{background:#222;border-color:#4d4d4d}
+[data-theme=dark] .season-switch button.active,[data-theme=dark] .round-chip.active,[data-theme=dark] .round-tabs a.active,[data-theme=dark] .game-button.primary{
+  color:#111;background:var(--glass-light);border-color:#ddd;box-shadow:inset 0 1px 0 #fff,0 3px 9px #0005
+}
+[data-theme=dark] .round-tabs a:hover:not(.active),[data-theme=dark] .round-chip:hover:not(.active),
+[data-theme=dark] .load-more:hover,[data-theme=dark] .game-button:hover:not(.primary){color:#fff;background:#404040;border-color:#aaa}
+[data-theme=dark] .vote-tabs,[data-theme=dark] .my-votes,[data-theme=dark] .my-vote-row{border-color:#555}
+[data-theme=dark] .vote-candidate:has(input:checked){background:#454545;border-color:#aaa}
+[data-theme=dark] .vote-candidate input{accent-color:#eee}
+[data-theme=dark] .empty-state{border-color:#4b4b4b}
+[data-theme=dark] .behind-body,[data-theme=dark] .behind-quote{color:#e5e5e5}
+[data-theme=dark] .behind-quote{border-color:#aaa}
+[data-theme=dark] .about-page,[data-theme=dark] .detail-page[data-team=white]{
+  color:#f3f3f3;background:radial-gradient(ellipse at 75% 0%,#272727,transparent 50%),linear-gradient(#171717,#111 650px);
+}
+[data-theme=dark] .about-content>p,[data-theme=dark] .about-season>p,[data-theme=dark] .about-content .about-note,
+[data-theme=dark] .detail-page .detail-summary,[data-theme=dark] .detail-page .detail-facts dt,[data-theme=dark] .detail-page .detail-section p,
+[data-theme=dark] .detail-page .chef-profile p,[data-theme=dark] .detail-page .chef-profile li,
+[data-theme=dark] .detail-page .detail-topline,[data-theme=dark] .detail-page .photo-credit,[data-theme=dark] .detail-page .photo-credit a,
+[data-theme=dark] .detail-page .inline-source{color:#bfbfbf}
+[data-theme=dark] .about-season>span,[data-theme=dark] .about-season a,[data-theme=dark] .detail-page .chef-profile{color:#f3f3f3}
+[data-theme=dark] .page-backbar,[data-theme=dark] .detail-page .experience-section,[data-theme=dark] .detail-page .detail-actions{border-color:#414141;color:#c7c7c7}
+[data-theme=dark] .detail-page .round-profile-cell,[data-theme=dark] .detail-page .experience-option,[data-theme=dark] .detail-page .related-match{background:var(--night-panel);border-color:#454545;box-shadow:var(--night-shadow)}
+[data-theme=dark] .detail-page .chef-profile th{background:#292929;color:#e2e2e2}
+[data-theme=dark] .detail-page .chef-profile th,[data-theme=dark] .detail-page .chef-profile td{border-color:#404040}
+[data-theme=dark] .detail-page .chef-profile .round-table tr:has([data-notion-highlight=gray]){background:#191919}
+[data-theme=dark] .detail-page .detail-actions a,[data-theme=dark] .detail-page .detail-actions button{color:#eee;background:var(--night-glass);border-color:#666;box-shadow:var(--night-shadow)}
+[data-theme=dark] .detail-page .detail-actions .primary{color:#111;background:var(--glass-light);border-color:#eee}
+[data-theme=dark] .site-footer{background:linear-gradient(#1d1d1d,#111);color:#f4f4f4;border-color:#3d3d3d}
+[data-theme=dark] .site-footer p,[data-theme=dark] .site-footer small,[data-theme=dark] .footer-notes,[data-theme=dark] .footer-notes a{color:#aaa}
+[data-theme=dark] .toast{background:#eee;color:#111}
+[data-theme=dark] .skip-link{background:#eee;color:#111}
+
+/* White-team cards remain porcelain; black-team cards remain charcoal. */
+[data-theme=dark] :is(.dish-card,.chef-card,.wiki-feature-card,.match-card,.round-roster-card)[data-team=white]{
+  color:#111;--ink:#111;--paper:#fff;--card:#fff;--line:#ddd;--muted:#666;--accent:#111;color-scheme:light;
+}
+[data-theme=dark] :is(.dish-card,.chef-card,.wiki-feature-card,.match-card,.round-roster-card)[data-team=black]{
+  color:#fff;--ink:#fff;--line:#444;border-color:#505050;
+}
