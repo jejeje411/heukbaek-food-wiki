@@ -1,6 +1,7 @@
-/* Cinematic title treatment, with the interlocking plates as our signature. */
+/* Cinematic title treatment, with the divided circular plate emblem. */
 .brand{font-weight:850;letter-spacing:-.75px}
-.brand-mark{width:48px;height:40px;border-radius:0}
+.brand-mark{width:40px;height:40px;border-radius:0}
+[data-theme=dark] .brand-mark img{filter:invert(1)}
 .brand small{letter-spacing:2.15px;font-weight:650}
 .wiki-intro h1{font-weight:890;letter-spacing:-.06em}
 .archive-heading h1,.page-intro h1,.detail-page .dialog-body>h1{font-weight:780;letter-spacing:-.045em}
@@ -15,13 +16,11 @@
 .welcome-bottom{border-top:1px solid #ffffff16;padding-top:14px}
 .welcome-center{padding:30px 0 34px;position:relative;z-index:1;text-align:center}
 .welcome-eyebrow{mix-blend-mode:normal;color:#b7b7b7;font-weight:650;letter-spacing:4px;margin:0 0 8px;font-size:11px}
-.cover-emblem{width:min(350px,76vw);margin:0 auto 4px;position:relative;filter:drop-shadow(0 18px 26px #0008)}
+.cover-emblem{width:min(270px,65vw);margin:0 auto 4px;position:relative;filter:drop-shadow(0 18px 26px #0008)}
 .cover-rings{width:100%;height:auto;display:block;overflow:visible;stroke:none;fill:none}
-.ring-motion{transform-origin:0 0;transform-box:view-box;transition:transform .48s cubic-bezier(.2,.75,.3,1)}
-.ring-left .ring-motion{transform:translate(0)}
-.ring-right .ring-motion{transform:translate(0)}
-.welcome-page:has(.welcome-enter:hover) .ring-left .ring-motion,.welcome-page:has(.welcome-enter:focus-visible) .ring-left .ring-motion{transform:translate(-7px,-3px)}
-.welcome-page:has(.welcome-enter:hover) .ring-right .ring-motion,.welcome-page:has(.welcome-enter:focus-visible) .ring-right .ring-motion{transform:translate(7px,3px)}
+.mark-motion{transform-origin:0 0;transform-box:view-box;transition:transform .48s cubic-bezier(.2,.75,.3,1)}
+.welcome-page:has(.welcome-enter:hover) .mark-solid,.welcome-page:has(.welcome-enter:focus-visible) .mark-solid{transform:translateX(-2px)}
+.welcome-page:has(.welcome-enter:hover) .mark-rim,.welcome-page:has(.welcome-enter:focus-visible) .mark-rim{transform:translateX(2px)}
 .welcome-center h1{mix-blend-mode:normal;color:#f7f7f7;letter-spacing:-.07em;line-height:1.05;font-size:clamp(58px,8vw,108px);margin:0;font-weight:910}
 .welcome-center h1 .cover-title-main{display:block;font-weight:910;letter-spacing:-.075em;transform:scaleX(.96);text-shadow:0 6px 30px #0005}
 .welcome-center h1 .cover-title-sub{display:block;font-size:.34em;letter-spacing:.15em;font-weight:550;margin:16px 0 0;opacity:.86}
@@ -29,39 +28,39 @@
 .welcome-enter{background:linear-gradient(145deg,#ececec,#b9b9b9 90%);border:1px solid #e9e9e9;border-radius:999px;box-shadow:inset 0 1px 0 #fff,0 9px 32px #0008;min-height:54px;min-width:196px;font-size:15px;font-weight:750;letter-spacing:-.25px}
 .welcome-enter:hover{background:#fff;box-shadow:inset 0 1px 0 #fff,0 9px 32px #0008}
 
-/* Enter: the interlaced rings constrict, release, and disappear into the archive. */
+/* Enter: a single circle joins, rotates, and releases along the diagonal. */
 .welcome-page.is-opening .welcome-panel{transition:opacity .48s cubic-bezier(.2,.65,.3,1) .86s,transform .64s cubic-bezier(.32,.7,.2,1) .7s;opacity:0}
 .welcome-page.is-opening .welcome-panel.is-black{transform:translateX(-19%)}
 .welcome-page.is-opening .welcome-panel.is-white{transform:translateX(19%)}
-.welcome-page.is-opening .ring-left .ring-motion{animation:release-left 1.25s cubic-bezier(.23,.81,.29,1) both}
-.welcome-page.is-opening .ring-right .ring-motion{animation:release-right 1.25s cubic-bezier(.23,.81,.29,1) both}
+.welcome-page.is-opening .mark-solid{animation:mark-release-solid 1.25s cubic-bezier(.23,.81,.29,1) both}
+.welcome-page.is-opening .mark-rim{animation:mark-release-rim 1.25s cubic-bezier(.23,.81,.29,1) both}
 .welcome-page.is-opening .welcome-top,.welcome-page.is-opening .welcome-bottom,.welcome-page.is-opening .welcome-eyebrow,.welcome-page.is-opening .welcome-center h1,.welcome-page.is-opening .welcome-description,.welcome-page.is-opening .welcome-enter{transition:opacity .27s ease,transform .35s ease;transform:translateY(6px);opacity:0}
-@keyframes release-left{
+@keyframes mark-release-solid{
   0%{transform:translate(0);opacity:1}
-  24%{transform:translate(15px,7px) rotate(-11deg);opacity:1}
-  44%{transform:translate(-37px,-10px) rotate(-20deg);opacity:1}
-  72%{transform:translate(-145px,-28px) rotate(-35deg) scale(.85);opacity:1}
-  100%{transform:translate(-265px,-32px) rotate(-45deg) scale(.7);opacity:0}
+  22%{transform:translateX(1.3px) rotate(-7deg);opacity:1}
+  45%{transform:translate(-21px,-4px) rotate(-20deg);opacity:1}
+  72%{transform:translate(-90px,-18px) rotate(-40deg) scale(.88);opacity:1}
+  100%{transform:translate(-155px,-30px) rotate(-60deg) scale(.66);opacity:0}
 }
-@keyframes release-right{
+@keyframes mark-release-rim{
   0%{transform:translate(0);opacity:1}
-  24%{transform:translate(-15px,-7px) rotate(11deg);opacity:1}
-  44%{transform:translate(37px,10px) rotate(20deg);opacity:1}
-  72%{transform:translate(145px,28px) rotate(35deg) scale(.85);opacity:1}
-  100%{transform:translate(265px,32px) rotate(45deg) scale(.7);opacity:0}
+  22%{transform:translateX(-1.3px) rotate(-7deg);opacity:1}
+  45%{transform:translate(21px,4px) rotate(12deg);opacity:1}
+  72%{transform:translate(90px,18px) rotate(37deg) scale(.88);opacity:1}
+  100%{transform:translate(155px,30px) rotate(55deg) scale(.66);opacity:0}
 }
 @media(max-width:700px){
-  .brand-mark{width:42px;height:36px}
+  .brand-mark{width:36px;height:36px}
   .welcome-center{padding:22px 0 29px}
   .welcome-center h1{font-size:clamp(46px,11vw,74px)}
   .welcome-center h1 .cover-title-sub{margin-top:14px}
   .welcome-eyebrow{font-size:9px;letter-spacing:3px}
-  .cover-emblem{width:min(300px,75vw)}
+  .cover-emblem{width:min(230px,65vw)}
   .welcome-description{font-size:13px;margin:22px 0 25px}
 }
 @media(max-height:620px) and (min-width:701px){
   .welcome-center{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;max-width:780px;padding:12px 0 20px;text-align:left}
-  .cover-emblem{grid-row:1/5;grid-column:1;margin:auto;width:100%}
+  .cover-emblem{grid-row:1/5;grid-column:1;margin:auto;width:min(100%,300px)}
   .welcome-eyebrow,.welcome-center h1,.welcome-description,.welcome-enter{grid-column:2;margin:0}
   .welcome-center h1{font-size:clamp(54px,6vw,82px)}
   .welcome-center h1 .cover-title-main{transform:none}
@@ -70,5 +69,5 @@
 }
 @media(prefers-reduced-motion:reduce){
   .welcome-page *{animation:none!important;transition:none!important}
-  .welcome-page .ring-motion{transform:none!important}
+  .welcome-page .mark-motion{transform:none!important}
 }
