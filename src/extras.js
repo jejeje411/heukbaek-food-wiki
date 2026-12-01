@@ -6,7 +6,7 @@
   const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(k))??fallback;}catch{return fallback;}};
   const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
   const uniqueDishes=[...new Map(DATA.dishes.map(d=>[d.season+'|'+d.title,d])).values()];
-  $('#totalChefs').innerHTML=DATA.chefs.length+' <small>셰프 노트</small>';
+  $('#totalChefs').innerHTML='<strong>'+DATA.chefs.length+'</strong><small>셰프 소개</small>';
 
   const shuffled=list=>{let a=[...list];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const quizPool=uniqueDishes.filter(d=>d.rich&&d.ingredients&&d.ingredients.length>2&&!/확인 필요|미기재|추가 예정|정보 없음|준비 중|공개되지 않|방송에서 확인/.test(d.ingredients));

@@ -6,13 +6,13 @@
 <title>흑백요리사 요리 위키</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111111'/%3E%3Cellipse cx='23' cy='23' rx='7' ry='10' fill='%23ffffff'/%3E%3Cpath d='M23 30v20M42 14v14m-5-14v9c0 8 10 8 10 0v-9m-5 14v22' stroke='%23ffffff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261130-rounds">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261201-home">
 </head>
 <body data-view="home">
 <a class="skip-link" id="skipMain" href="#mainContent">본문으로 바로 가기</a>
 <header class="site-header"><div class="header-inner">
-  <a class="brand" href="#home" id="homeLink" aria-label="흑백요리사 요리 위키 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><ellipse cx="13" cy="13" rx="4.5" ry="6.3" fill="currentColor"/><path d="M13 19v15M28 6v10m-4-10v8c0 6 8 6 8 0V6m-4 13v15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span>흑백요리사<small>FOOD WIKI</small></span></a>
-  <nav class="main-nav" aria-label="주 메뉴"><button class="nav-link active" data-mode="dishes" aria-current="page">요리 기록</button><button class="nav-link" data-mode="chefs">셰프 노트</button><button class="nav-link" data-view="rounds">대진 및 결과</button><button class="nav-link" data-view="games">게이밍</button><button class="nav-link" data-view="behind">개발자 비하인드</button><button class="nav-link" id="aboutButton">프로그램 소개</button></nav>
+  <a class="brand" href="#wiki" id="homeLink" aria-label="흑백요리사 요리 위키 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><ellipse cx="13" cy="13" rx="4.5" ry="6.3" fill="currentColor"/><path d="M13 19v15M28 6v10m-4-10v8c0 6 8 6 8 0V6m-4 13v15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span>흑백요리사<small>FOOD WIKI</small></span></a>
+  <nav class="main-nav" aria-label="주 메뉴"><button class="nav-link" data-view="wiki">홈</button><button class="nav-link" id="aboutButton">프로그램 분석</button><button class="nav-link" data-mode="dishes">요리</button><button class="nav-link" data-mode="chefs">셰프</button><button class="nav-link" data-view="rounds">대진</button><button class="nav-link" data-view="games">플레이</button></nav>
 </div></header>
 <main id="mainContent" tabindex="-1"><section class="welcome-page" id="welcomePage" aria-labelledby="welcomeTitle">
   <div class="welcome-panels" aria-hidden="true"><span class="welcome-panel is-black"></span><span class="welcome-panel is-white"></span></div>
@@ -29,16 +29,53 @@
     </div>
     <h1 id="welcomeTitle" tabindex="-1">흑백요리사<br><span>요리 위키</span></h1>
     <p class="welcome-description">방송 속 한 접시에서,<br>그 요리를 만든 셰프의 이야기까지.</p>
-    <a class="welcome-enter" id="enterWiki" href="#dishes">들어가기</a>
+    <a class="welcome-enter" id="enterWiki" href="#wiki">들어가기</a>
   </div>
   <div class="welcome-bottom"><span>오직 맛으로 남긴 기록</span><span>요리 <b id="welcomeDishCount">269</b>개 / 셰프 <b id="welcomeChefCount">23</b>명</span></div>
 </section>
-<section class="hero wrap" hidden aria-labelledby="heroTitle">
-  <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> THE CULINARY ARCHIVE</div><h1 id="heroTitle">맛이 남긴<br><span>장면을 모으다.</span></h1><p>한 접시가 궁금해지는 순간부터,<br>그 요리를 만든 셰프의 이야기까지.</p><button class="dark-button" id="exploreButton">요리 둘러보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><div class="hero-meta"><span>02 <small>시즌</small></span><span id="totalDishes">188 <small>요리 기록</small></span><span id="totalChefs">23 <small>셰프 노트</small></span></div></div>
-  <div class="hero-visual"><span class="visual-index">THIS PLATE, THIS MOMENT.</span><a class="hero-dish" href="#dishes" id="heroDish" aria-label="박포갈비와 무생채 쌈 요리 기록 보기"><img id="heroPhoto" alt="박포갈비와 무생채 쌈" fetchpriority="high"><span class="hero-image-shade"></span><span class="hero-badge">SEASON 02 <i></i> 흑백 연합</span><span class="hero-caption"><small>임성근과 윤주모의 한 접시</small><strong>박포갈비와<br>무생채 쌈</strong><span class="circle-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></span></a><div class="image-credit"><span>방송 속 한 접시를 다시 만나다</span><a id="heroSource" target="_blank" rel="noopener noreferrer">사진 출처 ↗</a></div></div>
+<section class="wiki-home wrap" id="wikiHome" hidden aria-labelledby="wikiTitle">
+  <div class="wiki-intro">
+    <div class="wiki-intro-text">
+      <p class="wiki-kicker">THE CULINARY ARCHIVE <span>SEASON 01 / 02</span></p>
+      <h1 id="wikiTitle">흑백요리사,<br>한 접시 너머의 이야기.</h1>
+      <p class="wiki-lead">요리와 셰프의 기록에서 경연의 의미까지.<br> 방송 속 한 접시를 다시 만나보세요.</p>
+    </div>
+    <div class="wiki-discovery">
+      <form id="wikiSearchForm" class="wiki-search" role="search">
+        <label class="sr-only" for="wikiSearch">두 시즌의 요리 또는 셰프 검색</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="wikiSearch" type="search" placeholder="요리 / 셰프 검색" autocomplete="off">
+        <button type="submit">검색</button>
+      </form>
+      <div class="wiki-stats"><span><strong>02</strong><small>시즌</small></span><span id="totalDishes"></span><span id="totalChefs"></span></div>
+    </div>
+  </div>
+  <div id="wikiSearchResults" class="wiki-search-results" hidden aria-label="검색 결과"></div>
+  <div class="wiki-paths">
+    <section class="wiki-path-row">
+      <div class="wiki-path-label"><span>01 / DISCOVER</span><h2>프로그램 이해하기</h2></div>
+      <div class="wiki-path-links"><a class="wiki-path-card wiki-analysis-card" href="#about"><div><strong>흑백요리사는 무엇이 달랐을까?</strong><p>프로그램 기본 소개와 시즌별 특징부터 살펴보기</p></div><span class="wiki-card-note">비교 분석 준비 중</span></a></div>
+    </section>
+    <section class="wiki-path-row">
+      <div class="wiki-path-label"><span>02 / EXPLORE</span><h2>경연 탐색하기</h2></div>
+      <div class="wiki-path-links wiki-path-three">
+        <a class="wiki-path-card" href="#dishes"><strong>요리 기록</strong><p>한 접시의 재료, 서사, 심사평</p></a>
+        <a class="wiki-path-card" href="#chefs"><strong>셰프 소개</strong><p>셰프별 요리와 생존 기록</p></a>
+        <a class="wiki-path-card" href="#rounds"><strong>대진 및 결과</strong><p>라운드별 상대와 경연 결과</p></a>
+      </div>
+    </section>
+    <section class="wiki-path-row">
+      <div class="wiki-path-label"><span>03 / PLAY</span><h2>나의 취향 발견하기</h2></div>
+      <div class="wiki-path-links wiki-path-two">
+        <a class="wiki-path-card" href="#games/quiz"><strong>요리 이름 퀴즈</strong><p>기억 속 요리의 이름을 맞혀보기</p></a>
+        <a class="wiki-path-card" href="#games/vote"><strong>최애 요리 및 셰프</strong><p>가장 기억에 남는 한 접시와 셰프 고르기</p></a>
+      </div>
+    </section>
+  </div>
+  <section class="wiki-featured" aria-labelledby="wikiFeaturedTitle"><div class="wiki-featured-heading"><div><p class="wiki-kicker">IN THE SPOTLIGHT</p><h2 id="wikiFeaturedTitle">★ 화제의 요리</h2></div><a href="#dishes/trending" class="wiki-all-link">화제의 요리 더 보기</a></div><div id="wikiFeaturedGrid" class="wiki-featured-grid"></div></section>
 </section>
 <section class="archive wrap" hidden id="archive" aria-labelledby="archiveTitle">
-  <div class="archive-heading"><div><div class="eyebrow" id="archiveEyebrow">THE DISH ARCHIVE</div><h2 id="archiveTitle">요리 기록<span id="headingCount"></span></h2></div><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="요리 또는 셰프를 찾아보세요" aria-label="요리 또는 셰프 검색" autocomplete="off"><kbd>/</kbd></label></div>
+  <div class="archive-heading"><div><div class="eyebrow" id="archiveEyebrow">THE DISH ARCHIVE</div><h1 id="archiveTitle">요리 기록<span id="headingCount"></span></h1></div><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="요리 또는 셰프를 찾아보세요" aria-label="요리 또는 셰프 검색" autocomplete="off"><kbd>/</kbd></label></div>
   <div class="archive-controls"><div class="season-switch" role="group" aria-label="시즌 선택"><button data-season="1" aria-pressed="false">시즌 1</button><button data-season="2" class="active" aria-pressed="true">시즌 2</button></div><div class="team-tabs" role="group" aria-label="흑백 구분"><button data-team="all" aria-pressed="false">전체 <span></span></button><button data-team="black" aria-pressed="false"><i class="black-dot"></i>흑수저 <span></span></button><button data-team="white" class="active" aria-pressed="true"><i class="white-dot"></i>백수저 <span></span></button></div><label class="saved-filter trending-filter" id="trendingLabel"><input type="checkbox" id="trendingOnly"><span aria-hidden="true">★</span> 화제의 요리</label><label class="saved-filter" id="savedLabel"><input type="checkbox" id="savedOnly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>저장한 요리</label></div>
   <div class="round-filters" id="roundFilters" role="group" aria-label="라운드 선택"></div>
   <div class="results-row"><p id="resultLabel" aria-live="polite"></p><label class="sort-label"><span class="sr-only">정렬 방식</span><select id="sort"><option value="round">라운드순</option><option value="name">이름순</option></select></label></div>
@@ -46,8 +83,8 @@
 </section>
 <section class="special-page wrap" id="roundsPage" hidden aria-labelledby="roundsTitle"><div class="page-intro"><div class="eyebrow">THE COMPETITION</div><h1 id="roundsTitle">대진 및 생존 기록</h1><p>라운드별 요리와 셰프, 대결 결과를 한눈에 확인하세요.</p></div><div id="roundsContent"></div></section><section class="special-page wrap" id="gamesPage" hidden aria-labelledby="gamesTitle"><div class="page-intro"><div class="eyebrow">PLAY WITH YOUR TASTE</div><h1 id="gamesTitle">보는 재미 다음엔,<br>맞히고 고르는 재미.</h1><p>기억 속 한 접시의 이름을 맞히고, 나의 최애 요리와 셰프에게 한 표를 남겨보세요.</p></div><div class="game-layout"><section class="game-panel panel-dark" aria-labelledby="quizTitle"><div class="panel-head"><span class="panel-number">01</span><span class="panel-label">NAME THAT DISH</span></div><h2 id="quizTitle">요리 이름 맞추기</h2><p class="panel-desc">재료와 방송 속 단서만으로<br>이 요리의 이름을 기억할 수 있을까요?</p><div id="quizContent"></div></section><section class="game-panel" aria-labelledby="voteTitle"><div class="panel-head"><span class="panel-number">02</span><span class="panel-label">YOUR FAVORITE</span></div><h2 id="voteTitle">취향에 한 표</h2><p class="panel-desc">먹어보고 싶은 한 접시,<br>응원하고 싶은 셰프를 골라주세요.</p><div id="voteContent"></div></section></div></section>
 <section class="special-page wrap behind-page" id="behindPage" hidden aria-labelledby="behindTitle"><div class="page-intro"><div class="eyebrow">BEHIND THE WIKI</div><h1 id="behindTitle">승패 너머에 남은,<br>한 접시의 이야기.</h1><p>왜 흑백요리사였을까.<br>음식을 중심에 둔 위키를 만들기까지의 생각을 기록합니다.</p></div><div class="behind-body" id="behindContent"></div></section><section class="detail-page" id="detailDialog" hidden aria-labelledby="detailTitle"><div class="page-backbar"><button class="page-back" data-go-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>이전 페이지</button><span><span id="dialogContext">요리 기록</span></span><a id="detailListLink" class="page-list-link" href="#dishes">목록 보기 ↗</a></div><div class="detail-reading"><div class="dialog-body" id="dialogBody"></div></div></section><section class="about-page" id="aboutDialog" hidden aria-labelledby="aboutTitle"><div class="page-backbar"><button class="page-back" data-go-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>이전 페이지</button><span>프로그램 소개</span><a class="page-list-link" href="#dishes">목록 보기 ↗</a></div><div class="about-content"><div class="eyebrow">오직 맛으로 겨루는 요리 계급 전쟁</div><h1 id="aboutTitle" tabindex="-1">요리가 궁금하고,<br>셰프가 궁금해서.</h1><p>흑백요리사에서 만난 한 접시와 그 요리를 만든 사람을 한곳에서 찾아보기 위한 푸드 위키입니다.</p><div class="about-season"><span>SEASON 01</span><p>재야의 고수부터 대중에게 알려진 스타 셰프까지, 100명의 셰프가 오직 맛으로 맞붙는 요리 서바이벌.</p><a href="https://app.notion.com/p/3f2ff0567df880e19266e1e709bfd3d8" target="_blank" rel="noopener noreferrer">노션 소개 ↗</a></div><div class="about-season"><span>SEASON 02</span><p>스타 셰프와 숨은 고수들이 다시 맞붙습니다. 익숙한 이름과 새로운 얼굴들이 보여준 요리를 모았습니다.</p><a href="https://about.netflix.com/en/news/culinary-class-wars-season-2-premieres-december-16" target="_blank" rel="noopener noreferrer">Netflix 공식 소개 ↗</a></div><p class="about-note">현재 정리된 노션 자료를 바탕으로 만든 시안입니다. 시즌과 라운드에 따라 요리를 살펴보고, 셰프와 실제 요리를 경험하는 방법으로 이어집니다.</p></div></section></main>
-<footer class="site-footer"><div class="wrap footer-inner"><div><strong>흑백요리사 푸드 위키</strong><p>화면 너머의 맛을 기록합니다.</p></div><div class="footer-notes"><span>자료: 팀 수집 기록 및 공개 출처</span><p>방송 사진: Netflix, 사진별 원문은 상세 기록에 표기</p><small>2026.10.30 기준의 웹 시안</small></div></div></footer>
+<footer class="site-footer"><div class="wrap footer-inner"><div><strong>흑백요리사 푸드 위키</strong><p>화면 너머의 맛을 기록합니다.</p><nav class="wiki-footer-links" aria-label="보조 메뉴"><a href="#behind">개발자 비하인드</a><a href="#home">표지 다시 보기</a></nav></div><div class="footer-notes"><span>자료: 팀 수집 기록 및 공개 출처</span><p>방송 사진: Netflix, 사진별 원문은 상세 기록에 표기</p><small>요리 자료 2026.10.30 기준</small></div></div></footer>
 
 
-<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="competition.js?v=20261130-rounds"></script><script src="app.js?v=20261130-rounds"></script><script src="extras.js?v=20261130-rounds"></script><script src="pages.js?v=20261130-rounds"></script>
+<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="competition.js?v=20261130-rounds"></script><script src="app.js?v=20261201-home"></script><script src="extras.js?v=20261201-home"></script><script src="pages.js?v=20261201-home"></script>
 </body></html>

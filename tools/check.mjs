@@ -38,7 +38,7 @@ export async function check() {
     if (!file.startsWith(sourceRoot + path.sep)) throw new Error(`이미지 경로 오류: ${photo}`);
     if (!(await stat(file)).isFile()) throw new Error(`이미지가 없습니다: ${photo}`);
   }
-  for (const id of ['welcomePage', 'enterWiki', 'archive', 'detailDialog', 'roundsPage', 'gamesPage', 'behindPage']) {
+  for (const id of ['welcomePage', 'enterWiki', 'wikiHome', 'wikiSearch', 'wikiFeaturedGrid', 'archive', 'detailDialog', 'roundsPage', 'gamesPage', 'behindPage']) {
     if (!html.includes(`id="${id}"`)) throw new Error(`필수 화면이 없습니다: ${id}`);
   }
   if (/<dialog\b/i.test(html)) throw new Error('요리와 셰프는 전체 상세 페이지를 사용합니다.');

@@ -104,5 +104,89 @@ body.is-cover-opening{overflow:hidden}
 .related-match>span{font-size:12px;opacity:.75}
 .profile-nickname{font-size:16px;font-weight:500;margin:0 0 14px}
 .round-eliminated{display:inline-block;margin-left:10px;font-size:12px;border:1px solid currentColor;padding:2px 6px}
+
+/* Wiki home: a compact overview followed by clear exploration paths. */
+.main-nav .nav-link{font-size:14px}
+.wiki-home{padding:38px 0 68px;min-height:70vh;color:#111}
+.wiki-intro{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:end;padding:12px 0 31px;border-bottom:2px solid #111}
+.wiki-kicker{font-size:11px;font-weight:600;letter-spacing:1.8px;margin:0 0 15px;color:#666}
+.wiki-kicker span{margin-left:14px;color:#777;white-space:nowrap}
+.wiki-intro h1{font-size:clamp(38px,4.75vw,65px);font-weight:800;line-height:1.2;letter-spacing:-2.4px;margin:0}
+.wiki-lead{font-size:16px;color:#626262;line-height:1.65;margin:17px 0 0;word-break:keep-all}
+.wiki-discovery{min-width:0}
+.wiki-search{display:flex;align-items:center;border:1px solid #111;min-height:56px;gap:10px;padding-left:17px}
+.wiki-search>svg{width:21px;height:21px;flex:none}
+.wiki-search input{border:0;min-width:0;width:100%;font-size:16px;background:#fff;color:#111;outline:0;padding:12px 0}
+.wiki-search:focus-within{outline:2px solid #111;outline-offset:3px}
+.wiki-search button{background:#111;color:#fff;min-height:54px;padding:0 23px;font-size:15px;font-weight:600;white-space:nowrap}
+.wiki-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:20px 0 3px}
+.wiki-stats>span{display:flex;gap:8px;align-items:baseline;padding:0 11px;border-right:1px solid #d1d1d1;white-space:nowrap}
+.wiki-stats>span:first-child{padding-left:0}
+.wiki-stats>span:last-child{border:0}
+.wiki-stats strong{font-size:28px;font-weight:700;letter-spacing:-1.2px}
+.wiki-stats small{font-size:12px;color:#666}
+.wiki-paths{margin-top:13px}
+.wiki-path-row{display:grid;grid-template-columns:minmax(175px,.77fr) minmax(0,2.5fr);gap:22px;align-items:center;border-bottom:1px solid #d8d8d8;padding:16px 0}
+.wiki-path-label span{color:#777;font-size:11px;font-weight:600;letter-spacing:1.3px}
+.wiki-path-label h2{font-size:20px;letter-spacing:-.5px;line-height:1.35;margin:7px 0 0;word-break:keep-all}
+.wiki-path-links{display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.wiki-path-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wiki-path-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wiki-path-card{min-height:92px;display:flex;flex-direction:column;justify-content:center;border:1px solid #bdbdbd;padding:15px 16px;color:#111;background:#fff;transition:background .16s,color .16s,border .16s}
+.wiki-path-card:hover,.wiki-path-card:focus-visible{background:#111;color:#fff;border-color:#111}
+.wiki-path-card strong{display:block;font-size:17px;font-weight:700;letter-spacing:-.35px;line-height:1.35}
+.wiki-path-card p{font-size:13px;color:inherit;opacity:.8;margin:6px 0 0;line-height:1.55;word-break:keep-all}
+.wiki-analysis-card{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;background:#111;color:#fff;border-color:#111}
+.wiki-analysis-card:hover,.wiki-analysis-card:focus-visible{background:#333}
+.wiki-card-note{flex:none;border:1px solid #9c9c9c;padding:5px 9px;font-size:11px;color:inherit}
+.wiki-featured{margin-top:35px}
+.wiki-featured-heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:16px}
+.wiki-featured-heading .wiki-kicker{margin-bottom:5px}
+.wiki-featured-heading h2{font-size:27px;margin:0;font-weight:750;letter-spacing:-.9px}
+.wiki-all-link{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.wiki-featured-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wiki-feature-card{min-width:0;display:flex;flex-direction:column;border:1px solid #c8c8c8;overflow:hidden}
+.wiki-feature-card[data-team=black]{background:#111;color:#fff;border-color:#111}
+.wiki-feature-card img{width:100%;aspect-ratio:1.55;object-fit:cover}
+.wiki-feature-card>div{padding:13px 13px 16px;flex:1}
+.wiki-feature-card span{display:block;font-size:11px;opacity:.75;margin-bottom:7px}
+.wiki-feature-card strong{display:block;font-size:16px;font-weight:700;line-height:1.4}
+.wiki-feature-card p{font-size:13px;opacity:.8;line-height:1.5;margin:7px 0 0}
+.wiki-search-results{border:1px solid #111;margin:20px 0 12px;padding:20px;background:#fff}
+.wiki-search-result-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wiki-search-result-head h2{font-size:23px;margin:0}
+.wiki-search-results small{font-size:13px;font-weight:400;color:#666}
+.wiki-search-results button{border:1px solid #bcbcbc;padding:7px 13px;font-size:13px}
+.wiki-search-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:16px}
+.wiki-search-result-grid h3{margin:0 0 8px;font-size:16px}
+.wiki-search-result-grid ul{list-style:none;padding:0;margin:0}
+.wiki-search-result-grid li{border-top:1px solid #ddd}
+.wiki-search-result-grid a{display:grid;gap:4px;padding:10px 0}
+.wiki-search-result-grid a:hover strong{text-decoration:underline}
+.wiki-search-result-grid strong{font-size:15px}
+.wiki-search-result-grid span,.wiki-search-result-grid p{font-size:13px;color:#666}
+#wikiMoreSearch{margin-top:14px}
+.wiki-footer-links{display:flex;flex-wrap:wrap;gap:16px;margin-top:13px}
+.wiki-footer-links a{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+body[data-view=archive] #archive{border-top:0;margin-top:0;padding-top:38px;scroll-margin-top:90px}
+.archive-heading h1{font-size:36px;line-height:1.35;letter-spacing:-1.5px;font-weight:750;margin:7px 0 0;color:#111}
+.archive-heading h1>span{font:400 23px var(--serif);color:#777;margin-left:10px;vertical-align:middle;letter-spacing:0}
+#archive .archive-controls{flex-wrap:wrap;gap:12px 22px}
+#archive .search-box input,#archive .season-switch button,#archive .team-tabs button{font-size:14px}
+#archive .round-chip,#archive .saved-filter{font-size:13px}
+#archive .round-chip{padding:8px 12px}
+#archive .saved-filter input{width:14px;height:14px}
+body.chef-mode #archive .saved-filter{display:none}
+#quizTitle,#voteTitle{scroll-margin-top:120px}
+#wikiSearchHeading{scroll-margin-top:120px}
+@media(max-width:950px){.wiki-intro{gap:25px}.wiki-stats>span{padding:0 8px;gap:5px}.wiki-stats strong{font-size:24px}.wiki-path-row{grid-template-columns:175px minmax(0,1fr);gap:12px}.wiki-path-card{padding:12px 10px}.wiki-path-card p{font-size:12px}.wiki-path-card strong{font-size:15px}}
+@media(max-width:700px){.wiki-home{padding-top:25px}.wiki-intro{grid-template-columns:1fr;gap:22px;padding-bottom:22px}.wiki-intro h1{font-size:clamp(37px,7.7vw,49px)}.wiki-lead br{display:none}.wiki-lead{font-size:15px}.wiki-stats>span{justify-content:center}.wiki-stats>span:first-child{justify-content:flex-start}.wiki-path-row{grid-template-columns:1fr;gap:10px;padding:16px 0}.wiki-path-label{display:flex;align-items:center;gap:12px}.wiki-path-label h2{margin:0;font-size:18px}.wiki-path-card{min-height:85px}.wiki-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wiki-featured{margin-top:29px}.wiki-featured-heading h2{font-size:24px}.archive-heading h1{font-size:32px}.archive-heading h1>span{font-size:20px}}
+@media(max-width:410px){.wiki-kicker span{margin-left:5px}.wiki-kicker{letter-spacing:1px;font-size:10px}.wiki-path-three{grid-template-columns:1fr}.wiki-path-three .wiki-path-card{min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}.wiki-path-three .wiki-path-card p{margin:0;text-align:right}.wiki-search-result-grid{grid-template-columns:1fr}.wiki-analysis-card{flex-wrap:wrap}.wiki-card-note{font-size:10px}.wiki-all-link{font-size:12px}.wiki-stats small{font-size:11px}}
+@media(max-width:560px){
+  #archive .archive-controls{display:grid;grid-template-columns:1fr 1fr;gap:13px 10px}
+  #archive .season-switch,#archive .team-tabs{grid-column:1/-1}
+  #archive .season-switch{width:max-content}
+  #archive .saved-filter{margin:0;justify-self:start}
+}
 @media(max-width:850px){.match-card{display:block}.match-card>a{width:100%;height:130px;min-height:0}.round-roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.site-header{height:auto;min-height:76px}.header-inner{flex-wrap:wrap;gap:0;padding:10px 0 0}.header-inner .brand{width:100%}.main-nav{width:100%;display:flex;flex-wrap:nowrap;gap:17px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}.main-nav .nav-link{display:block!important;padding:12px 0;font-size:12px;flex-shrink:0}.main-nav .nav-link.active:after{bottom:4px}.round-tabs a{font-size:12px;padding:8px 10px}.match-pair{grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:4px}.match-info{padding:12px 9px}.match-info>.round-dish-link{font-size:14px}.match-card>a{height:95px}.match-info p,.match-info strong{font-size:12px}.match-grid{gap:8px}.round-roster-card{padding:12px;font-size:12px}.round-roster-card>.round-chef-link{font-size:14px}.round-profile-grid{grid-template-columns:1fr}}
