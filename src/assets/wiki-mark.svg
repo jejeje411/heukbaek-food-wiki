@@ -1,18 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 64" fill="none">
   <defs>
-    <linearGradient id="dark" x1="9" y1="6" x2="52" y2="61" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#373737"/><stop offset="1" stop-color="#080808"/>
+    <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#656565"/><stop offset=".35" stop-color="#282828"/><stop offset="1" stop-color="#111"/>
     </linearGradient>
-    <linearGradient id="light" x1="32" y1="5" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fff"/><stop offset="1" stop-color="#d6d6d6"/>
+    <linearGradient id="light" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#d0d0d0"/>
     </linearGradient>
-    <clipPath id="plate"><circle cx="32" cy="32" r="29"/></clipPath>
+    <g id="blackRing"><circle cx="28" cy="32" r="19" stroke="#757575" stroke-width="10"/><circle cx="28" cy="32" r="19" stroke="url(#dark)" stroke-width="8.5"/></g>
+    <clipPath id="top"><path d="M0 0H76V32H0Z"/></clipPath>
   </defs>
-  <circle cx="32" cy="32" r="29" fill="url(#dark)"/>
-  <path d="M32 3H61V61H32Z" fill="url(#light)" clip-path="url(#plate)"/>
-  <circle cx="32" cy="32" r="29" stroke="#161616" stroke-width="1.5"/>
-  <path d="M32 12a20 20 0 0 0 0 40" stroke="#fafafa" stroke-width="2" stroke-linecap="round"/>
-  <path d="M32 12a20 20 0 0 1 0 40" stroke="#161616" stroke-width="2" stroke-linecap="round"/>
-  <path d="M32 22a10 10 0 0 0 0 20" stroke="#fafafa" stroke-width="3" stroke-linecap="round"/>
-  <path d="M32 22a10 10 0 0 1 0 20" stroke="#161616" stroke-width="3" stroke-linecap="round"/>
+  <use href="#blackRing"/>
+  <circle cx="48" cy="32" r="19" stroke="#858585" stroke-width="10"/>
+  <circle cx="48" cy="32" r="19" stroke="url(#light)" stroke-width="8.5"/>
+  <use href="#blackRing" clip-path="url(#top)"/>
 </svg>

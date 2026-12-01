@@ -173,7 +173,7 @@
       if(coverTransition!==transition)return;
       go('#wiki');
     };
-    transition.onEnd=e=>{if(e.target.matches?.('.welcome-panel.is-white')&&e.propertyName==='transform')finish();};
+    transition.onEnd=e=>{if(e.target.matches?.('.welcome-panel.is-white')&&e.propertyName==='opacity')finish();};
     transition.onMotionChange=e=>{if(e.matches)finish();};
     coverTransition=transition;
     background.forEach(({node})=>{node.hidden=false;node.inert=true;});
@@ -184,7 +184,7 @@
     page.addEventListener('transitionend',transition.onEnd);
     motion.addEventListener('change',transition.onMotionChange);
     page.classList.add('is-opening');
-    transition.timer=setTimeout(finish,1600);
+    transition.timer=setTimeout(finish,1800);
   }
   document.addEventListener('click',e=>{
     if(e.button!==0)return;
