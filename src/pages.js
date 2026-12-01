@@ -31,7 +31,9 @@
     box.hidden=false;
   }
   function initHome(){
-    const featured=[1,2].flatMap(season=>uniqueDishes.filter(d=>d.season===season&&d.trending&&d.photo).slice(0,2));
+    const gallery=['409ff0567df880948073c1fbdeaec43b','406ff0567df88076ad5ec075972a9ad3'].map(id=>dishes.get(id)).filter(d=>d?.photo);
+    $('#wikiHeroGallery').innerHTML=gallery.map(d=>'<a class="wiki-hero-story" href="'+dishHref(d)+'"><img src="'+esc(d.photo)+'" alt="'+esc(d.title)+'" decoding="async"><div class="wiki-hero-caption"><span>SEASON 0'+d.season+' / '+(d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'</strong><small>'+esc(dishChefs(d))+'</small></div></a>').join('');
+    const featured=[1,2].flatMap(season=>uniqueDishes.filter(d=>d.season===season&&d.trending&&d.photo&&!gallery.some(g=>g.id===d.id)).slice(0,2));
     $('#wikiFeaturedGrid').innerHTML=featured.map(d=>'<a class="wiki-feature-card" data-team="'+d.team+'" href="'+dishHref(d)+'"><img src="'+esc(d.photo)+'" alt="'+esc(d.title)+'" loading="lazy" decoding="async"><div><span>시즌 '+d.season+' / '+(d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'</strong><p>'+esc(dishChefs(d))+'</p></div></a>').join('');
     $('#wikiSearch').addEventListener('input',()=>{homeSearchExpanded=false;renderHomeSearch();});
     $('#wikiSearchForm').addEventListener('submit',e=>{e.preventDefault();renderHomeSearch();const heading=$('#wikiSearchHeading');if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'nearest'});}else $('#wikiSearch').focus();});
