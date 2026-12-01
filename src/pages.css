@@ -190,3 +190,28 @@ body.chef-mode #archive .saved-filter{display:none}
 }
 @media(max-width:850px){.match-card{display:block}.match-card>a{width:100%;height:130px;min-height:0}.round-roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.site-header{height:auto;min-height:76px}.header-inner{flex-wrap:wrap;gap:0;padding:10px 0 0}.header-inner .brand{width:100%}.main-nav{width:100%;display:flex;flex-wrap:nowrap;gap:17px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}.main-nav .nav-link{display:block!important;padding:12px 0;font-size:12px;flex-shrink:0}.main-nav .nav-link.active:after{bottom:4px}.round-tabs a{font-size:12px;padding:8px 10px}.match-pair{grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:4px}.match-info{padding:12px 9px}.match-info>.round-dish-link{font-size:14px}.match-card>a{height:95px}.match-info p,.match-info strong{font-size:12px}.match-grid{gap:8px}.round-roster-card{padding:12px;font-size:12px}.round-roster-card>.round-chef-link{font-size:14px}.round-profile-grid{grid-template-columns:1fr}}
+
+/* Keep the black-and-white palette, soften its rectangular surfaces. */
+:root{--wiki-radius-card:12px;--wiki-radius-control:8px;--wiki-radius-tag:5px}
+.wiki-path-card,.wiki-feature-card,.dish-card,.chef-card,.match-card,
+.round-roster-card,.round-profile-cell,.game-panel,.experience-option,
+.related-match,.wiki-search-results,.empty-state{
+  border-radius:var(--wiki-radius-card);
+}
+.wiki-feature-card,.dish-card,.match-card{overflow:hidden}
+.wiki-path-card:focus-visible,.wiki-feature-card:focus-visible,.dish-card:focus-within,
+.match-card:focus-within{outline-offset:3px}
+.wiki-search{border-radius:var(--wiki-radius-card)}
+.wiki-search button{border-radius:0 calc(var(--wiki-radius-card) - 1px) calc(var(--wiki-radius-card) - 1px) 0}
+.wiki-search-results button,.wiki-card-note,.game-button,.quiz-answer,.vote-search,.vote-candidate,
+.vote-more,.load-more,.detail-actions a,.detail-actions button,.empty-state button,.empty-state a,
+.round-tabs a,.round-eliminated,.toast,.dark-button{
+  border-radius:var(--wiki-radius-control);
+}
+.welcome-enter{border-radius:var(--wiki-radius-control)}
+.season-switch{border-radius:10px}
+.season-switch button{border-radius:7px}
+.card-badge,.trending-badge,.wiki-card-note,.round-eliminated{border-radius:var(--wiki-radius-tag)}
+.detail-page .detail-photo,.trending-note,.detail-pending{border-radius:var(--wiki-radius-card)}
+#archive .search-box{border:1px solid #c8c8c8;border-radius:var(--wiki-radius-control);padding:10px 12px}
+#archive .search-box:focus-within{outline:2px solid #555;outline-offset:2px}
