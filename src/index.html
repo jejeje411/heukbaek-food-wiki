@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/wiki-mark.svg?v=20261201-symbol">
 <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.getItem('heukbaek-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261201-rounded"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261201-symbol"><link rel="stylesheet" href="editorial.css?v=20261202-title">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261201-rounded"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261201-symbol"><link rel="stylesheet" href="editorial.css?v=20261202-title"><link rel="stylesheet" href="program.css?v=20261202">
 </head>
 <body data-view="home">
 <a class="skip-link" id="skipMain" href="#mainContent">본문으로 바로 가기</a>
@@ -61,7 +61,7 @@
   <div class="wiki-paths">
     <section class="wiki-path-row">
       <div class="wiki-path-label"><span>01 / DISCOVER</span><h2>프로그램 이해하기</h2></div>
-      <div class="wiki-path-links"><a class="wiki-path-card wiki-analysis-card" href="#about"><span class="wiki-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3M3 21h18"/></svg></span><div class="wiki-path-text"><strong>흑백요리사는 무엇이 달랐을까?</strong><p>프로그램 기본 소개와 시즌별 특징부터 살펴보기</p></div><span class="wiki-card-note">비교 분석 준비 중</span></a></div>
+      <div class="wiki-path-links"><a class="wiki-path-card wiki-analysis-card" href="#about"><span class="wiki-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3M3 21h18"/></svg></span><div class="wiki-path-text"><strong>흑백요리사는 무엇이 달랐을까?</strong><p>세 요리 서바이벌과 비교하며 몰입의 장치를 살펴보기</p></div><span class="wiki-card-note">프로그램 비교 분석</span></a></div>
     </section>
     <section class="wiki-path-row">
       <div class="wiki-path-label"><span>02 / EXPLORE</span><h2>경연 탐색하기</h2></div>
@@ -89,9 +89,122 @@
   <div class="dish-grid" id="contentGrid"></div><button class="load-more" id="loadMore">요리 더 보기 <span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
 </section>
 <section class="special-page wrap" id="roundsPage" hidden aria-labelledby="roundsTitle"><div class="page-intro"><div class="eyebrow">THE COMPETITION</div><h1 id="roundsTitle">대진 및 생존 기록</h1><p>라운드별 요리와 셰프, 대결 결과를 한눈에 확인하세요.</p></div><div id="roundsContent"></div></section><section class="special-page wrap" id="gamesPage" hidden aria-labelledby="gamesTitle"><div class="page-intro"><div class="eyebrow">PLAY WITH YOUR TASTE</div><h1 id="gamesTitle">보는 재미 다음엔,<br>맞히고 고르는 재미.</h1><p>기억 속 한 접시의 이름을 맞히고, 나의 최애 요리와 셰프에게 한 표를 남겨보세요.</p></div><div class="game-layout"><section class="game-panel panel-dark" aria-labelledby="quizTitle"><div class="panel-head"><span class="panel-number">01</span><span class="panel-label">NAME THAT DISH</span></div><h2 id="quizTitle">요리 이름 맞추기</h2><p class="panel-desc">재료와 방송 속 단서만으로<br>이 요리의 이름을 기억할 수 있을까요?</p><div id="quizContent"></div></section><section class="game-panel" aria-labelledby="voteTitle"><div class="panel-head"><span class="panel-number">02</span><span class="panel-label">YOUR FAVORITE</span></div><h2 id="voteTitle">취향에 한 표</h2><p class="panel-desc">먹어보고 싶은 한 접시,<br>응원하고 싶은 셰프를 골라주세요.</p><div id="voteContent"></div></section></div></section>
-<section class="special-page wrap behind-page" id="behindPage" hidden aria-labelledby="behindTitle"><div class="page-intro"><div class="eyebrow">BEHIND THE WIKI</div><h1 id="behindTitle">승패 너머에 남은,<br>한 접시의 이야기.</h1><p>왜 흑백요리사였을까.<br>음식을 중심에 둔 위키를 만들기까지의 생각을 기록합니다.</p></div><div class="behind-body" id="behindContent"></div></section><section class="detail-page" id="detailDialog" hidden aria-labelledby="detailTitle"><div class="page-backbar"><button class="page-back" data-go-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>이전 페이지</button><span><span id="dialogContext">요리 기록</span></span><a id="detailListLink" class="page-list-link" href="#dishes">목록 보기 ↗</a></div><div class="detail-reading"><div class="dialog-body" id="dialogBody"></div></div></section><section class="about-page" id="aboutDialog" hidden aria-labelledby="aboutTitle"><div class="page-backbar"><button class="page-back" data-go-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>이전 페이지</button><span>프로그램 소개</span><a class="page-list-link" href="#dishes">목록 보기 ↗</a></div><div class="about-content"><div class="eyebrow">오직 맛으로 겨루는 요리 계급 전쟁</div><h1 id="aboutTitle" tabindex="-1">요리가 궁금하고,<br>셰프가 궁금해서.</h1><p>흑백요리사에서 만난 한 접시와 그 요리를 만든 사람을 한곳에서 찾아보기 위한 푸드 위키입니다.</p><div class="about-season"><span>SEASON 01</span><p>재야의 고수부터 대중에게 알려진 스타 셰프까지, 100명의 셰프가 오직 맛으로 맞붙는 요리 서바이벌.</p><a href="https://app.notion.com/p/3f2ff0567df880e19266e1e709bfd3d8" target="_blank" rel="noopener noreferrer">노션 소개 ↗</a></div><div class="about-season"><span>SEASON 02</span><p>스타 셰프와 숨은 고수들이 다시 맞붙습니다. 익숙한 이름과 새로운 얼굴들이 보여준 요리를 모았습니다.</p><a href="https://about.netflix.com/en/news/culinary-class-wars-season-2-premieres-december-16" target="_blank" rel="noopener noreferrer">Netflix 공식 소개 ↗</a></div><p class="about-note">현재 정리된 노션 자료를 바탕으로 만든 시안입니다. 시즌과 라운드에 따라 요리를 살펴보고, 셰프와 실제 요리를 경험하는 방법으로 이어집니다.</p></div></section></main>
+<section class="special-page wrap behind-page" id="behindPage" hidden aria-labelledby="behindTitle"><div class="page-intro"><div class="eyebrow">BEHIND THE WIKI</div><h1 id="behindTitle">승패 너머에 남은,<br>한 접시의 이야기.</h1><p>왜 흑백요리사였을까.<br>음식을 중심에 둔 위키를 만들기까지의 생각을 기록합니다.</p></div><div class="behind-body" id="behindContent"></div></section><section class="detail-page" id="detailDialog" hidden aria-labelledby="detailTitle"><div class="page-backbar"><button class="page-back" data-go-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>이전 페이지</button><span><span id="dialogContext">요리 기록</span></span><a id="detailListLink" class="page-list-link" href="#dishes">목록 보기 ↗</a></div><div class="detail-reading"><div class="dialog-body" id="dialogBody"></div></div></section>
+<section class="about-page analysis-page" id="aboutDialog" hidden aria-labelledby="aboutTitle">
+  <div class="wrap analysis-wrap">
+    <header class="analysis-intro">
+      <div><p class="eyebrow">THE FORMAT / PROGRAM ANALYSIS</p><h1 id="aboutTitle" tabindex="-1">흑백요리사는<br>무엇이 달랐을까?</h1></div>
+      <div class="analysis-intro-note"><p>누구나 요리 서바이벌의 승자를 궁금해한다. 하지만 어떤 프로그램은 승패 너머의 이야기까지 기억하게 만든다.</p><p>세 요리 경연 프로그램과 비교해, 흑백요리사의 경쟁 구도와 심사, 미션, 서사가 시청자의 몰입을 어떻게 만들어내는지 살펴본다.</p></div>
+    </header>
+    <div class="analysis-season-strip">
+      <div class="analysis-season-label"><span>THE SHOW</span><strong>요리 계급 전쟁</strong><a href="https://www.netflix.com/culinaryclasswars" target="_blank" rel="noopener noreferrer">Netflix에서 보기</a></div>
+      <article><span>SEASON 01 / 2024.09.17</span><h3>숨은 고수와 스타 셰프의 대결</h3><p>100명의 요리사가 실력과 맛을 겨루는 흑백 대전.</p><a class="analysis-source" href="https://about.netflix.com/en/news/culinary-class-wars-streams-september-17" target="_blank" rel="noopener noreferrer">Netflix 공식 소개</a></article>
+      <article><span>SEASON 02 / 2025.12.16</span><h3>더 복잡해진 경연과 재도전</h3><p>새로운 규칙과 히든 백수저의 등장으로 다시 펼쳐진 계급 전쟁.</p><a class="analysis-source" href="https://about.netflix.com/en/news/culinary-class-wars-season-2-premieres-december-16" target="_blank" rel="noopener noreferrer">Netflix 공식 소개</a></article>
+    </div>
+    <section class="analysis-section" aria-labelledby="compareTitle">
+      <div class="analysis-section-head"><div><p class="eyebrow">01 / THE COMPARISON</p><h2 id="compareTitle">세 가지 요리 서바이벌</h2></div><p>카드를 뒤집어 흑백요리사와의 차이를 확인해보세요.</p></div>
+      <div class="comparison-grid">
+        <article class="comparison-item">
+          <button type="button" class="compare-flip" aria-expanded="false" aria-controls="masterComparison">
+            <span class="compare-flip-inner">
+              <span class="compare-face compare-front" aria-hidden="false">
+                <span class="compare-meta">MASTERCHEF KOREA / 2012–2016</span>
+                <span class="compare-name">마스터셰프 코리아</span>
+                <span class="compare-keyword">발굴과<br>성장.</span>
+                <span class="compare-description">공개 오디션에서 실력을 검증하고, 미션을 거듭하며 새로운 요리 인재를 발굴한다.</span>
+                <span class="compare-foot"><span>한국 / Olive / 시즌 1–4</span><span class="compare-action">뒤집기 <span aria-hidden="true">↻</span></span></span>
+              </span>
+              <span class="compare-face compare-back" id="masterComparison" aria-hidden="true">
+                <span class="compare-meta">VS. CULINARY CLASS WARS</span>
+                <span class="compare-name">마스터셰프 코리아와의 차이</span>
+                <span class="compare-back-title">성장에 더해,<br>명성의 역전.</span>
+                <span class="compare-description">마스터셰프는 다양한 배경의 참가자 가운데 새로운 인재를 찾는다. 흑백요리사는 이미 실력을 쌓은 요리사들의 현실적 명성 차이를 경쟁의 출발점으로 삼는다.</span>
+                <span class="compare-foot"><span>경쟁 구도의 차이</span><span class="compare-action">앞면 보기 <span aria-hidden="true">↻</span></span></span>
+              </span>
+            </span>
+          </button>
+          <details class="compare-details"><summary>세부 조사 및 출처</summary>
+            <dl><dt>방송 정보</dt><dd>한국 올리브, 시즌 1은 2012.04.27~07.20, 총 13부작. 정규 시즌은 2016년 시즌 4까지 이어졌다. <a href="https://koreascience.or.kr/article/JAKO201510534324776.pdf" target="_blank" rel="noopener noreferrer">포맷 연구</a>, <a href="https://news.sbs.co.kr/amp/news.amp?news_id=N1001286350" target="_blank" rel="noopener noreferrer">시즌 1 결승</a>, <a href="https://www.youtube.com/watch?v=yeDvsv9ixlc" target="_blank" rel="noopener noreferrer">시즌 4 공식 영상</a></dd>
+              <dt>경연</dt><dd>미스터리 박스, 팀전과 탈락 미션을 중심으로 개인의 조리 능력과 협업을 평가한다. 시즌 1 본선 첫 회에는 미스터리 박스 후 면 요리 탈락전이 이어졌다. <a href="https://news.sbs.co.kr/news/endPagePrintPopup.do?news_id=N1001196245" target="_blank" rel="noopener noreferrer">SBS 본선 첫 회</a></dd>
+              <dt>심사 및 서사</dt><dd>시즌 1의 김소희, 강레오, 노희영은 셰프와 외식 전문가의 관점을 제공했다. 서로 다른 평가와 참가자의 성장 과정이 관전 요소였다. <a href="https://ent.sbs.co.kr/amp/article.do?article_id=E10000527869" target="_blank" rel="noopener noreferrer">제작발표</a>, <a href="https://ent.sbs.co.kr/news/article.do?article_id=E10000941465" target="_blank" rel="noopener noreferrer">심사 장면</a></dd>
+              <dt>주요 변화</dt><dd>시즌 2는 다양한 배경의 참가자와 기존 심사위원 체제를 유지했다. 시즌 4에서는 미스터리 박스에서 바로 탈락자가 발생하는 변형도 등장했다. <a href="https://www.yna.co.kr/amp/view/AKR20130509194500005" target="_blank" rel="noopener noreferrer">시즌 2 제작발표</a>, <a href="https://www.youtube.com/watch?v=yeDvsv9ixlc" target="_blank" rel="noopener noreferrer">시즌 4 공식 영상</a></dd>
+              <dt>우승 혜택</dt><dd>시즌 2 우승자 최강록에게 상금 3억 원, 냉장고와 레시피 프로그램 진행 기회가 주어졌다. <a href="https://www.yna.co.kr/view/AKR20130802186300005" target="_blank" rel="noopener noreferrer">결승 기사</a></dd></dl>
+            <a class="analysis-record-link" href="#chef/406ff0567df880efab5ed94b148dd2ff">흑백요리사 시즌 2 최강록의 기록 보기</a>
+          </details>
+        </article>
+        <article class="comparison-item">
+          <button type="button" class="compare-flip" aria-expanded="false" aria-controls="hansikComparison">
+            <span class="compare-flip-inner">
+              <span class="compare-face compare-front" aria-hidden="false">
+                <span class="compare-meta">HANSIK BATTLE / 2013–2018</span>
+                <span class="compare-name">한식대첩</span>
+                <span class="compare-keyword">지역의<br>자존심.</span>
+                <span class="compare-description">지역을 대표하는 한식 고수들이 향토 식재료와 전통 조리법을 바탕으로 대결한다.</span>
+                <span class="compare-foot"><span>한국 / Olive / 정규 4시즌</span><span class="compare-action">뒤집기 <span aria-hidden="true">↻</span></span></span>
+              </span>
+              <span class="compare-face compare-back" id="hansikComparison" aria-hidden="true">
+                <span class="compare-meta">VS. CULINARY CLASS WARS</span>
+                <span class="compare-name">한식대첩과의 차이</span>
+                <span class="compare-back-title">지역 대표에서,<br>개인의 정체성으로.</span>
+                <span class="compare-description">한식대첩이 지역의 식문화와 팀의 명예에 집중한다면, 흑백요리사는 여러 음식 장르를 아우르며 각 요리사의 개성과 명성을 중심에 둔다.</span>
+                <span class="compare-foot"><span>경쟁 단위와 장르의 차이</span><span class="compare-action">앞면 보기 <span aria-hidden="true">↻</span></span></span>
+              </span>
+            </span>
+          </button>
+          <details class="compare-details"><summary>세부 조사 및 출처</summary>
+            <dl><dt>방송 정보</dt><dd>한국 올리브, 2013년 첫 방송, 정규 시즌 1–4(2013~2016)와 2018년 고수외전. <a href="https://www.tving.com/contents/P000118635" target="_blank" rel="noopener noreferrer">시즌 1</a>, <a href="https://www.tving.com/contents/P000323193" target="_blank" rel="noopener noreferrer">시즌 4</a>, <a href="https://www.tving.com/contents/E001807917" target="_blank" rel="noopener noreferrer">고수외전</a></dd>
+              <dt>경연</dt><dd>2인 1조 지역 대표들이 주제별 요리(일품대전)를 만들고, 하위 팀이 추가 경연(끝장전)을 치러 탈락 팀을 결정한다. <a href="https://www.yna.co.kr/view/AKR20130904186600005" target="_blank" rel="noopener noreferrer">첫 방송 소개</a>, <a href="https://www.youtube.com/watch?v=ykSD03nYG_A" target="_blank" rel="noopener noreferrer">끝장전 공식 영상</a></dd>
+              <dt>심사 및 서사</dt><dd>시즌 2와 3에는 심영순, 백종원, 최현석이 심사를 맡았다. 지역 대표의 명예와 향토 요리를 둘러싼 이야기가 경쟁의 기반이 된다. <a href="https://www.tving.com/contents/P000167460" target="_blank" rel="noopener noreferrer">시즌 3 공식 소개</a></dd>
+              <dt>주요 변화</dt><dd>고수외전에서는 해외 셰프들이 기존 한식 고수와 협업하며 전통과 새로운 조리 방식의 만남을 선보였다. <a href="https://www.tving.com/contents/E001807917" target="_blank" rel="noopener noreferrer">고수외전 공식 소개</a></dd>
+              <dt>우승 혜택</dt><dd>시즌 1 우승 팀은 상금 1억 원과 지역 최고 고수라는 명예를 얻었다. <a href="https://www.youtube.com/watch?v=otX5OXNgm-I" target="_blank" rel="noopener noreferrer">시즌 1 결승 공식 영상</a></dd></dl>
+            <a class="analysis-record-link" href="#chef/406ff0567df88060a598d8063f1733f5">한식대첩 시즌 3 우승자 임성근의 흑백요리사 기록 보기</a>
+          </details>
+        </article>
+        <article class="comparison-item">
+          <button type="button" class="compare-flip" aria-expanded="false" aria-controls="hellsComparison">
+            <span class="compare-flip-inner">
+              <span class="compare-face compare-front" aria-hidden="false">
+                <span class="compare-meta">HELL'S KITCHEN / 2005–</span>
+                <span class="compare-name">헬스키친</span>
+                <span class="compare-keyword">실전과<br>리더십.</span>
+                <span class="compare-description">고든 램지의 주방에서 미션과 디너 서비스를 수행하며 조리, 협업 및 주방 운영 능력을 증명한다.</span>
+                <span class="compare-foot"><span>미국 / FOX / 시즌 25 방영</span><span class="compare-action">뒤집기 <span aria-hidden="true">↻</span></span></span>
+              </span>
+              <span class="compare-face compare-back" id="hellsComparison" aria-hidden="true">
+                <span class="compare-meta">VS. CULINARY CLASS WARS</span>
+                <span class="compare-name">헬스키친과의 차이</span>
+                <span class="compare-back-title">주방 운영에서,<br>다면적 역량으로.</span>
+                <span class="compare-description">헬스키친은 반복되는 서비스에서 직무 수행 능력을 검증한다. 흑백요리사는 블라인드 시식, 팀전, 매출 경쟁, 재료 활용처럼 라운드마다 승부의 기준을 바꾼다.</span>
+                <span class="compare-foot"><span>미션과 평가의 차이</span><span class="compare-action">앞면 보기 <span aria-hidden="true">↻</span></span></span>
+              </span>
+            </span>
+          </button>
+          <details class="compare-details"><summary>세부 조사 및 출처</summary>
+            <dl><dt>방송 정보</dt><dd>미국 FOX, 2005.05.30 첫 방송. 2026년 12월 기준 시즌 25 방영, 시즌 26 제작 확정. <a href="https://www.foxflash.com/shows/hells-kitchen/info/" target="_blank" rel="noopener noreferrer">FOX 프로그램 정보</a>, <a href="https://www.foxflash.com/shows/hells-kitchen/releases/view/fox-announces-schedule-for-2026-27-season" target="_blank" rel="noopener noreferrer">FOX 편성 발표</a></dd>
+              <dt>경연</dt><dd>요리 챌린지, 승리팀 보상과 패배팀 페널티, 디너 서비스, 탈락 심사를 반복한다. 결승에서는 각 후보자가 메뉴를 설계하고 팀을 지휘한다. <a href="https://www.foxflash.com/shows/hells-kitchen/releases/view/for-first-time-ever-rookies-take-on-veterans-in-the-all-new-season-of-hells-kitchen-premiering-friday-september-28-on-fox" target="_blank" rel="noopener noreferrer">시즌 18 공식 소개</a>, <a href="https://www.fox.com/watch/episode/fmc-27jp40bugdjj2jg1/the-last-state-standing-is" target="_blank" rel="noopener noreferrer">결승 공식 소개</a></dd>
+              <dt>심사 및 서사</dt><dd>고든 램지는 심사위원이면서 주방의 감독자다. 협업, 실수와 대응, 주방 지휘 과정까지 관찰하며 긴장을 형성한다. <a href="https://www.foxflash.com/shows/hells-kitchen/info/" target="_blank" rel="noopener noreferrer">FOX 공식 소개</a></dd>
+              <dt>주요 변화</dt><dd>시즌 18(2018)은 재도전자 8명과 신인 8명을 대립시켰다. 여기서 베테랑은 이전 시즌 출연 경험을 기준으로 하고, 흑백요리사의 구분은 실제 업계에서의 명성 및 경력을 기반으로 한다. <a href="https://www.foxflash.com/shows/hells-kitchen/releases/view/for-first-time-ever-rookies-take-on-veterans-in-the-all-new-season-of-hells-kitchen-premiering-friday-september-28-on-fox" target="_blank" rel="noopener noreferrer">시즌 18 공식 발표</a>, <a href="https://about.netflix.com/en/news/culinary-class-wars-streams-september-17" target="_blank" rel="noopener noreferrer">Netflix 공식 소개</a></dd>
+              <dt>우승 혜택</dt><dd>시즌 18은 라스베이거스 레스토랑의 총괄 셰프 직책 기회와 25만 달러를 내걸었다. 세부 혜택은 시즌마다 다르다. <a href="https://www.foxflash.com/shows/hells-kitchen/releases/view/for-first-time-ever-rookies-take-on-veterans-in-the-all-new-season-of-hells-kitchen-premiering-friday-september-28-on-fox" target="_blank" rel="noopener noreferrer">FOX 공식 발표</a></dd></dl>
+            <a class="analysis-record-link" href="#rounds/1/4a">흑백요리사의 레스토랑 미션 보기</a>
+          </details>
+        </article>
+      </div>
+      <p class="analysis-method-note">비교 범위는 각 프로그램의 대표적인 경연 구조와 주목할 만한 시즌 변화에 한정했다. 다른 프로그램에도 성장 서사, 팀전, 심사위원의 다양한 관점이 존재하므로 각각의 장치가 어떤 조합으로 사용되는지에 주목했다.</p>
+    </section>
+    <section class="analysis-section analysis-findings" aria-labelledby="findingsTitle">
+      <div class="analysis-section-head"><div><p class="eyebrow">02 / WHAT MAKES IT DIFFERENT</p><h2 id="findingsTitle">흑백요리사의 몰입 장치</h2></div><p>비교를 통해 도출한 네 가지 관찰과 실제 경연 사례.</p></div>
+      <div class="analysis-findings-grid">
+        <article class="analysis-finding"><span class="analysis-finding-number">01</span><div><span class="analysis-finding-label">경쟁 구도</span><h3>현실의 계급을 경기장 안으로.</h3><p>기존의 경력과 인지도를 흑수저와 백수저라는 구도로 드러낸다. 시청자는 이미 형성된 위계가 요리 한 접시로 뒤집힐 가능성에 주목하게 된다. <a class="analysis-source" href="https://about.netflix.com/en/news/culinary-class-wars-streams-september-17" target="_blank" rel="noopener noreferrer">Netflix 공식 소개</a></p><a class="analysis-record-link" href="#rounds/1/2">1:1 흑백 대전 기록 보기</a></div></article>
+        <article class="analysis-finding"><span class="analysis-finding-number">02</span><div><span class="analysis-finding-label">심사 방식</span><h3>이름은 가리고, 평가 과정은 드러낸다.</h3><p>백종원과 안성재의 서로 다른 전문성을 심사 과정에서 보여준다. 일부 라운드의 블라인드 심사는 요리사의 배경을 가리고 맛 자체에 집중하는 장치이며, 판정 과정은 시청자가 결과를 해석할 단서가 된다. <a class="analysis-source" href="https://about.netflix.com/en/news/culinary-class-wars-season-2-premieres-december-16" target="_blank" rel="noopener noreferrer">Netflix 공식 소개</a></p><a class="analysis-record-link" href="#dish/409ff0567df880948073c1fbdeaec43b/black">동파우미의 경연 및 심사 기록</a></div></article>
+        <article class="analysis-finding"><span class="analysis-finding-number">03</span><div><span class="analysis-finding-label">미션 설계</span><h3>라운드가 바뀌면 실력의 기준도 바뀐다.</h3><p>개인 대결, 팀전, 레스토랑 운영, 무한 요리처럼 미션마다 요구하는 역량이 다르다. 한 가지 방식에 강한 셰프가 모든 경연에서 유리한 것은 아니다. <a class="analysis-source" href="https://about.netflix.com/en/news/the-great-flood-and-culinary-class-wars-2-top-global-charts" target="_blank" rel="noopener noreferrer">Netflix 시즌 2 미션 소개</a></p><a class="analysis-record-link" href="#rounds/1/4a">레스토랑 미션</a><a class="analysis-record-link" href="#rounds/1/5b">무한 요리 지옥</a></div></article>
+        <article class="analysis-finding"><span class="analysis-finding-number">04</span><div><span class="analysis-finding-label">서사와 편집</span><h3>한 접시에 담긴 요리사의 삶.</h3><p>인생을 요리하는 미션은 참가자의 개인 경험과 음식의 의미를 연결한다. 시청자가 요리의 완성도뿐 아니라 만든 사람의 이야기에도 관심을 갖게 하는 장치라고 보았다.</p><a class="analysis-record-link" href="#dish/409ff0567df8804b9148eaee4d76d8c1/black">손칼국시, 배추전과 기장밥</a><a class="analysis-record-link" href="#dish/409ff0567df880e9ac8cc8adefd6f5f5/black">할머니의 게국지 파스타</a></div></article>
+      </div>
+    </section>
+    <section class="analysis-conclusion" aria-labelledby="analysisConclusion"><p class="eyebrow">OUR QUESTION / 우리가 내린 소결</p><h2 id="analysisConclusion">우승자는 정말 가장 잘 요리하는 사람일까,<br>다양한 규칙을 뚫고 살아남은 사람일까?</h2><p>흑백요리사는 맛으로 경쟁을 시작하지만, 매 라운드의 규칙과 참가자의 서사로 서로 다른 요리 역량을 보여준다. 이러한 구성은 시청자가 응원하는 셰프와 기억에 남는 요리를 발견하는 이유가 될 수 있다. 이는 포맷 비교에서 도출한 해석이며, 흥행 원인을 단정하는 것은 아니다.</p><div class="analysis-bottom-links"><a href="#rounds">대진 및 생존 기록 살펴보기</a><a href="#dishes/trending">화제의 요리 살펴보기</a><a href="#games/vote">내가 기억하는 요리 고르기</a></div></section>
+  </div>
+</section></main>
 <footer class="site-footer"><div class="wrap footer-inner"><div><strong>흑백요리사 푸드 위키</strong><p>화면 너머의 맛을 기록합니다.</p><nav class="wiki-footer-links" aria-label="보조 메뉴"><a href="#behind">개발자 비하인드</a><a href="#home">표지 다시 보기</a></nav></div><div class="footer-notes"><span>자료: 팀 수집 기록 및 공개 출처</span><p>방송 사진: Netflix, 사진별 원문은 상세 기록에 표기</p><small>요리 자료 2026.10.30 기준</small></div></div></footer>
 
 
-<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="competition.js?v=20261130-rounds"></script><script src="app.js?v=20261201-home"></script><script src="extras.js?v=20261201-home"></script><script src="pages.js?v=20261201-editorial"></script><script src="theme.js?v=20261201"></script>
+<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="competition.js?v=20261130-rounds"></script><script src="app.js?v=20261201-home"></script><script src="extras.js?v=20261201-home"></script><script src="pages.js?v=20261202-analysis"></script><script src="theme.js?v=20261201"></script>
 </body></html>

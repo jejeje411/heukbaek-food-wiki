@@ -42,6 +42,17 @@
       if(e.target.closest('#wikiMoreSearch')){homeSearchExpanded=true;renderHomeSearch();$('#wikiSearchHeading').focus({preventScroll:true});}
     });
   }
+  function initComparison(){
+    $$('.compare-flip').forEach(button=>{
+      button.addEventListener('click',()=>{
+        const flipped=button.getAttribute('aria-expanded')==='true';
+        button.setAttribute('aria-expanded',String(!flipped));
+        button.classList.toggle('is-flipped',!flipped);
+        button.querySelector('.compare-front').setAttribute('aria-hidden',String(!flipped));
+        button.querySelector('.compare-back').setAttribute('aria-hidden',String(flipped));
+      });
+    });
+  }
   let currentRoute='',renderedURL='';
   try{history.scrollRestoration='manual';}catch{}
   function parse(){
@@ -135,7 +146,7 @@
       focus=$('#'+(route.type==='games'?(route.id==='quiz'?'quizTitle':route.id==='vote'?'voteTitle':'gamesTitle'):'behindTitle'));
       document.title=(route.type==='games'?'게이밍':'개발자 비하인드')+' | 흑백요리사 요리 위키';
     }else if(route.type==='about'){
-      $('#aboutDialog').hidden=false;focus=$('#aboutTitle');document.title='프로그램 소개 | 흑백요리사 요리 위키';
+      $('#aboutDialog').hidden=false;focus=$('#aboutTitle');document.title='프로그램 분석 | 흑백요리사 요리 위키';
     }else{
       history.replaceState({...history.state,wiki:true},'','#home');renderRoute();return;
     }
@@ -214,6 +225,7 @@
   document.addEventListener('wiki:archive-render',updateNavigation);
   if(!history.state?.wiki)history.replaceState({wiki:true,index:0,scroll:0},'',location.hash||'#home');
   initHome();
+  initComparison();
   renderRoute();
   new MutationObserver(()=>window.WikiCompetition.stripNotion()).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
 })();
