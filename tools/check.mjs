@@ -9,7 +9,7 @@ export const sourceRoot = path.join(projectRoot, 'src');
 export async function check() {
   const html = await readFile(path.join(sourceRoot, 'index.html'), 'utf8');
   const scriptNames = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1].split(/[?#]/,1)[0]);
-  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,format-analysis.js,app.js,extras.js,pages.js,theme.js') {
+  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,format-analysis.js,conclusion.js,app.js,extras.js,pages.js,theme.js') {
     throw new Error('기존 화면에 필요한 스크립트와 로딩 순서를 확인하세요.');
   }
   for (const name of scriptNames) {
@@ -53,6 +53,18 @@ export async function check() {
   for (const [paikId,ahnId] of analysis.knownVotes) {
     const a=data.dishes.find(d=>d.id===paikId),b=data.dishes.find(d=>d.id===ahnId);
     if (!a || !b || competition.matchMap.get(a.id)?.id!==b.id || !analysis.judgePanel(a).includes('첫 투표 1:1')) throw new Error('첫 투표 기록 확인: '+paikId);
+  }
+  new Script(await readFile(path.join(sourceRoot, 'conclusion.js'), 'utf8')).runInContext(runtime);
+  const conclusion = runtime.window.WikiConclusion;
+  if (conclusion.profiles.length!==4||conclusion.profiles.some(p=>p.competencies.length!==6)) throw new Error('프로그램 인재상 비교 확인 필요');
+  for (const r of conclusion.routes) {
+    const c=data.chefs.find(x=>x.id===r.chefId&&x.season===r.season);
+    if (!c || !data.dishes.some(d=>d.id===r.finalId&&/우승/.test(d.result))) throw new Error('우승자 연결 확인 필요');
+    for (const [key,id] of r.steps) if(id && !data.dishes.some(d=>d.season===r.season && d.roundKey===key&&d.id===id&&c.dishes.includes(id))) throw new Error('우승 경로 연결 확인: '+id);
+  }
+  for (const [s,b,w] of [[1,9,11],[2,9,10]]) {
+    const counts=conclusion.matchCounts(s);
+    if(counts.black!==b||counts.white!==w||counts.unconfirmed!==0)throw new Error('직접 대결 승패 집계 확인 필요: 시즌 '+s);
   }
   if (data.chefs.some(c => c.team === 'black' && !c.nickname)) throw new Error('흑수저 닉네임을 확인하세요.');
   if (data.dishes.some(d => d.chefs.some(n => !competition.chefFor(n, d.season)))) throw new Error('셰프 연결을 확인하세요.');
