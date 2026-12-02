@@ -1,0 +1,58 @@
+/* Round results retain team colors; photo treatment independently marks the actual outcome. */
+.match-card{position:relative}
+.match-photo{position:relative;overflow:hidden;background:#171717}
+.match-photo img{display:block;transition:filter .16s ease}
+.match-card[data-match-outcome=loss] .match-photo img{filter:grayscale(.94) brightness(.43)}
+.match-card[data-match-outcome=return] .match-photo img{filter:grayscale(.65) brightness(.65)}
+.match-card[data-match-outcome=loss] .match-info>strong{opacity:.63}
+.match-card[data-match-outcome=loss] .match-info>.round-dish-link{opacity:.72}
+.match-card[data-match-outcome=win]{outline:1px solid currentColor;outline-offset:-2px}
+.match-card[data-match-outcome=win] .match-photo img{filter:none}
+.match-result-line{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0 0 10px;flex-wrap:wrap}
+.match-status,.match-legend b{display:inline-block;font-size:11px;font-weight:750;line-height:1.35;padding:5px 8px;border:1px solid currentColor;border-radius:4px;letter-spacing:-.02em}
+.match-status[data-kind=win],.match-legend b[data-kind=win]{color:white;background:#141414;border-color:#141414}
+.match-card[data-team=black] .match-status[data-kind=win], [data-theme=dark] .match-legend b[data-kind=win]{color:#111;background:#fff;border-color:#fff}
+.match-status[data-kind=loss],.match-legend b[data-kind=loss]{color:#ddd;background:#505050;border-color:#686868}
+.match-status[data-kind=return],.match-legend b[data-kind=return]{border-style:dashed;opacity:.88}
+.match-status[data-kind=score],.match-status[data-kind=mixed],.match-status[data-kind=unknown],.match-status[data-kind=pass],.match-legend b[data-kind=mixed],.match-legend b[data-kind=pass]{opacity:.75}
+.match-score{font-size:26px;line-height:1;font-weight:820;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.match-score small{font-size:11px;letter-spacing:0;margin-left:2px;font-weight:600}
+.match-legend{display:flex;flex-wrap:wrap;gap:10px 18px;padding:14px 0 15px;border-top:1px solid var(--editorial-line);border-bottom:1px solid var(--editorial-line);margin:19px 0;font-size:12px;color:var(--editorial-muted)}
+.match-legend span{display:inline-flex;gap:6px;align-items:center}
+.round-sort{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:25px 0 18px}
+.round-sort h3{font-size:21px;letter-spacing:-.04em;margin:0 0 4px;font-weight:780;scroll-margin-top:110px}
+.round-sort small{font-size:12px;color:var(--editorial-muted)}
+.round-sort-options{display:flex;gap:17px;align-items:center;font-size:14px;white-space:nowrap}
+.round-sort-options a{color:inherit;text-decoration:none;border-bottom:2px solid transparent;padding:6px 1px;opacity:.6;font-weight:600}
+.round-sort-options a[aria-current=page]{opacity:1;border-color:currentColor;font-weight:760}
+.round-chef-real,.chef-real-inline{font-size:.78em;font-weight:500;opacity:.7}
+.chef-card .chef-card-real{font-size:13px;line-height:1.4;opacity:.73;margin:4px 0 8px;font-weight:550}
+.profile-banner .profile-nickname{font-size:clamp(15px,1.7vw,20px);font-weight:540;opacity:.8;margin:0 0 16px}
+/* Season comparison, sources and interpreted effects are visually separated. */
+#seasonContrastTitle{scroll-margin-top:110px}
+.season-contrast-intro{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.season-contrast-intro article{padding:22px 23px;border:1px solid var(--editorial-line);border-radius:10px}
+.season-contrast-intro article:last-child{background:#181818;color:#f3f3f3;border-color:#414141}
+[data-theme=dark] .season-contrast-intro article:last-child{background:#e8e8e8;color:#141414}
+.season-contrast-intro article .eyebrow{color:inherit;opacity:.65}
+.season-contrast-intro h3{font-size:clamp(25px,3vw,37px);line-height:1.24;letter-spacing:-.055em;margin:10px 0;font-weight:820}
+.season-contrast-intro p{font-size:15px;line-height:1.7;margin:0;opacity:.85;word-break:keep-all}
+.season-contrast-intro a,.season-contrast-table a{font-size:12px;line-height:1.7;text-decoration:underline;text-underline-offset:3px;opacity:.8;color:inherit}
+.season-contrast-table{border-top:1px solid var(--editorial-line)}
+.season-contrast-row{display:grid;grid-template-columns:minmax(95px,.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr);gap:22px;padding:19px 0;border-bottom:1px solid var(--editorial-line)}
+.season-contrast-row>div{min-width:0}
+.season-contrast-row.head{padding:12px 0;font-size:12px;font-weight:700;color:var(--editorial-muted)}
+.season-contrast-row h4{font-size:15px;font-weight:750;line-height:1.45;margin:0;word-break:keep-all}
+.season-contrast-row p{font-size:14px;line-height:1.7;word-break:keep-all;margin:0;color:var(--editorial-muted)}
+.season-contrast-row .contrast-effect p{color:var(--editorial-ink)}
+.contrast-note{display:block;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--editorial-muted);margin-bottom:5px}
+.season-contrast-row .contrast-col-label{display:none}
+.season-contrast-ending{border:1px solid var(--editorial-line);border-radius:10px;padding:19px 22px;margin-top:23px}
+.season-contrast-ending p{font-size:15px;line-height:1.75;margin:0;color:var(--editorial-muted)}
+@media(max-width:740px){
+  .season-contrast-intro{grid-template-columns:1fr}
+  .season-contrast-row{grid-template-columns:1fr 1fr;gap:15px}
+  .season-contrast-row.head{display:none}
+  .season-contrast-row>div:first-child,.season-contrast-row .contrast-effect{grid-column:1/-1}
+  .season-contrast-row .contrast-col-label{display:block;font-size:11px;color:var(--editorial-muted);font-weight:700;margin-bottom:5px}
+}

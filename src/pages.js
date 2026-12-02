@@ -11,7 +11,7 @@
   const uniqueDishes=[...new Map(DATA.dishes.map(d=>[d.season+'|'+d.title,d])).values()];
   const dishHref=d=>'#dish/'+d.id+'/'+d.team;
   const chefHref=c=>'#chef/'+c.id;
-  const dishChefs=d=>d.chefs.map(name=>{const chef=competition.chefFor(name,d.season);return chef?competition.display(chef):name;}).join(', ');
+  const dishChefs=d=>d.chefs.map(name=>{const chef=competition.chefFor(name,d.season);return chef?competition.displayFull(chef):name;}).join(', ');
   const searchableDish=d=>[d.title,...d.chefs,...d.chefs.map(n=>{const c=competition.chefFor(n,d.season);return c?[c.name,c.nickname,...(c.aliases||[])].filter(Boolean).join(' '):'';})];
   const searchableChef=c=>[c.name,c.nickname,...(c.aliases||[])].filter(Boolean);
   function searchMatches(items,fields,q){
@@ -54,7 +54,7 @@
     });
   }
   let currentRoute='',renderedURL='';
-  const aboutAnchors={'ideals':'#chefIdealTitle','evidence':'#winnerEvidenceTitle','conclusion':'#analysisConclusion'};
+  const aboutAnchors={'seasons':'#seasonContrastTitle','ideals':'#chefIdealTitle','evidence':'#winnerEvidenceTitle','conclusion':'#analysisConclusion'};
   try{history.scrollRestoration='manual';}catch{}
   function parse(){
     let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash);}catch{}
@@ -139,10 +139,10 @@
     }else if(route.type==='chef'){
       const c=chefs.get(route.id);$('#detailDialog').hidden=false;
       if(c){archive.openChef(route.id);document.body.dataset.detailTeam=c.team;
-        $('#detailListLink').href='#chefs';$('#detailListLink').textContent='셰프 목록 보기 ↗';document.title=c.name+' 셰프 | 흑백요리사 요리 위키';
+        $('#detailListLink').href='#chefs';$('#detailListLink').textContent='셰프 목록 보기 ↗';document.title=competition.display(c)+' 셰프 | 흑백요리사 요리 위키';
       }else notFound();focus=$('#detailTitle');
     }else if(route.type==='rounds'){
-      $('#roundsPage').hidden=false;window.WikiCompetition.renderRounds(route.id,route.hash.split('/')[2]);focus=$('#roundsTitle');document.title='대진 및 생존 기록 | 흑백요리사 요리 위키';
+      $('#roundsPage').hidden=false;window.WikiCompetition.renderRounds(route.id,route.hash.split('/')[2],route.hash.split('/')[3]);focus=route.hash.split('/')[3]&&$('#roundSortTitle')?$('#roundSortTitle'):$('#roundsTitle');document.title='대진 및 생존 기록 | 흑백요리사 요리 위키';
     }else if(route.type==='games'||route.type==='behind'){
       $('#'+(route.type==='games'?'gamesPage':'behindPage')).hidden=false;
       focus=$('#'+(route.type==='games'?(route.id==='quiz'?'quizTitle':route.id==='vote'?'voteTitle':'gamesTitle'):'behindTitle'));
@@ -159,6 +159,7 @@
       else if(anchor==='archive')scrollArchive();
       else if(route.type==='games'&&['quiz','vote'].includes(route.id))focus.scrollIntoView({block:'start'});
       else if(route.type==='about'&&aboutAnchors[route.id])focus.scrollIntoView({block:'start'});
+      else if(route.type==='rounds'&&focus?.id==='roundSortTitle')focus.scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
     });
   }

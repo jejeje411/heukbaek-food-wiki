@@ -9,7 +9,7 @@ export const sourceRoot = path.join(projectRoot, 'src');
 export async function check() {
   const html = await readFile(path.join(sourceRoot, 'index.html'), 'utf8');
   const scriptNames = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1].split(/[?#]/,1)[0]);
-  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,format-analysis.js,conclusion.js,app.js,extras.js,pages.js,theme.js') {
+  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,round-visuals.js,format-analysis.js,conclusion.js,app.js,extras.js,pages.js,theme.js') {
     throw new Error('기존 화면에 필요한 스크립트와 로딩 순서를 확인하세요.');
   }
   for (const name of scriptNames) {
@@ -40,6 +40,15 @@ export async function check() {
   }
   new Script(await readFile(path.join(sourceRoot, 'competition.js'), 'utf8')).runInContext(runtime);
   const competition = runtime.window.WikiCompetition;
+  new Script(await readFile(path.join(sourceRoot,'round-visuals.js'),'utf8')).runInContext(runtime);
+  const visual=runtime.window.WikiRoundVisual;
+  const heaven=data.dishes.filter(d=>d.season===2&&d.roundKey==='5a');
+  const sorted=visual.ordered(heaven,2,'5a','score');
+  if(sorted.some((d,i)=>i&&visual.score(d)>visual.score(sorted[i-1]))||visual.score(sorted[0])!==185)throw new Error('무한 요리 천국 점수순 확인');
+  for(const s of [1,2])for(const [a,b] of competition.pairGroups.get(s+'|2')){
+    const statuses=[visual.outcome(a).type,visual.outcome(b).type];
+    if(statuses.filter(x=>x==='win').length!==1||!statuses.some(x=>['loss','return'].includes(x)))throw new Error('흑백대전 승패 표시 확인: '+a.title);
+  }
   new Script(await readFile(path.join(sourceRoot, 'format-analysis.js'), 'utf8')).runInContext(runtime);
   const analysis = runtime.window.WikiAnalysis;
   for (const [season, keys] of [[1,['1','2','3','revival','4a','5a','5b','6']],[2,['1','2','3','revival','4a','4b','5a','5b','6']]]) {
