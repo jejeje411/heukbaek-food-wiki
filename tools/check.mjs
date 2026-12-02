@@ -9,7 +9,7 @@ export const sourceRoot = path.join(projectRoot, 'src');
 export async function check() {
   const html = await readFile(path.join(sourceRoot, 'index.html'), 'utf8');
   const scriptNames = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1].split(/[?#]/,1)[0]);
-  if (scriptNames.join(',') !== 'data.js,competition.js,app.js,extras.js,pages.js,theme.js') {
+  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,app.js,extras.js,pages.js,theme.js') {
     throw new Error('기존 화면에 필요한 스크립트와 로딩 순서를 확인하세요.');
   }
   for (const name of scriptNames) {
@@ -28,6 +28,16 @@ export async function check() {
   const data = JSON.parse(serialized.slice(prefix.length).trim().replace(/;$/, ''));
   if (!data.dishes?.length || !data.chefs?.length) throw new Error('요리 또는 셰프 데이터가 없습니다.');
   const runtime = createContext({ window: { WIKI_DATA: data } });
+  new Script(await readFile(path.join(sourceRoot, 'ratings.js'), 'utf8')).runInContext(runtime);
+  const ratings = runtime.window.WikiRatings;
+  for (const season of [1,2]) {
+    const selected = data.dishes.filter(d => d.season === season && d.rating);
+    if (new Set(selected.map(d => d.rating.key)).size !== 10) throw new Error('화제의 요리 10선 연결 오류: 시즌 '+season);
+    if (selected.some(d=>season===1 ? d.rating.scores?.length!==6 || d.rating.scores.some(n=>!Number.isInteger(n)||n<1||n>5) : d.rating.scores!==null)) throw new Error('6개 항목 평가값 확인 필요: 시즌 '+season);
+  }
+  for (const [season,title,ids] of ratings.entries) for(const id of ids) {
+    if (!data.dishes.some(d=>d.id===id && d.season===season && d.rating?.title===title)) throw new Error('평가 연결 누락: '+title);
+  }
   new Script(await readFile(path.join(sourceRoot, 'competition.js'), 'utf8')).runInContext(runtime);
   const competition = runtime.window.WikiCompetition;
   if (data.chefs.some(c => c.team === 'black' && !c.nickname)) throw new Error('흑수저 닉네임을 확인하세요.');

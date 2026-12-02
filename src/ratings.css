@@ -1,0 +1,63 @@
+.dish-rating {
+  --rating-line: color-mix(in srgb,currentColor 17%,transparent);
+  --rating-surface: color-mix(in srgb,currentColor 3%,transparent);
+  border:1px solid var(--rating-line);
+  background:var(--rating-surface);
+  border-radius:14px;
+  padding:clamp(20px,3vw,38px);
+  margin:34px 0;
+}
+.rating-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-bottom:1px solid var(--rating-line);padding-bottom:20px}
+.rating-kicker{font-size:10px;font-weight:700;letter-spacing:.14em;opacity:.7}
+.dish-rating .rating-heading h3{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.04em;margin:10px 0 5px;line-height:1.2}
+.dish-rating .rating-heading p{font-size:13px;line-height:1.6;margin:5px 0;opacity:.76}
+.rating-total{text-align:right;white-space:nowrap}
+.rating-total strong{font-size:42px;font-weight:800;letter-spacing:-.05em;line-height:1.1;font-variant-numeric:tabular-nums}
+.rating-total span{font-size:14px;opacity:.75}
+.rating-total small{display:block;font-size:12px;opacity:.72;margin-top:6px}
+.rating-total .rating-awaiting{font-size:21px;letter-spacing:-.025em}
+.rating-body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,54px);align-items:center;padding:22px 0}
+.rating-chart-wrap{min-width:0;display:flex;justify-content:center}
+.rating-radar{display:block;width:100%;max-width:520px;height:auto;overflow:visible;color:inherit}
+.rating-grid{fill:none;stroke:currentColor;stroke-width:.9;stroke-opacity:.21}
+.rating-shape{fill:currentColor;fill-opacity:.18;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.rating-point{fill:currentColor;stroke:none}
+.rating-axis-label{font-family:inherit;fill:currentColor;stroke:none;font-size:13px;font-weight:650}
+.rating-axis-number{font-size:14px;font-weight:780;opacity:.92}
+.rating-center{font-size:12px;fill:currentColor;stroke:none;opacity:.58}
+.rating-radar-pending .rating-axis-number{font-size:11px;font-weight:500;opacity:.58}
+.rating-group{margin-bottom:20px}
+.rating-group:last-child{margin-bottom:0}
+.rating-group h4{font-size:11px;font-weight:750;letter-spacing:.1em;margin:0 0 5px;opacity:.7}
+.rating-factor{display:flex;justify-content:space-between;gap:15px;align-items:center;border-top:1px solid var(--rating-line);padding:11px 0}
+.rating-factor strong{display:block;font-size:14px;font-weight:700}
+.rating-factor small{display:block;font-size:11px;line-height:1.45;opacity:.65;margin-top:4px;word-break:keep-all}
+.rating-factor>span{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rating-evidence{display:grid;grid-template-columns:1.65fr 1fr;gap:26px;border-top:1px solid var(--rating-line);padding-top:22px}
+.rating-evidence h4{font-size:12px;letter-spacing:.02em;margin:0 0 9px}
+.detail-page .dish-rating .rating-evidence p{font-size:13px;line-height:1.7;margin:0 0 5px}
+.rating-article-count{font-size:25px;font-weight:800;letter-spacing:-.04em;display:block;margin:0 0 6px}
+.rating-caveat{opacity:.75}
+.detail-page .dish-rating .rating-source{font-size:11px;line-height:1.65;opacity:.7;border-top:1px solid var(--rating-line);padding-top:16px;margin:18px 0 0}
+.rating-method-link{font-weight:650;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:normal}
+.analysis-rating-criteria{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.analysis-rating-criteria article{border-top:1px solid var(--editorial-line);padding:20px 0}
+.analysis-rating-criteria h3{font-size:22px;letter-spacing:-.03em;margin:0 0 14px}
+.analysis-rating-criteria dl{margin:0}
+.analysis-rating-criteria dl>div{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.7fr);gap:15px;border-top:1px solid var(--editorial-line);padding:14px 0}
+.analysis-rating-criteria dt{font-size:14px;font-weight:700}
+.analysis-rating-criteria dd{margin:0;font-size:13px;line-height:1.7;color:var(--editorial-muted)}
+.analysis-rating-method{font-size:14px;color:var(--editorial-muted);line-height:1.8;max-width:990px;margin:12px 0 0}
+.analysis-rating-method a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.analysis-rating-links{display:flex;flex-wrap:wrap;gap:24px;margin:18px 0}
+@media(max-width:800px){
+  .rating-body{grid-template-columns:1fr;gap:10px}
+  .rating-radar{max-width:460px}
+  .rating-evidence,.analysis-rating-criteria{grid-template-columns:1fr;gap:14px}
+  .rating-heading{gap:12px}
+  .rating-total strong{font-size:31px}
+  .rating-total .rating-awaiting{font-size:16px}
+  .rating-total span{font-size:11px}
+  .rating-total small{font-size:10px}
+  .rating-factor small{font-size:12px}
+}
