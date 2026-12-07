@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Team research workbook, "평가 점수", rows 5–14 and 19–28 (2026-12-02).
+  // Team research workbook, final edition: "평가 점수", rows 5–14 and 19–28.
   // Shared recipes can have multiple archive records; their evaluation is identical.
   const criteria = [
     ['비주얼 매력도','색채 대비, 플레이팅, 형태, 식감의 시각적 전달'],
@@ -21,16 +21,16 @@
     [1,'양의 심장과 야생 버섯을 곁들인 피스타치오 양갈비',['409ff0567df88061a412eecbd46e4330'],6,[4,4,1,3,1,5],1,'시즌 1 우승 요리.','기사 수에 협업 행사 기사 일부 포함.'],
     [1,'오골계 볶음탕',['409ff0567df88086b480df62988fcc8b'],5,[2,2,5,4,1,4],1,'급식대가가 백수저를 이긴 대표적 사례로 기사화됨.'],
     [1,'대통령 명장 텐동',['d6dff0567df88264981001b8d9411469'],5,[3,2,3,3,4,3],4,'레스토랑 미션 메뉴. 기사 수 하위권 중 상위.'],
-    [2,'깨두부를 넣은 국물 요리',['406ff0567df880e695d1c5105e538f04'],null,null,null,'결승에서 2:0 만장일치, 최종 우승.'],
-    [2,'당근 짜장면',['406ff0567df88053894ff9d52526d52a'],null,null,null,'당근을 면처럼 사용해 무한 요리 지옥 4차전 생존, 최종 3위.'],
-    [2,'박포갈비와 무생채 쌈',['408ff0567df8807f9b00ecdcf8f43310','406ff0567df880048307ebbc88897252'],null,null,null,'흑백 연합전 1위, 두 셰프 모두 톱 7 직행.'],
-    [2,'황태해장국',['408ff0567df8805dbf60f98267f0e71d'],null,null,null,'패자부활전 생존, 연합전 진출.'],
-    [2,'랍스터 라초면',['406ff0567df8807a88a9f186ed48895c'],null,null,null,'천상현과의 대결을 2:0으로 승리, 톱 7 진출.'],
-    [2,'무시즈시, 찐 초밥',['406ff0567df880eb8a9ccf2f46f4df1e'],null,null,null,'185점, 무한 요리 천국 1위로 결승 직행.'],
-    [2,'꼬마 당근 튀김',['406ff0567df880e39f3bc2f66a31c098'],null,null,null,'당근즙 반죽으로 당근 모양을 빚어 튀겨 1차전 생존.'],
-    [2,'승소 잣 야채 국수',['406ff0567df880bab60efa56715bd6b3'],null,null,null,'대결 패배 후 백종원 슈퍼패스로 생존.'],
-    [2,'순댓국',['408ff0567df8805bac69c667ff9f6bfb'],null,null,null,'아버지와의 추억을 담은 순댓국, 최종 준우승.'],
-    [2,'당근 케이크',['408ff0567df88077ba0fd6561808f91c'],null,null,null,'후덕죽의 어향 당근에 승리, 결승 진출.']
+    [2,'깨두부를 넣은 국물 요리',['406ff0567df880e695d1c5105e538f04'],66,[3,4,3,5,5,5],5,'결승 우승 요리. 조림인간에서 벗어나 자신을 위로하는 나를 위한 요리, 기사 수 1위.','결승 2:0 만장일치, 최종 우승.'],
+    [2,'당근 짜장면',['406ff0567df88053894ff9d52526d52a'],7,[3,5,4,2,3,4],3,'당근을 면처럼 사용한 발상으로 안성재의 극찬을 받았다. 재현 레시피 관련 기사가 등장했다.','무한 요리 지옥 4차전 생존, 최종 3위.'],
+    [2,'박포갈비와 무생채 쌈',['408ff0567df8807f9b00ecdcf8f43310','406ff0567df880048307ebbc88897252'],11,[3,2,4,3,4,4],4,'흑백 연합전 1위, 두 셰프 모두 톱 7 직행. 실제 식당에서 판매된 사례.','셰프 인지도는 임성근 기준. 기사 수에 식당 및 관련 이슈 기사 포함.'],
+    [2,'황태해장국',['408ff0567df8805dbf60f98267f0e71d'],4,[2,2,5,3,3,3],3,'패자부활전 생존 요리. 익숙한 해장국으로 재현 가능성이 높다.','기사 수에 편의점 협업 상품 관련 기사 포함.'],
+    [2,'랍스터 라초면',['406ff0567df8807a88a9f186ed48895c'],7,[4,3,2,3,3,4],3,'천상현과의 사생전에서 2:0으로 승리해 톱 7 진출. 농심 라초 짜파게티 출시로 상품화.'],
+    [2,'무시즈시, 찐 초밥',['406ff0567df880eb8a9ccf2f46f4df1e'],14,[4,5,2,3,5,5],5,'따뜻하게 찐 초밥이라는 참신한 콘셉트. 185점으로 무한 요리 천국 1위, 결승 직행.'],
+    [2,'꼬마 당근 튀김',['406ff0567df880e39f3bc2f66a31c098'],2,[5,4,2,2,3,3],3,'당근즙 반죽으로 당근 모양을 빚은 딤섬의 시각적 완성도. 무한 요리 지옥 1차전 생존.'],
+    [2,'승소 잣 야채 국수',['406ff0567df880bab60efa56715bd6b3'],6,[3,4,4,4,5,4],5,'오신채 없는 사찰음식 국수. 대결 패배 후 백종원 슈퍼패스로 생존.'],
+    [2,'순댓국',['408ff0567df8805bac69c667ff9f6bfb'],26,[4,4,2,5,2,5],2,'아버지와의 추억을 담아 재해석한 결승 요리, 최종 준우승.'],
+    [2,'당근 케이크',['408ff0567df88077ba0fd6561808f91c'],2,[4,3,3,2,2,4],2,'무한 요리 지옥 5차전에서 후덕죽의 어향 당근에 승리해 결승 진출.']
   ];
   const byId = new Map();
   for (const [season,title,ids,articles,scores,recognition,reason,note] of entries) {
@@ -68,8 +68,8 @@
       <div class="rating-body"><div class="rating-chart-wrap">${chart(r.scores)}</div>
       <div class="rating-factors">${['요리 자체','방송 요소'].map((group,g)=>`<div class="rating-group"><h4>${group}</h4>${criteria.slice(g*3,g*3+3).map(([label,definition],j)=>`<div class="rating-factor"><div><strong>${label}</strong><small>${definition}</small></div><span>${r.scores?r.scores[g*3+j]+' / 5':'미평가'}</span></div>`).join('')}</div>`).join('')}</div></div>
       <div class="rating-evidence"><div><h4>선정 근거</h4><p>${esc(r.reason)}</p>${r.note?`<p class="rating-caveat">${esc(r.note)}</p>`:''}</div>
-      <div><h4>관련 뉴스 기사 수</h4>${r.articles!==null?`<strong class="rating-article-count">${r.articles}건</strong><p>빅카인즈 검색 결과 (2024.09.17~12.31)</p>`:'<p>시즌 2 기사 수 조사 전</p>'}</div></div>
-      <p class="rating-source">자료: 프로젝트 팀의 화제의 요리 선정 기준 평가 (2026.12.02). 시청자 투표나 심사위원의 맛 점수가 아닙니다. <a href="#about" class="rating-method-link">선정 기준 및 조사 방법 보기 ↗</a></p>
+      <div><h4>관련 뉴스 기사 수</h4>${r.articles!==null?`<strong class="rating-article-count">${r.articles}건</strong><p>빅카인즈 검색 결과 (${r.season===1?'2024.09.17~12.31':'2025.12.16~2026.03.31'})${r.season===2?' / 평가 참고용':''}</p>`:'<p>기사 수 미확인</p>'}</div></div>
+      <p class="rating-source">자료: 프로젝트 팀의 화제의 요리 선정 기준 평가 시즌 1, 2 최종본. 시청자 투표나 심사위원의 맛 점수가 아닙니다. <a href="#about" class="rating-method-link">선정 기준 및 조사 방법 보기 ↗</a></p>
     </section>`;
   }
   window.WikiRatings = {criteria,entries,section,chart};

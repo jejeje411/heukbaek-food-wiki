@@ -33,7 +33,12 @@ export async function check() {
   for (const season of [1,2]) {
     const selected = data.dishes.filter(d => d.season === season && d.rating);
     if (new Set(selected.map(d => d.rating.key)).size !== 10) throw new Error('화제의 요리 10선 연결 오류: 시즌 '+season);
-    if (selected.some(d=>season===1 ? d.rating.scores?.length!==6 || d.rating.scores.some(n=>!Number.isInteger(n)||n<1||n>5) : d.rating.scores!==null)) throw new Error('6개 항목 평가값 확인 필요: 시즌 '+season);
+    if (selected.some(d=>d.rating.scores?.length!==6 || d.rating.scores.some(n=>!Number.isInteger(n)||n<1||n>5))) throw new Error('6개 항목 평가값 확인 필요: 시즌 '+season);
+    if (selected.some(d=>!Number.isInteger(d.rating.articles)||d.rating.articles<0)) throw new Error('기사 수 확인 필요: 시즌 '+season);
+    for (const d of selected) {
+      const markup=ratings.section(d);
+      if(!markup.includes(`<strong>${d.rating.scores.reduce((sum,n)=>sum+n,0)}</strong>`)||!markup.includes(`${d.rating.articles}건`)||!markup.includes(season===1?'2024.09.17~12.31':'2025.12.16~2026.03.31')||markup.includes('평가 예정')) throw new Error('최종 점수 표시 확인: '+d.title);
+    }
   }
   for (const [season,title,ids] of ratings.entries) for(const id of ids) {
     if (!data.dishes.some(d=>d.id===id && d.season===season && d.rating?.title===title)) throw new Error('평가 연결 누락: '+title);
