@@ -92,6 +92,10 @@ export async function check() {
     if (!html.includes(`id="${id}"`)) throw new Error(`필수 화면이 없습니다: ${id}`);
   }
   if (/<dialog\b/i.test(html)) throw new Error('요리와 셰프는 전체 상세 페이지를 사용합니다.');
+  if ((html.match(/class="format-story-card"/g)||[]).length!==8 || (html.match(/class="proposal-card"/g)||[]).length!==3) throw new Error('시즌별 해설 8개 및 팀 제언 3개 확인 필요');
+  for(const id of ['seasonChangesTitle','proposalTitle','proposal-judges','proposal-balance','proposal-hidden']) if(!html.includes(`id="${id}"`)) throw new Error('분석 탐색 위치 누락: '+id);
+  const pages=await readFile(path.join(sourceRoot,'pages.js'),'utf8');
+  if(!pages.includes("'changes':'#seasonChangesTitle'")||!pages.includes("'proposals':'#proposalTitle'")) throw new Error('새 분석 구역 바로가기 확인 필요');
   console.log(`확인 완료: 요리 기록 ${data.dishes.length}개, 셰프 ${data.chefs.length}명, 이미지 파일 ${photos.size}개`);
   return data;
 }

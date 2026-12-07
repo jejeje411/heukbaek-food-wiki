@@ -54,7 +54,7 @@
     });
   }
   let currentRoute='',renderedURL='';
-  const aboutAnchors={'seasons':'#seasonContrastTitle','ideals':'#chefIdealTitle','evidence':'#winnerEvidenceTitle','conclusion':'#analysisConclusion'};
+  const aboutAnchors={'seasons':'#seasonContrastTitle','changes':'#seasonChangesTitle','ideals':'#chefIdealTitle','evidence':'#winnerEvidenceTitle','proposals':'#proposalTitle','conclusion':'#analysisConclusion'};
   try{history.scrollRestoration='manual';}catch{}
   function parse(){
     let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash);}catch{}
