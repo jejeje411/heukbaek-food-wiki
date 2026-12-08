@@ -42,6 +42,22 @@
       if(e.target.closest('#wikiMoreSearch')){homeSearchExpanded=true;renderHomeSearch();$('#wikiSearchHeading').focus({preventScroll:true});}
     });
   }
+  function initHomeReveal(){
+    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const sections=$$('#wikiHome .wiki-hero-gallery, #wikiHome .wiki-path-row, #wikiHome .wiki-featured-heading, #wikiHome .wiki-feature-card');
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting)return;
+        entry.target.classList.remove('home-reveal-pending');
+        entry.target.classList.add('home-reveal-visible');
+        observer.unobserve(entry.target);
+      });
+    });
+    sections.forEach(section=>{
+      section.classList.add('home-reveal-pending');
+      observer.observe(section);
+    });
+  }
   function initComparison(){
     $$('.compare-flip').forEach(button=>{
       button.addEventListener('click',()=>{
@@ -166,14 +182,15 @@
   let coverTransition=null;
   function cancelCover(){
     if(!coverTransition)return;
-    const {page,timer,onEnd,motion,onMotionChange,background,view}=coverTransition;
+    const {page,timer,alignTimer,onEnd,motion,onMotionChange,background,view}=coverTransition;
     coverTransition=null;
-    clearTimeout(timer);
+    clearTimeout(timer);clearTimeout(alignTimer);
     page.removeEventListener('transitionend',onEnd);
     motion.removeEventListener('change',onMotionChange);
     background.forEach(({node,hidden,inert})=>{node.hidden=hidden;node.inert=inert;});
     document.body.dataset.view=view;
-    page.classList.remove('is-opening');
+    page.classList.remove('is-aligning','is-opening');
+    page.style.removeProperty('--cover-center-shift');
     page.removeAttribute('aria-busy');
     $('#enterWiki').removeAttribute('aria-disabled');
     document.body.classList.remove('is-cover-opening');
@@ -190,9 +207,17 @@
       if(coverTransition!==transition)return;
       go('#wiki');
     };
-    transition.onEnd=e=>{if(e.target.matches?.('.welcome-panel.is-white')&&e.propertyName==='opacity')finish();};
+    transition.onEnd=e=>{if(e.target.matches?.('.welcome-panel.is-white')&&e.propertyName==='transform')finish();};
     transition.onMotionChange=e=>{if(e.matches)finish();};
     coverTransition=transition;
+    const plate=$('.cover-emblem').getBoundingClientRect();
+    const pageRect=page.getBoundingClientRect();
+    const centered=Math.abs(pageRect.left+pageRect.width/2-(plate.left+plate.width/2))<1;
+    const matrix=new DOMMatrixReadOnly(getComputedStyle($('.cover-rings')).transform);
+    const rotation=Math.atan2(matrix.b,matrix.a)*180/Math.PI;
+    const alreadyAligned=centered&&Math.abs(rotation+42)<.05;
+    page.style.setProperty('--cover-center-shift',(pageRect.left+pageRect.width/2-plate.left-plate.width/2)+'px');
+    page.classList.add('is-aligning');
     background.forEach(({node})=>{node.hidden=false;node.inert=true;});
     document.body.dataset.view='wiki';
     document.body.classList.add('is-cover-opening');
@@ -200,8 +225,14 @@
     $('#enterWiki').setAttribute('aria-disabled','true');
     page.addEventListener('transitionend',transition.onEnd);
     motion.addEventListener('change',transition.onMotionChange);
-    page.classList.add('is-opening');
-    transition.timer=setTimeout(finish,1800);
+    const startOpening=()=>{
+      if(coverTransition!==transition)return;
+      page.classList.add('is-opening');
+      transition.timer=setTimeout(finish,1100);
+    };
+    // If hover has not settled (or there is no hover), wait for full alignment.
+    if(alreadyAligned)requestAnimationFrame(startOpening);
+    else transition.alignTimer=setTimeout(startOpening,570);
   }
   document.addEventListener('click',e=>{
     if(e.button!==0)return;
@@ -229,6 +260,7 @@
   document.addEventListener('wiki:archive-render',updateNavigation);
   if(!history.state?.wiki)history.replaceState({wiki:true,index:0,scroll:0},'',location.hash||'#home');
   initHome();
+  initHomeReveal();
   initComparison();
   renderRoute();
   new MutationObserver(()=>window.WikiCompetition.stripNotion()).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
