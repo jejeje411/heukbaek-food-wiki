@@ -132,7 +132,7 @@
     s=Number(s)===1?1:2;k=labels[s].some(x=>x[0]===k)?k:'2';
     const records=window.WikiRoundVisual.ordered(list.filter(d=>d.season===s&&d.roundKey===k),s,k,order),pairs=(pairGroups.get(s+'|'+k)||[]).map(sidePair),paired=new Set(pairs.flat().map(d=>d.id));
     const label=labels[s].find(x=>x[0]===k)[1],eps=episodeRange(records),cross=pairs.length&&pairs.every(([a,b])=>a.team==='black'&&b.team==='white');
-    const judges=window.WikiAnalysis.roundJudges(s,k),judgeTitle=k==='5a'?'심사위원별 점수 비교 보기':'첫 판정이 갈린 대결 보기';
+    const judges=k==='5a'?window.WikiAnalysis.roundJudges(s,k):'',judgeTitle='심사위원별 점수 비교 보기';
     const rest=records.filter(d=>!paired.has(d.id)),roster=data.chefs.filter(c=>c.season===s);
     document.querySelector('#roundsContent').innerHTML='<div class="round-nav"><div class="round-tabs" aria-label="시즌 선택">'+[1,2].map(n=>'<a class="'+(n===s?'active':'')+'" href="'+roundHref(n,k)+'">시즌 '+n+'</a>').join('')+'</div><nav class="round-tabs round-stage-tabs" aria-label="라운드 선택">'+labels[s].map(([key,text])=>'<a class="'+(key===k?'active':'')+'" href="'+roundHref(s,key)+'"'+(key===k?' aria-current="page"':'')+'>'+esc(text)+'</a>').join('')+'</nav></div>'+
       '<header class="round-head"><h2>'+esc(label)+(eps?'<span class="round-episodes">'+eps+'</span>':'')+'</h2><p>'+esc(criteria(s,k))+'</p></header>'+
