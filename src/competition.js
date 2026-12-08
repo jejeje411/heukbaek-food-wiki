@@ -144,6 +144,37 @@
   // 배지는 짧게: 같은 뜻의 긴 라벨을 줄여서 보여준다.
   const shortLabel={'대결 승리':'승리','패배 / 탈락':'탈락','대결 패배 / 추가 생존':'추가 생존','생존 / 다음 단계':'생존','1위 / 결승 직행':'결승 직행','심사 점수 기록':'','팀 순위 / 개별 생존':'팀 순위','팀 패배 / 부활전':'팀 패배','합산 팀 승리':'팀 승리','최종 우승':'우승'};
   const badge=out=>{const t=out.label in shortLabel?shortLabel[out.label]:out.label;return t?'<span class="match-status" data-kind="'+out.type+'">'+esc(t)+'</span>':'';};
+  // 1:1 대결이 아닌 라운드의 카드 배치: 결과별로 묶고 그 안에서 흑수저, 백수저 순서로 둔다.
+  const teamFirst=arr=>arr.filter(d=>d.team==='black').concat(arr.filter(d=>d.team!=='black'));
+  const typeRank={win:0,pass:1,return:2,mixed:3,score:4,unknown:5,loss:6};
+  const groupBlock=(title,items)=>'<section class="match-group"><h3 class="match-group-title">'+esc(title)+' <small>'+items.length+'</small></h3><div class="match-grid">'+teamFirst(items).map(matchCard).join('')+'</div></section>';
+  function chefKey(d){const c=nameList(d).map(n=>chefFor(n,d.season)).find(Boolean);return c?c.id:'?'+(d.chefs?.[0]||d.id);}
+  function chefFinalOrder(c,dishes){
+    const f=c?.final||'',V=window.WikiRoundVisual;
+    const finalist=dishes.some(d=>V.outcome(d).label==='결승 진출')?0:1;
+    const m=f.match(/최종\s*(?:(\d+)\s*위|TOP\s*(\d+))/i),place=m?Number(m[1]||m[2]):99;
+    // 탈락 차수가 적혀 있지 않으면 이 라운드에서 낸 요리 수를 거친 차수로 본다.
+    const late=/→.*(파이널|결승) 진출/.test(f)?99:Number((f.match(/(\d+)\s*차/)||[])[1]||dishes.length);
+    return [finalist,place,-late];
+  }
+  function groupedRest(s,k,rest){
+    if(!rest.length)return '';
+    const V=window.WikiRoundVisual;
+    if(k==='5a')return '<div class="match-grid">'+rest.map(matchCard).join('')+'</div>';
+    if(k==='5b'){
+      const by=new Map();for(const d of rest){const key=chefKey(d);if(!by.has(key))by.set(key,[]);by.get(key).push(d);}
+      const rows=[...by.entries()].map(([key,dishes])=>{const c=data.chefs.find(x=>x.id===key);return {c,dishes,order:chefFinalOrder(c,dishes),name:c?display(c):chefName(dishes[0])};});
+      rows.sort((a,b)=>{for(let i=0;i<a.order.length;i++){if(a.order[i]!==b.order[i])return a.order[i]-b.order[i];}return a.name.localeCompare(b.name,'ko');});
+      return rows.map(r=>'<section class="match-group match-chef-row" data-team="'+(r.c?.team||'')+'"><h3 class="match-group-title">'+(r.c?chefLink(r.c.name,s):esc(r.name))+' <small>요리 '+r.dishes.length+'개</small></h3><div class="match-grid match-row-grid">'+r.dishes.map(matchCard).join('')+'</div></section>').join('');
+    }
+    if(k==='4a'){
+      const by=new Map();for(const d of rest){const o=V.outcome(d),t=o.label in shortLabel?shortLabel[o.label]||o.label:o.label;if(!by.has(t))by.set(t,{rank:typeRank[o.type]??5,items:[]});by.get(t).items.push(d);}
+      return [...by.entries()].sort((a,b)=>a[1].rank-b[1].rank).map(([t,g])=>groupBlock(t,g.items)).join('');
+    }
+    const live=rest.filter(d=>V.outcome(d).type!=='loss'),out=rest.filter(d=>V.outcome(d).type==='loss');
+    if(!live.length||!out.length)return '<div class="match-grid">'+teamFirst(rest).map(matchCard).join('')+'</div>';
+    return groupBlock('생존',live)+groupBlock('탈락',out);
+  }
   const fold=(cls,title,body)=>body?'<details class="round-fold '+cls+'"><summary>'+title+'</summary><div class="round-fold-body">'+body+'</div></details>':'';
   function renderRounds(s,k){
     const order='score';
@@ -158,7 +189,7 @@
       fold('round-fold-judges',judgeTitle,judges)+
       window.WikiRoundVisual.sortBar(s,k,order)+
       (pairs.length?(cross?'<div class="match-sides" aria-hidden="true">'+'<div><span>흑수저</span><span></span><span>백수저</span></div>'.repeat(pairs.length>1?2:1)+'</div>':'')+'<div class="match-pairs">'+pairs.map(([a,b])=>'<div class="match-pair">'+matchCard(a)+'<div class="match-vs">VS</div>'+matchCard(b)+'</div>').join('')+'</div>':'')+
-      (rest.length?'<div class="match-grid">'+rest.map(matchCard).join('')+'</div>':'')+(records.length?'':'<p>아직 등록된 기록이 없어요.</p>')+
+      groupedRest(s,k,rest)+(records.length?'':'<p>아직 등록된 기록이 없어요.</p>')+
       '';
     const nav=document.querySelector('#roundsContent .round-nav'),header=document.querySelector('.site-header');
     if(nav&&header){const sticky=getComputedStyle(header).position==='sticky'||getComputedStyle(header).position==='fixed';nav.style.top=(sticky?header.offsetHeight:0)+'px';}

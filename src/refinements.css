@@ -177,3 +177,10 @@
   .match-status{font-size:10px;padding:4px 6px}
   .match-info>.round-dish-link{font-size:14px}
 }
+.match-group{margin:22px 0 0}
+.match-group-title{font-size:16px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}
+.match-group-title small{font-size:13px;font-weight:600;color:var(--editorial-muted)}
+.match-group .match-grid{margin-top:0}
+.match-chef-row{padding-top:18px;border-top:1px solid var(--editorial-line)}
+.match-row-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+@media(max-width:560px){.match-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
