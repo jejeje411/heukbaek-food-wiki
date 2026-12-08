@@ -234,3 +234,63 @@ body[data-view=archive] #archive{padding-top:56px}
   .wiki-home .home-reveal-pending:focus-within{opacity:1;transform:none}
   @keyframes wiki-home-reveal{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
 }
+
+
+/* Home-only editorial polish: hierarchy, image interaction and navigation. */
+#wikiHome #wikiTitle{font-size:clamp(40px,4.65vw,68px);line-height:1.12;letter-spacing:-.055em}
+#wikiHome .wiki-title-question,#wikiHome .wiki-title-emphasis{display:block}
+#wikiHome .wiki-title-question{font-size:.79em;font-weight:650;letter-spacing:-.035em;margin-bottom:.13em}
+#wikiHome .wiki-title-emphasis{font-weight:850;text-wrap:balance}
+#wikiHome .wiki-hero-media{overflow:hidden}
+#wikiHome .wiki-hero-story img{transition:transform .65s cubic-bezier(.22,1,.36,1),filter .3s ease}
+#wikiHome .wiki-hero-story:hover img,#wikiHome .wiki-hero-story:focus-visible img{transform:scale(1.045);filter:brightness(1.06)}
+#wikiHome .wiki-hero-caption{transition:background .25s ease}
+#wikiHome .wiki-hero-story:hover .wiki-hero-caption,#wikiHome .wiki-hero-story:focus-visible .wiki-hero-caption{background:var(--editorial-soft)}
+#wikiHome .wiki-path-row{padding-block:29px}
+#wikiHome .wiki-path-primary{border-top:2px solid var(--editorial-ink);padding-block:22px}
+#wikiHome .wiki-path-primary .wiki-path-label h2{font-size:clamp(25px,2.5vw,36px);font-weight:830}
+#wikiHome .wiki-path-card{position:relative;padding-right:50px;transition:background .24s ease,color .24s ease}
+#wikiHome .wiki-path-text{min-width:0}
+#wikiHome .wiki-path-card p{opacity:1}
+#wikiHome .wiki-path-card:hover,#wikiHome .wiki-path-card:focus-visible{background:var(--editorial-soft)}
+#wikiHome .wiki-path-card:hover strong,#wikiHome .wiki-path-card:focus-visible strong{text-decoration:none}
+#wikiHome .wiki-path-arrow{position:absolute;right:19px;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;color:currentColor;transition:transform .28s cubic-bezier(.22,1,.36,1);font-weight:400}
+#wikiHome .wiki-path-card:hover .wiki-path-arrow,#wikiHome .wiki-path-card:focus-visible .wiki-path-arrow{transform:translate(3px,calc(-50% - 3px))}
+#wikiHome .wiki-analysis-card{min-height:130px;padding:25px 64px 25px 30px}
+#wikiHome .wiki-analysis-card strong{font-size:clamp(23px,2.65vw,36px);font-weight:800;line-height:1.23;word-break:keep-all}
+#wikiHome .wiki-analysis-card .wiki-path-arrow{font-size:28px;right:24px}
+#wikiHome .wiki-featured{margin-top:92px}
+#wikiHome .wiki-featured-heading{border-bottom:2px solid var(--editorial-ink)}
+#wikiHome .wiki-all-link{transition:opacity .2s ease}
+#wikiHome .wiki-all-link:hover{opacity:.65}
+#wikiHome .wiki-feature-card{transition:border-color .25s ease}
+#wikiHome .wiki-feature-card:hover,#wikiHome .wiki-feature-card:focus-visible{border-color:var(--editorial-ink)}
+#wikiHome .wiki-feature-card strong .wiki-feature-arrow{display:inline;margin:0 0 0 .5em;font-size:.85em;opacity:0;transition:opacity .2s ease}
+#wikiHome .wiki-feature-card:hover .wiki-feature-arrow,#wikiHome .wiki-feature-card:focus-visible .wiki-feature-arrow{opacity:1}
+@media(max-width:1050px){
+  #wikiHome #wikiTitle{font-size:clamp(36px,4.75vw,56px)}
+  #wikiHome .wiki-path-card{padding-right:38px}
+  #wikiHome .wiki-path-arrow{right:13px;font-size:19px}
+  #wikiHome .wiki-analysis-card{padding-right:50px}
+}
+@media(max-width:760px){
+  #wikiHome #wikiTitle{font-size:clamp(29px,7.7vw,54px)}
+  #wikiHome .wiki-path-row{padding-block:20px}
+  #wikiHome .wiki-path-primary{padding-block:18px}
+  #wikiHome .wiki-analysis-card{min-height:112px;padding:18px 48px 18px 18px;align-items:flex-start;gap:8px}
+  #wikiHome .wiki-analysis-card strong{font-size:22px}
+  #wikiHome .wiki-analysis-card .wiki-path-arrow{right:16px;font-size:22px}
+  #wikiHome .wiki-path-card:not(.wiki-analysis-card){padding-right:34px}
+  #wikiHome .wiki-path-arrow{right:10px;font-size:17px}
+  #wikiHome .wiki-featured{margin-top:58px}
+}
+@media(max-width:410px){
+  #wikiHome .wiki-path-three .wiki-path-card .wiki-path-text{display:block}
+  #wikiHome .wiki-path-three .wiki-path-card p{margin-top:5px;text-align:left}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  #wikiHome .wiki-path-row:nth-child(2).home-reveal-visible{animation-delay:70ms}
+  #wikiHome .wiki-path-row:nth-child(3).home-reveal-visible{animation-delay:140ms}
+  #wikiHome .wiki-feature-card:nth-child(2n).home-reveal-visible{animation-delay:80ms}
+}
