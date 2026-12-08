@@ -149,10 +149,10 @@
     s=Number(s)===1?1:2;k=labels[s].some(x=>x[0]===k)?k:'2';
     const records=window.WikiRoundVisual.ordered(list.filter(d=>d.season===s&&d.roundKey===k),s,k,order),pairs=(pairGroups.get(s+'|'+k)||[]).map(sidePair),paired=new Set(pairs.flat().map(d=>d.id));
     const label=labels[s].find(x=>x[0]===k)[1],eps=episodeRange(records),cross=pairs.length&&pairs.every(([a,b])=>a.team==='black'&&b.team==='white');
-    const judges=k==='5a'?window.WikiAnalysis.roundJudges(s,k):'',judgeTitle='심사위원별 점수 비교 보기';
+    const fmt=window.WikiAnalysis.formats?.[s]?.[k],judges=k==='5a'?window.WikiAnalysis.roundJudges(s,k):'',judgeTitle='심사위원별 점수 비교 보기';
     const rest=records.filter(d=>!paired.has(d.id));
     document.querySelector('#roundsContent').innerHTML='<div class="round-nav"><div class="round-tabs" aria-label="시즌 선택">'+[1,2].map(n=>'<a class="'+(n===s?'active':'')+'" href="'+roundHref(n,k)+'">시즌 '+n+'</a>').join('')+'</div><nav class="round-tabs round-stage-tabs" aria-label="라운드 선택">'+labels[s].map(([key,text])=>'<a class="'+(key===k?'active':'')+'" href="'+roundHref(s,key)+'"'+(key===k?' aria-current="page"':'')+'>'+esc(text)+'</a>').join('')+'</nav></div>'+
-      '<header class="round-head"><h2>'+esc(label)+(eps?'<span class="round-episodes">'+eps+'</span>':'')+'</h2><p class="round-mission">'+esc(criteria(s,k))+' <a href="#about/changes">규칙 해설</a></p></header>'+
+      '<header class="round-head"><h2>'+esc(label)+(eps?'<span class="round-episodes">'+eps+'</span>':'')+'</h2><p class="round-mission">'+esc(fmt?.[2]||criteria(s,k))+(fmt?.[6]?' <a href="'+esc(fmt[6])+'" target="_blank" rel="noopener noreferrer">공식 소개</a>':'')+' <a href="#about/changes">규칙 해설</a></p></header>'+
       (records.length?roundSummary(k,records,pairs):'')+
       fold('round-fold-judges',judgeTitle,judges)+
       window.WikiRoundVisual.sortBar(s,k,order)+
