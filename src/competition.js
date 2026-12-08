@@ -145,7 +145,8 @@
   const shortLabel={'대결 승리':'승리','패배 / 탈락':'탈락','대결 패배 / 추가 생존':'추가 생존','생존 / 다음 단계':'생존','1위 / 결승 직행':'결승 직행','심사 점수 기록':'','팀 순위 / 개별 생존':'팀 순위','팀 패배 / 부활전':'팀 패배','합산 팀 승리':'팀 승리','최종 우승':'우승'};
   const badge=out=>{const t=out.label in shortLabel?shortLabel[out.label]:out.label;return t?'<span class="match-status" data-kind="'+out.type+'">'+esc(t)+'</span>':'';};
   const fold=(cls,title,body)=>body?'<details class="round-fold '+cls+'"><summary>'+title+'</summary><div class="round-fold-body">'+body+'</div></details>':'';
-  function renderRounds(s,k,order='score'){
+  function renderRounds(s,k){
+    const order='score';
     s=Number(s)===1?1:2;k=labels[s].some(x=>x[0]===k)?k:'2';
     const records=window.WikiRoundVisual.ordered(list.filter(d=>d.season===s&&d.roundKey===k),s,k,order),pairs=(pairGroups.get(s+'|'+k)||[]).map(sidePair),paired=new Set(pairs.flat().map(d=>d.id));
     const label=labels[s].find(x=>x[0]===k)[1],eps=episodeRange(records),cross=pairs.length&&pairs.every(([a,b])=>a.team==='black'&&b.team==='white');
