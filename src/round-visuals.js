@@ -45,6 +45,6 @@
     return records.slice().sort((a,b)=>(score(b)??-1)-(score(a)??-1));
   }
   const sortBar=(season,k,order)=>k==='5a'?`<div class="round-sort"><div><h3 id="roundSortTitle">요리별 심사 점수</h3><small>동점은 기존 기록순, 기존 순서는 방송 등장 순서와 다를 수 있어요.</small></div><nav class="round-sort-options" aria-label="요리 정렬"><a href="#rounds/${season}/${k}/score" ${order!=='archive'?'aria-current="page"':''}>높은 점수순</a><a href="#rounds/${season}/${k}/archive" ${order==='archive'?'aria-current="page"':''}>기존 기록순</a></nav></div>`:'';
-  const legend=()=>'<div class="match-legend" aria-label="대진 결과 범례"><b data-kind="win">승리</b><b data-kind="pass">생존</b><b data-kind="return">추가 기회</b><b data-kind="loss">패배 / 탈락</b><b data-kind="mixed">후보 / 점수</b><small>패배한 요리는 사진을 어둡게 표시해요.</small></div>';
+  const legend=()=>'<div class="match-legend" aria-label="대진 결과 범례"><span><b data-kind="win">승리</b> 밝은 사진</span><span><b data-kind="pass">생존</b> 다음 단계</span><span><b data-kind="return">추가 기회</b> 패배 후 재도전</span><span><b data-kind="loss">패배 / 탈락</b> 어둡게 표시</span><span><b data-kind="mixed">후보 / 점수</b> 중간 판정</span></div>';
   window.WikiRoundVisual={outcome,score,ordered,sortBar,legend};
 })();

@@ -108,42 +108,57 @@
   }
   // 대진 카드: 시즌과 회차는 라운드 머리말에 한 번만 표시하고, 결과는 배지 하나로 보여준다.
   const plainResult=r=>/^(탈락|생존|패배|승리)\.?$/.test((r||'').trim());
-  function matchCard(d){const visual=window.WikiRoundVisual,out=visual.outcome(d),score=visual.score(d),chefs=[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))];return '<article class="match-card" data-team="'+d.team+'" data-match-outcome="'+out.type+'"'+(score!==null?' data-match-score="'+score+'"':'')+'>'+(d.photo?'<a class="match-photo" href="#dish/'+d.id+'/'+d.team+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="match-result-line"><span class="match-status" data-kind="'+out.type+'">'+esc(out.label)+'</span>'+(score!==null?'<span class="match-score">'+score+'<small>점</small></span>':'')+'</div>'+dishLink(d)+'<p class="match-chefs">'+chefs.map(c=>chefLink(c.name,c.season)).join(', ')+'</p>'+(d.result&&!plainResult(d.result)?'<small class="match-note" title="'+esc(d.result)+'">'+esc(d.result)+'</small>':(!d.result?'<small class="match-note">결과 확인 필요</small>':''))+'</div></article>';}
+  function matchCard(d){const visual=window.WikiRoundVisual,out=visual.outcome(d),score=visual.score(d),chefs=[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))];return '<article class="match-card" data-team="'+d.team+'" data-match-outcome="'+out.type+'"'+(score!==null?' data-match-score="'+score+'"':'')+'>'+(d.photo?'<a class="match-photo" href="#dish/'+d.id+'/'+d.team+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="match-result-line">'+badge(out)+''+(score!==null?'<span class="match-score">'+score+'<small>점</small></span>':'')+'</div>'+dishLink(d)+'<p class="match-chefs">'+chefs.map(c=>chefLink(c.name,c.season)).join(', ')+'</p>'+(d.result&&!plainResult(d.result)&&d.result.trim()!==(shortLabel[out.label]??out.label)?'<small class="match-note" title="'+esc(d.result)+'">'+esc(d.result)+'</small>':(!d.result?'<small class="match-note">결과 확인 필요</small>':''))+'</div></article>';}
   // 흑백이 마주한 대결은 흑수저를 왼쪽, 백수저를 오른쪽에 고정한다.
   const sidePair=([a,b])=>a.team==='white'&&b.team==='black'?[b,a]:[a,b];
   function episodeRange(records){const nums=records.flatMap(d=>((d.episode||'').match(/\d+/g)||[]).map(Number)).filter(n=>n>0&&n<40);if(!nums.length)return '';const lo=Math.min(...nums),hi=Math.max(...nums);return lo===hi?lo+'화':lo+'~'+hi+'화';}
-  function roundSummary(records,pairs){
-    const outs=records.map(d=>window.WikiRoundVisual.outcome(d).type),count=t=>outs.filter(x=>x===t).length;
-    const teamWins=t=>pairs.filter(p=>p.some(d=>d.team===t&&window.WikiRoundVisual.outcome(d).type==='win')).length;
+  // 결과 요약은 숫자 칸 대신 기록에서 바로 읽히는 한 문장으로 쓴다.
+  const chefName=d=>{const c=nameList(d).map(n=>chefFor(n,d.season)).find(Boolean);return c?display(c):clean(d.chefs?.[0]||'');};
+  const names=arr=>[...new Set(arr.map(chefName).filter(Boolean))].join(', ');
+  function roundSummary(k,records,pairs){
+    const V=window.WikiRoundVisual,O=records.map(d=>[d,V.outcome(d)]),pick=f=>O.filter(([d,o])=>f(o)).map(([d])=>d);
+    const wins=pick(o=>o.type==='win'),losses=pick(o=>o.type==='loss'),returns=pick(o=>o.type==='return');
     const cross=pairs.length&&pairs.every(([a,b])=>a.team!==b.team);
-    const items=[['요리 기록',records.length]];
-    if(pairs.length)items.push(['대결',pairs.length]);
-    if(cross){items.push(['흑수저 승',teamWins('black')],['백수저 승',teamWins('white')]);}
-    else if(count('win'))items.push(['승리 / 1위',count('win')]);
-    if(count('score'))items.push(['점수 기록',count('score')]);
-    if(count('mixed'))items.push(['후보 / 중간 판정',count('mixed')]);
-    if(count('pass'))items.push(['생존',count('pass')]);
-    if(count('return'))items.push(['추가 기회',count('return')]);
-    if(count('loss'))items.push(['패배 / 탈락',count('loss')]);
-    return '<dl class="round-summary" aria-label="라운드 결과 요약">'+items.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>';
+    const teamWins=t=>pairs.filter(p=>p.some(d=>d.team===t&&V.outcome(d).type==='win')).length;
+    const out=[];
+    if(k==='6'){const w=wins[0];if(w)out.push('최종 우승은 '+chefName(w)+' 셰프입니다.');}
+    else if(cross){
+      const team=k==='3';
+      out.push(pairs.length+'번의 '+(team?'팀 ':'')+'대결에서 흑수저'+(team?' 팀이 ':'가 ')+teamWins('black')+'번, 백수저'+(team?' 팀이 ':'가 ')+teamWins('white')+'번 이겼습니다.');
+      if(k==='2'&&returns.length)out.push(names(returns)+' 셰프는 대결에서 졌지만 추가로 생존했습니다.');
+    }
+    else if(k==='5a'){
+      out.push('요리 '+records.length+'개가 심사 점수를 받았습니다.');
+      if(wins.length)out.push('1위 '+names(wins)+' 셰프는 결승에 직행했습니다.');
+    }
+    else if(pairs.length){out.push(pairs.length+'번의 1:1 대결에서 '+wins.length+'명이 살아남고 '+losses.length+'명이 탈락했습니다.');}
+    else{
+      out.push(losses.length?'요리 '+records.length+'개 가운데 '+losses.length+'개가 탈락했습니다.':'요리 '+records.length+'개 모두 다음 단계로 넘어갔습니다.');
+      const final=pick(o=>o.label==='결승 진출'),revived=pick(o=>/부활/.test(o.label)&&o.type==='win'),toSudden=pick(o=>o.label==='사생전 진출');
+      if(final.length)out.push(names(final)+' 셰프가 결승에 올랐습니다.');
+      if(revived.length)out.push(names(revived)+' 셰프가 부활했습니다.');
+      if(toSudden.length)out.push('요리 '+toSudden.length+'개는 사생전으로 넘어갔습니다.');
+    }
+    return out.length?'<p class="round-summary">'+esc(out.join(' '))+'</p>':'';
   }
+  // 배지는 짧게: 같은 뜻의 긴 라벨을 줄여서 보여준다.
+  const shortLabel={'대결 승리':'승리','패배 / 탈락':'탈락','대결 패배 / 추가 생존':'추가 생존','생존 / 다음 단계':'생존','1위 / 결승 직행':'결승 직행','심사 점수 기록':'','팀 순위 / 개별 생존':'팀 순위','팀 패배 / 부활전':'팀 패배','합산 팀 승리':'팀 승리','최종 우승':'우승'};
+  const badge=out=>{const t=out.label in shortLabel?shortLabel[out.label]:out.label;return t?'<span class="match-status" data-kind="'+out.type+'">'+esc(t)+'</span>':'';};
   const fold=(cls,title,body)=>body?'<details class="round-fold '+cls+'"><summary>'+title+'</summary><div class="round-fold-body">'+body+'</div></details>':'';
   function renderRounds(s,k,order='score'){
     s=Number(s)===1?1:2;k=labels[s].some(x=>x[0]===k)?k:'2';
     const records=window.WikiRoundVisual.ordered(list.filter(d=>d.season===s&&d.roundKey===k),s,k,order),pairs=(pairGroups.get(s+'|'+k)||[]).map(sidePair),paired=new Set(pairs.flat().map(d=>d.id));
     const label=labels[s].find(x=>x[0]===k)[1],eps=episodeRange(records),cross=pairs.length&&pairs.every(([a,b])=>a.team==='black'&&b.team==='white');
     const judges=k==='5a'?window.WikiAnalysis.roundJudges(s,k):'',judgeTitle='심사위원별 점수 비교 보기';
-    const rest=records.filter(d=>!paired.has(d.id)),roster=data.chefs.filter(c=>c.season===s);
+    const rest=records.filter(d=>!paired.has(d.id));
     document.querySelector('#roundsContent').innerHTML='<div class="round-nav"><div class="round-tabs" aria-label="시즌 선택">'+[1,2].map(n=>'<a class="'+(n===s?'active':'')+'" href="'+roundHref(n,k)+'">시즌 '+n+'</a>').join('')+'</div><nav class="round-tabs round-stage-tabs" aria-label="라운드 선택">'+labels[s].map(([key,text])=>'<a class="'+(key===k?'active':'')+'" href="'+roundHref(s,key)+'"'+(key===k?' aria-current="page"':'')+'>'+esc(text)+'</a>').join('')+'</nav></div>'+
-      '<header class="round-head"><h2>'+esc(label)+(eps?'<span class="round-episodes">'+eps+'</span>':'')+'</h2><p>'+esc(criteria(s,k))+'</p></header>'+
-      (records.length?roundSummary(records,pairs):'')+
-      '<div class="round-folds">'+fold('round-fold-format','라운드 규칙과 유사 포맷 자세히 보기',window.WikiAnalysis.formatPanel(s,k))+fold('round-fold-judges',judgeTitle,judges)+'</div>'+
+      '<header class="round-head"><h2>'+esc(label)+(eps?'<span class="round-episodes">'+eps+'</span>':'')+'</h2><p class="round-mission">'+esc(criteria(s,k))+' <a href="#about/changes">규칙 해설</a></p></header>'+
+      (records.length?roundSummary(k,records,pairs):'')+
+      fold('round-fold-judges',judgeTitle,judges)+
       window.WikiRoundVisual.sortBar(s,k,order)+
-      (records.length?window.WikiRoundVisual.legend():'')+
       (pairs.length?(cross?'<div class="match-sides" aria-hidden="true">'+'<div><span>흑수저</span><span></span><span>백수저</span></div>'.repeat(pairs.length>1?2:1)+'</div>':'')+'<div class="match-pairs">'+pairs.map(([a,b])=>'<div class="match-pair">'+matchCard(a)+'<div class="match-vs">VS</div>'+matchCard(b)+'</div>').join('')+'</div>':'')+
       (rest.length?'<div class="match-grid">'+rest.map(matchCard).join('')+'</div>':'')+(records.length?'':'<p>아직 등록된 기록이 없어요.</p>')+
-      fold('round-fold-roster','셰프별 라운드 기록 보기 <small>'+roster.length+'명</small>','<div class="round-roster">'+roster.map(c=>{const entries=records.filter(d=>c.dishes.includes(d.id));const has=entries.length>0;return '<div class="round-roster-card '+(!has?'round-muted':'')+'" data-team="'+c.team+'">'+chefLink(c.name,s)+'<div>'+ (has?entries.map(d=>dishLink(d)).join(''):'<small>이 라운드 요리 기록 없음</small>')+'</div></div>';}).join('')+'</div>')+
-      '<p class="round-footnote">기존 수집 자료 기준. 팀전 및 재심사, 추가 생존은 기록된 결과를 그대로 표시합니다.</p>';
+      '';
     const nav=document.querySelector('#roundsContent .round-nav'),header=document.querySelector('.site-header');
     if(nav&&header){const sticky=getComputedStyle(header).position==='sticky'||getComputedStyle(header).position==='fixed';nav.style.top=(sticky?header.offsetHeight:0)+'px';}
   }
