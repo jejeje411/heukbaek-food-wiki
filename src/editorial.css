@@ -229,8 +229,8 @@ body[data-view=archive] #archive{padding-top:56px}
 
 /* Home content reveals once as it enters the viewport. */
 @media (prefers-reduced-motion: no-preference){
-  .wiki-home .home-reveal-pending{opacity:0;transform:translateY(20px)}
-  .wiki-home .home-reveal-visible{animation:wiki-home-reveal .8s ease-out both}
+  .wiki-home .home-reveal-pending{opacity:0;transform:translateY(28px)}
+  .wiki-home .home-reveal-visible{animation:wiki-home-reveal .95s cubic-bezier(.22,1,.36,1) backwards}
   .wiki-home .home-reveal-pending:focus-within{opacity:1;transform:none}
-  @keyframes wiki-home-reveal{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes wiki-home-reveal{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
 }

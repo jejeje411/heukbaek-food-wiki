@@ -42,20 +42,23 @@
       if(e.target.closest('#wikiMoreSearch')){homeSearchExpanded=true;renderHomeSearch();$('#wikiSearchHeading').focus({preventScroll:true});}
     });
   }
+  let homeRevealObserver;
   function initHomeReveal(){
-    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    homeRevealObserver?.disconnect();
     const sections=$$('#wikiHome .wiki-hero-gallery, #wikiHome .wiki-path-row, #wikiHome .wiki-featured-heading, #wikiHome .wiki-feature-card');
-    const observer=new IntersectionObserver(entries=>{
+    sections.forEach(section=>section.classList.remove('home-reveal-pending','home-reveal-visible'));
+    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    homeRevealObserver=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
-        if(!entry.isIntersecting)return;
+        if(!entry.isIntersecting||entry.intersectionRatio<.08)return;
         entry.target.classList.remove('home-reveal-pending');
         entry.target.classList.add('home-reveal-visible');
-        observer.unobserve(entry.target);
+        homeRevealObserver.unobserve(entry.target);
       });
-    });
+    },{threshold:.08,rootMargin:'0px 0px -32px 0px'});
     sections.forEach(section=>{
       section.classList.add('home-reveal-pending');
-      observer.observe(section);
+      homeRevealObserver.observe(section);
     });
   }
   function initComparison(){
@@ -131,6 +134,7 @@
   }
   function renderRoute({restore=false,anchor=null}={}){
     cancelCover();
+    const previousRoute=currentRoute;
     const route=parse();currentRoute=route.hash;renderedURL=location.href;
     views.forEach(id=>$('#'+id).hidden=true);
     document.body.style.overflow='';delete document.body.dataset.detailTeam;
@@ -140,7 +144,9 @@
     if(route.type==='home'){
       $('#welcomePage').hidden=false;focus=$('#welcomeTitle');document.title='흑백요리사 요리 위키';
     }else if(route.type==='wiki'){
-      $('#wikiHome').hidden=false;focus=$('#wikiTitle');document.title='홈 | 흑백요리사 요리 위키';
+      $('#wikiHome').hidden=false;
+      if(previousRoute!=='#home'||!homeRevealObserver)initHomeReveal();
+      focus=$('#wikiTitle');document.title='홈 | 흑백요리사 요리 위키';
     }else if(route.type==='dishes'||route.type==='chefs'){
       $('#archive').hidden=false;
       const old=restore&&history.state?.archiveState?.mode===route.type?history.state.archiveState:snapshots[route.type];
@@ -219,6 +225,7 @@
     page.style.setProperty('--cover-center-shift',(pageRect.left+pageRect.width/2-plate.left-plate.width/2)+'px');
     page.classList.add('is-aligning');
     background.forEach(({node})=>{node.hidden=false;node.inert=true;});
+    initHomeReveal();
     document.body.dataset.view='wiki';
     document.body.classList.add('is-cover-opening');
     page.setAttribute('aria-busy','true');
@@ -260,7 +267,6 @@
   document.addEventListener('wiki:archive-render',updateNavigation);
   if(!history.state?.wiki)history.replaceState({wiki:true,index:0,scroll:0},'',location.hash||'#home');
   initHome();
-  initHomeReveal();
   initComparison();
   renderRoute();
   new MutationObserver(()=>window.WikiCompetition.stripNotion()).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
