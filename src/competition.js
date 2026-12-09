@@ -106,10 +106,8 @@
       section('심사위원 반응과 평가',judgeComparison?(judgeComparison+(reaction.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reaction)+'</details>':'')):(paras(reaction)||'<p class="round-empty">구체적인 심사평은 현재 수집 자료에서 확인되지 않았어요.</p>'))+
       section('경연 결과','<p>'+(res?.html||esc(d.result||'결과 확인 필요'))+'</p>'+(rival?'<div class="related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'결과 확인 필요')+'</small></div>':''));
   }
-  // 대진 카드: 시즌과 회차는 라운드 머리말에 한 번만 표시하고, 결과는 배지 하나로 보여준다.
-  // 배지와 같은 뜻만 반복하는 결과 문구(생존 / 3라운드 진출 등)는 흑백 어느 쪽이든 카드에서 숨긴다.
-  const plainResult=r=>{const t=(r||'').trim();return /^(탈락|생존|패배|승리)(\s*\/\s*(\d+라운드|TOP7) 진출)?\.?$/.test(t)||/(와|과) 대결해 생존\.?$/.test(t)||/(와|과)의 대결 (승리|패배), (탈락|톱 7 진출)$/.test(t)||(/^\d+점(,|\s*\/|$)/.test(t)&&!/백/.test(t));};
-  function matchCard(d){const visual=window.WikiRoundVisual,out=visual.outcome(d),score=visual.score(d),chefs=[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))];return '<article class="match-card" data-team="'+d.team+'" data-match-outcome="'+out.type+'"'+(score!==null?' data-match-score="'+score+'"':'')+'>'+(d.photo?'<a class="match-photo" href="#dish/'+d.id+'/'+d.team+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="match-result-line'+(score!==null?' has-score':'')+'">'+(score!==null?'<span class="match-score">'+score+'<small>점</small></span>'+badge(out):badge(out))+'</div>'+dishLink(d)+'<p class="match-chefs">'+chefs.map(c=>chefLink(c.name,c.season)).join(', ')+'</p>'+(d.result&&!plainResult(d.result)&&d.result.trim()!==(shortLabel[out.label]??out.label)?'<small class="match-note" title="'+esc(d.result)+'">'+esc(d.result)+'</small>':(!d.result?'<small class="match-note">결과 확인 필요</small>':''))+'</div></article>';}
+  // 대진 카드: 시즌과 회차는 라운드 머리말에 한 번만 표시하고, 결과는 배지 하나로만 보여준다. 상세 결과 문구는 요리 상세 화면에서 본다.
+  function matchCard(d){const visual=window.WikiRoundVisual,out=visual.outcome(d),score=visual.score(d),chefs=[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))];return '<article class="match-card" data-team="'+d.team+'" data-match-outcome="'+out.type+'"'+(score!==null?' data-match-score="'+score+'"':'')+'>'+(d.photo?'<a class="match-photo" href="#dish/'+d.id+'/'+d.team+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="match-result-line'+(score!==null?' has-score':'')+'">'+(score!==null?'<span class="match-score">'+score+'<small>점</small></span>'+badge(out):badge(out))+'</div>'+dishLink(d)+'<p class="match-chefs">'+chefs.map(c=>chefLink(c.name,c.season)).join(', ')+'</p>'+'</div></article>';}
   // 흑백이 마주한 대결은 흑수저를 왼쪽, 백수저를 오른쪽에 고정한다.
   const sidePair=([a,b])=>a.team==='white'&&b.team==='black'?[b,a]:[a,b];
   function episodeRange(records){const nums=records.flatMap(d=>((d.episode||'').match(/\d+/g)||[]).map(Number)).filter(n=>n>0&&n<40);if(!nums.length)return '';const lo=Math.min(...nums),hi=Math.max(...nums);return lo===hi?lo+'화':lo+'~'+hi+'화';}
@@ -176,6 +174,30 @@
     if(!live.length||!out.length)return '<div class="match-grid">'+teamFirst(rest).map(matchCard).join('')+'</div>';
     return groupBlock('생존',live)+groupBlock('탈락',out);
   }
+  // 라운드 설명: 프로그램 분석 페이지(format-stories.js, format-analysis.js)에 출처와 함께 정리된 규칙과 위키 기록만으로 썼다.
+  const roundDesc={
+    1:{
+      '1':'흑수저 80명이 자유 요리로 예선을 치릅니다. 여기서 살아남은 흑수저만 2라운드에서 백수저 20명과 맞붙습니다.',
+      '2':'흑수저와 백수저가 같은 주재료로 1대1 대결을 펼칩니다. 두 심사위원은 눈을 가린 채 두 접시를 맛보고 승자를 정합니다.',
+      '3':'흑수저와 백수저가 각각 팀을 이뤄 요리로 대결합니다. 고기 팀과 생선 팀이 따로 승부했고, 진 팀은 패자부활전으로 갑니다.',
+      'revival':'탈락한 셰프들이 편의점에서 구할 수 있는 재료로 다시 요리합니다. 상위에 든 셰프는 추가로 생존합니다.',
+      '4a':'팀원 한 명을 방출하는 절차를 거친 뒤, 팀마다 식당을 열고 메뉴와 가격을 정해 손님에게 팝니다. 매출 1위 팀은 전원 생존하고 꼴찌 팀은 전원 탈락하며, 중간 팀은 심사로 일부만 살아남습니다.',
+      '5a':'각자의 삶을 담은 요리 한 접시를 내고, 두 심사위원의 점수를 합산합니다. 합산 점수 1위는 결승에 직행하고, 나머지는 무한 요리 지옥으로 갑니다.',
+      '5b':'두부를 주재료로 매번 다른 요리를 만듭니다. 차수마다 한 명씩 떨어지고, 마지막까지 살아남은 셰프가 결승에 오릅니다.',
+      '6':'최후의 두 셰프가 자기 이름을 대표할 요리로 맞붙습니다. 두 심사위원의 선택이 일치해야 우승이 결정됩니다.'
+    },
+    2:{
+      '1':'흑수저 셰프들이 예선을 치르며 본선 진출을 겨룹니다. 시즌 1에 나왔던 최강록과 김도윤도 ‘히든 백수저’로 예선을 치렀고, 두 심사위원의 합격을 모두 받아야 했습니다.',
+      '2':'흑수저와 백수저가 같은 주재료로 1대1 대결을 펼치고, 심사위원은 눈을 가린 채 맛봅니다. 이번 시즌에는 전국의 지역 특산물이 주재료로 쓰였습니다.',
+      '3':'흑수저 전체와 백수저 전체가 팀으로 맞붙고, 회전식 재료 선택 장치로 재료와 역할을 정합니다. 양 팀 점수를 합산해 이긴 쪽은 전원 생존하고, 진 쪽은 전원 패자부활전으로 갑니다.',
+      'revival':'탈락한 셰프들이 ‘라스트 박스’ 미션으로 재도전합니다. 지정된 주재료와 제한된 부재료만 쓸 수 있습니다.',
+      '4a':'흑수저와 백수저가 2인 1조로 연합해 요리를 만들고 순위를 겨룹니다. 1위 조는 TOP7에 직행하고, 바로 진출하지 못한 일부 참가자는 1:1 사생전으로 갑니다.',
+      '4b':'연합전에서 바로 진출하지 못한 참가자들이 1대1로 다시 맞붙습니다. 이긴 셰프는 TOP7에 들고, 진 셰프는 탈락합니다.',
+      '5a':'180분 안에 요리를 여러 번 심사받을 수 있습니다. 합계나 평균이 아니라 가장 높게 받은 한 번의 점수로 순위를 정하고, 1위는 결승에 직행합니다.',
+      '5b':'당근을 주재료로 매번 다른 요리를 만듭니다. 차수마다 탈락자가 나오고, 마지막까지 살아남은 한 명이 결승에 오릅니다. 요리 천국 1위는 이 경연을 치르지 않습니다.',
+      '6':'결승에 오른 두 셰프가 손님이 아닌 자신을 위한 요리를 만듭니다. 두 심사위원이 같은 요리를 골라야 우승이 결정됩니다.'
+    }
+  };
   const fold=(cls,title,body)=>body?'<details class="round-fold '+cls+'"><summary>'+title+'</summary><div class="round-fold-body">'+body+'</div></details>':'';
   function renderRounds(s,k){
     const order='score';
@@ -185,7 +207,7 @@
     const fmt=window.WikiAnalysis.formats?.[s]?.[k],judges=k==='5a'?window.WikiAnalysis.roundJudges(s,k):'',judgeTitle='심사위원별 점수 비교 보기';
     const rest=records.filter(d=>!paired.has(d.id));
     document.querySelector('#roundsContent').innerHTML='<div class="round-nav"><div class="round-tabs" aria-label="시즌 선택">'+[1,2].map(n=>'<a class="'+(n===s?'active':'')+'" href="'+roundHref(n,k)+'">시즌 '+n+'</a>').join('')+'</div><nav class="round-tabs round-stage-tabs" aria-label="라운드 선택">'+labels[s].map(([key,text])=>'<a class="'+(key===k?'active':'')+'" href="'+roundHref(s,key)+'"'+(key===k?' aria-current="page"':'')+'>'+esc(text)+'</a>').join('')+'</nav></div>'+
-      '<header class="round-head"><h2>'+esc(label)+(eps?'<span class="round-episodes">'+eps+'</span>':'')+'</h2><p class="round-mission">'+esc(fmt?.[2]||criteria(s,k))+(fmt?.[6]?' <a href="'+esc(fmt[6])+'" target="_blank" rel="noopener noreferrer">공식 소개</a>':'')+' <a href="#about/changes">규칙 해설</a></p></header>'+
+      '<header class="round-head"><h2>'+esc(label)+(eps?'<span class="round-episodes">'+eps+'</span>':'')+'</h2><p class="round-mission">'+esc(roundDesc[s]?.[k]||fmt?.[2]||criteria(s,k))+'</p></header>'+
       (records.length?roundSummary(k,records,pairs):'')+
       fold('round-fold-judges',judgeTitle,judges)+
       window.WikiRoundVisual.sortBar(s,k,order)+
