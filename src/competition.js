@@ -188,7 +188,7 @@
       (records.length?roundSummary(k,records,pairs):'')+
       fold('round-fold-judges',judgeTitle,judges)+
       window.WikiRoundVisual.sortBar(s,k,order)+
-      (pairs.length?(cross?'<div class="match-sides" aria-hidden="true">'+'<div><span>흑수저</span><span></span><span>백수저</span></div>'.repeat(pairs.length>1?2:1)+'</div>':'')+'<div class="match-pairs">'+pairs.map(([a,b])=>'<div class="match-pair">'+matchCard(a)+'<div class="match-vs">VS</div>'+matchCard(b)+'</div>').join('')+'</div>':'')+
+      (pairs.length?(cross?'<div class="match-sides" aria-hidden="true">'+'<div><span>흑수저</span><span></span><span>백수저</span></div>'+'</div>':'')+'<div class="match-pairs">'+pairs.map(([a,b])=>'<div class="match-pair">'+matchCard(a)+'<div class="match-vs">VS</div>'+matchCard(b)+'</div>').join('')+'</div>':'')+
       groupedRest(s,k,rest)+(records.length?'':'<p>아직 등록된 기록이 없어요.</p>')+
       '';
     const nav=document.querySelector('#roundsContent .round-nav'),header=document.querySelector('.site-header');
