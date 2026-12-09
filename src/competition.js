@@ -159,7 +159,7 @@
   function groupedRest(s,k,rest){
     if(!rest.length)return '';
     const V=window.WikiRoundVisual;
-    if(k==='5a')return '<div class="match-grid">'+rest.map(matchCard).join('')+'</div>';
+    if(k==='5a')return '<div class="match-grid match-score-list">'+rest.map(matchCard).join('')+'</div>';
     if(k==='5b'){
       const by=new Map();for(const d of rest){const key=chefKey(d);if(!by.has(key))by.set(key,[]);by.get(key).push(d);}
       const rows=[...by.entries()].map(([key,dishes])=>{const c=data.chefs.find(x=>x.id===key);return {c,dishes,order:chefFinalOrder(c,dishes),name:c?display(c):chefName(dishes[0])};});
@@ -198,6 +198,12 @@
       '6':'결승에 오른 두 셰프가 손님이 아닌 자신을 위한 요리를 만듭니다. 두 심사위원이 같은 요리를 골라야 우승이 결정됩니다.'
     }
   };
+  // 맨 아래 이전, 다음 라운드 이동 (같은 시즌 안에서)
+  function roundPager(s,k){
+    const L=labels[s],i=L.findIndex(x=>x[0]===k),prev=L[i-1],next=L[i+1];
+    if(!prev&&!next)return '';
+    return '<nav class="round-pager" aria-label="라운드 이동">'+(prev?'<a class="round-pager-prev" href="'+roundHref(s,prev[0])+'"><small>이전 라운드</small><span>← '+esc(prev[1])+'</span></a>':'<span></span>')+(next?'<a class="round-pager-next" href="'+roundHref(s,next[0])+'"><small>다음 라운드</small><span>'+esc(next[1])+' →</span></a>':'<span></span>')+'</nav>';
+  }
   const fold=(cls,title,body)=>body?'<details class="round-fold '+cls+'"><summary>'+title+'</summary><div class="round-fold-body">'+body+'</div></details>':'';
   function renderRounds(s,k){
     const order='score';
@@ -213,8 +219,10 @@
       window.WikiRoundVisual.sortBar(s,k,order)+
       (pairs.length?(cross?'<div class="match-sides" aria-hidden="true">'+'<div><span>흑수저</span><span></span><span>백수저</span></div>'+'</div>':'')+'<div class="match-pairs">'+pairs.map(([a,b])=>'<div class="match-pair">'+matchCard(a)+'<div class="match-vs">VS</div>'+matchCard(b)+'</div>').join('')+'</div>':'')+
       groupedRest(s,k,rest)+(records.length?'':'<p>아직 등록된 기록이 없어요.</p>')+
-      '';
+      roundPager(s,k);
     const nav=document.querySelector('#roundsContent .round-nav'),header=document.querySelector('.site-header');
+    // 폰에서 선택한 라운드 탭이 가로 스크롤 밖에 있으면 보이는 곳으로 옮긴다.
+    const stage=document.querySelector('#roundsContent .round-stage-tabs'),act=stage?.querySelector('a.active');if(stage&&act&&stage.scrollWidth>stage.clientWidth)stage.scrollLeft=Math.max(0,act.offsetLeft-stage.offsetLeft-24);
     if(nav&&header){const sticky=getComputedStyle(header).position==='sticky'||getComputedStyle(header).position==='fixed';nav.style.top=(sticky?header.offsetHeight:0)+'px';}
   }
   function stripNotion(root=document){for(const a of root.querySelectorAll('a[href]')){if(!/https?:\/\/([^/]*\.)?notion\.(com|so)(?:\/|$)/i.test(a.getAttribute('href')||''))continue;if(a.classList.contains('primary')||a.classList.contains('source-link')||a.classList.contains('profile-source')||a.classList.contains('inline-source')||/^(노션|팀 노션|원본 노션|원문|출처|자료 출처|사진 출처|문제 출처)/.test(a.textContent.trim()))a.remove();else a.replaceWith(document.createTextNode(a.textContent));}}

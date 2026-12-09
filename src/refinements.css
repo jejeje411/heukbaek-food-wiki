@@ -215,3 +215,24 @@
 .match-result-line.has-score{justify-content:flex-start;gap:10px}
 /* 셰프 목록: 흑수저 카드의 요리 기록 숫자를 흰색으로 */
 .chef-card[data-team="black"] .chef-bottom strong{color:#fff}
+/* 대진 페이지: 카드에서는 별명만 (본명은 셰프 페이지에서) */
+#roundsContent .round-chef-real{display:none}
+/* 요리 천국 점수 카드도 한 줄에 하나씩 */
+.match-grid.match-score-list{grid-template-columns:minmax(0,1fr)}
+/* 맨 아래 이전, 다음 라운드 */
+.round-pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:40px 0 0;padding-top:20px;border-top:1px solid var(--editorial-line)}
+.round-pager a{display:flex;flex-direction:column;gap:4px;padding:14px 0;min-height:44px;color:var(--editorial-ink);text-decoration:none}
+.round-pager a small{font-size:12px;color:var(--editorial-muted)}
+.round-pager a span{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.round-pager a:hover span{text-decoration:underline;text-underline-offset:4px}
+.round-pager-next{text-align:right;align-items:flex-end}
+.round-pager a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* 폰: 시즌 탭과 라운드 탭을 한 줄로 */
+@media(max-width:560px){
+  .round-nav{display:flex;align-items:center;gap:14px;padding:6px 0 0}
+  .round-nav .round-tabs{margin:0;gap:12px}
+  .round-nav .round-tabs:first-child{flex:none;padding:0 14px 0 0;border-right:1px solid var(--editorial-line)}
+  .round-nav .round-stage-tabs{flex:1;min-width:0;padding-bottom:0}
+  .round-nav .round-tabs a{padding:10px 0;font-size:13px}
+  .round-pager a span{font-size:15px}
+}
