@@ -214,11 +214,17 @@
     nav.classList.toggle('is-stuck',window.scrollY>0&&nav.getBoundingClientRect().top<=top+1);
   }
   if(typeof window.addEventListener==='function'){window.addEventListener('scroll',placeRoundNav,{passive:true});window.addEventListener('resize',placeRoundNav);}
+  // 흑수저 목록과 백수저 목록에 같은 요리가 따로 적힌 경우(연합전 등) 대진 화면에서는 한 장으로 보여준다.
+  // 같은 라운드에서 요리 이름과 셰프 구성이 같으면 같은 요리로 본다. 데이터는 바꾸지 않는다.
+  function oneDish(records){
+    const seen=new Set();
+    return records.filter(d=>{const key=norm(d.title)+'|'+nameList(d).map(n=>norm(n)).sort().join(',');if(seen.has(key))return false;seen.add(key);return true;});
+  }
   const fold=(cls,title,body)=>body?'<details class="round-fold '+cls+'"><summary>'+title+'</summary><div class="round-fold-body">'+body+'</div></details>':'';
   function renderRounds(s,k){
     const order='score';
     s=Number(s)===1?1:2;k=labels[s].some(x=>x[0]===k)?k:'2';
-    const records=window.WikiRoundVisual.ordered(list.filter(d=>d.season===s&&d.roundKey===k),s,k,order),pairs=(pairGroups.get(s+'|'+k)||[]).map(sidePair),paired=new Set(pairs.flat().map(d=>d.id));
+    const records=window.WikiRoundVisual.ordered(oneDish(list.filter(d=>d.season===s&&d.roundKey===k)),s,k,order),pairs=(pairGroups.get(s+'|'+k)||[]).map(sidePair),paired=new Set(pairs.flat().map(d=>d.id));
     const label=labels[s].find(x=>x[0]===k)[1],eps=episodeRange(records),cross=pairs.length&&pairs.every(([a,b])=>a.team==='black'&&b.team==='white');
     const fmt=window.WikiAnalysis.formats?.[s]?.[k],judges=k==='5a'?window.WikiAnalysis.roundJudges(s,k):'',judgeTitle='심사위원별 점수 비교 보기';
     const rest=records.filter(d=>!paired.has(d.id));

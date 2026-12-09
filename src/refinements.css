@@ -239,3 +239,5 @@
   .round-nav .round-tabs a{padding:10px 0;font-size:13px}
   .round-pager a span{font-size:15px}
 }
+/* 홈 경연 탐색하기: 설명이 두 줄이 되는 카드가 있어도 세 카드의 제목 높이를 맞춘다 */
+@media(min-width:701px){#wikiHome .wiki-path-three .wiki-path-card p{min-height:3em}}
