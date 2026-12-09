@@ -107,7 +107,8 @@
       section('경연 결과','<p>'+(res?.html||esc(d.result||'결과 확인 필요'))+'</p>'+(rival?'<div class="related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'결과 확인 필요')+'</small></div>':''));
   }
   // 대진 카드: 시즌과 회차는 라운드 머리말에 한 번만 표시하고, 결과는 배지 하나로 보여준다.
-  const plainResult=r=>/^(탈락|생존|패배|승리)\.?$/.test((r||'').trim());
+  // 배지와 같은 뜻만 반복하는 결과 문구(생존 / 3라운드 진출 등)는 흑백 어느 쪽이든 카드에서 숨긴다.
+  const plainResult=r=>{const t=(r||'').trim();return /^(탈락|생존|패배|승리)(\s*\/\s*(\d+라운드|TOP7) 진출)?\.?$/.test(t)||/(와|과) 대결해 생존\.?$/.test(t)||/(와|과)의 대결 (승리|패배), (탈락|톱 7 진출)$/.test(t)||(/^\d+점(,|\s*\/|$)/.test(t)&&!/백/.test(t));};
   function matchCard(d){const visual=window.WikiRoundVisual,out=visual.outcome(d),score=visual.score(d),chefs=[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))];return '<article class="match-card" data-team="'+d.team+'" data-match-outcome="'+out.type+'"'+(score!==null?' data-match-score="'+score+'"':'')+'>'+(d.photo?'<a class="match-photo" href="#dish/'+d.id+'/'+d.team+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="match-result-line'+(score!==null?' has-score':'')+'">'+(score!==null?'<span class="match-score">'+score+'<small>점</small></span>'+badge(out):badge(out))+'</div>'+dishLink(d)+'<p class="match-chefs">'+chefs.map(c=>chefLink(c.name,c.season)).join(', ')+'</p>'+(d.result&&!plainResult(d.result)&&d.result.trim()!==(shortLabel[out.label]??out.label)?'<small class="match-note" title="'+esc(d.result)+'">'+esc(d.result)+'</small>':(!d.result?'<small class="match-note">결과 확인 필요</small>':''))+'</div></article>';}
   // 흑백이 마주한 대결은 흑수저를 왼쪽, 백수저를 오른쪽에 고정한다.
   const sidePair=([a,b])=>a.team==='white'&&b.team==='black'?[b,a]:[a,b];
