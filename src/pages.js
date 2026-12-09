@@ -61,6 +61,61 @@
       homeRevealObserver.observe(section);
     });
   }
+  // Reveal content below the first screen on every content route. Observe newly
+  // rendered cards too, without replaying already visible content on filter changes.
+  const pageRevealSelectors={
+    archive:'#contentGrid > .dish-card, #contentGrid > .chef-card, #loadMore',
+    roundsPage:'.round-head, .round-summary, .round-fold, .round-sort, .match-pair, .match-card, .match-group-title',
+    detailDialog:'#dialogBody > .dish-overview, #dialogBody > .detail-section, #dialogBody > .detail-actions, #dialogBody > .trending-note, #dialogBody > .profile-banner, .round-profile-entry, .chef-profile > h2, .chef-profile > h3, .chef-profile > p, .chef-profile > ul, .chef-profile > ol, .chef-profile > table, .chef-profile > blockquote',
+    gamesPage:'.taste-result-recommendation, .taste-result-footer, .taste-intro-note',
+    behindPage:'#behindContent > section > h2, #behindContent > section > p, #behindContent > section > blockquote, .behind-footnote',
+    aboutDialog:'.analysis-hub-card, .analysis-season-strip > *, .analysis-section-head, .comparison-item, .analysis-finding, .format-season, .format-timeline-row, .season-contrast-intro > article, .season-contrast-row, .season-contrast-ending, .format-story-heading, .format-evidence-card, .format-tradeoff > *, .judge-intro-grid > *, .judge-panel, .judge-case, .score-table-wrap, .judge-analysis-reading, .analysis-rating-criteria > article, .analysis-rating-method, .analysis-rating-links, .analysis-method-note, .chef-ideal, .verdict-evidence-heading, .match-win-hero, .evidence-pair-grid > *, .evidence-three-grid > *, .winner-route, .victor-table-wrap, .proposal-lead, .proposal-card, .proposal-caveat, .analysis-conclusion > h2, .analysis-conclusion > p, .analysis-bottom-links, .analysis-chapter-bottom'
+  };
+  let pageRevealCleanup=null;
+  function stopPageReveal(){
+    pageRevealCleanup?.();
+    pageRevealCleanup=null;
+  }
+  function initPageReveal(){
+    stopPageReveal();
+    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const root=Object.keys(pageRevealSelectors).map(id=>document.getElementById(id)).find(node=>node&&!node.hidden);
+    if(!root)return; // Opening and the home page retain their own motion.
+    const selector=pageRevealSelectors[root.id],seen=new WeakSet(),pending=new Set();
+    let frame=0,stopped=false;
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting||!pending.has(entry.target))return;
+        entry.target.classList.remove('page-reveal-pending');
+        entry.target.classList.add('page-reveal-visible');
+        pending.delete(entry.target);observer.unobserve(entry.target);
+      });
+    },{threshold:0,rootMargin:'0px 0px -24px 0px'});
+    const scan=()=>{
+      frame=0;if(stopped||root.hidden)return;
+      pending.forEach(node=>{if(!node.isConnected||!root.contains(node)||!node.getClientRects().length){
+        node.classList.remove('page-reveal-pending');observer.unobserve(node);pending.delete(node);seen.delete(node);
+      }});
+      root.querySelectorAll(selector).forEach(node=>{
+        if(seen.has(node)||!node.getClientRects().length)return;
+        // Never animate twice if a selected content block contains another.
+        if(node.parentElement?.closest(selector))return;
+        seen.add(node);
+        const rect=node.getBoundingClientRect();
+        if(rect.top>=innerHeight-24){
+          node.classList.add('page-reveal-pending');pending.add(node);observer.observe(node);
+        }
+      });
+    };
+    const schedule=()=>{if(!frame&&!stopped)frame=requestAnimationFrame(scan);};
+    const changes=new MutationObserver(schedule);
+    changes.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});
+    scan();
+    pageRevealCleanup=()=>{
+      stopped=true;cancelAnimationFrame(frame);changes.disconnect();observer.disconnect();
+      root.querySelectorAll('.page-reveal-pending,.page-reveal-visible').forEach(node=>node.classList.remove('page-reveal-pending','page-reveal-visible'));
+    };
+  }
   function initComparison(){
     $$('.compare-flip').forEach(button=>{
       button.addEventListener('click',()=>{
@@ -76,6 +131,60 @@
   const aboutAnchors={'seasons':'#seasonContrastTitle','changes':'#seasonChangesTitle','ideals':'#chefIdealTitle','evidence':'#winnerEvidenceTitle','proposals':'#proposalTitle','conclusion':'#analysisConclusion'};
   const formatKey=id=>id?.startsWith('change-')&&window.WikiFormatStories.chapters.some(chapter=>chapter.key===id.slice(7))?id.slice(7):null;
   const aboutAnchor=id=>formatKey(id)?aboutAnchors.changes:aboutAnchors[id];
+  const analysisChapters=[
+    {id:'comparison',title:'프로그램 비교',description:'세 요리 서바이벌과 흑백요리사의 몰입 장치',jumps:[['compareTitle','세 가지 요리 서바이벌'],['findingsTitle','몰입 장치']]},
+    {id:'structure',title:'경연 구조',description:'라운드별 규칙과 시즌 1, 2의 변화',jumps:[['formatAnalysisTitle','라운드별 규칙'],['seasonContrastTitle','시즌 비교표','seasons'],['seasonChangesTitle','라운드별 변화','changes']]},
+    {id:'judges',title:'심사 분석',description:'백종원과 안성재, 두 개의 시선',jumps:[]},
+    {id:'popularity',title:'화제성 분석',description:'어떤 요리가 화제가 되었을까?',jumps:[]},
+    {id:'talent',title:'인재상 분석',description:'프로그램이 찾는 요리사와 우승 경로',jumps:[['chefIdealTitle','프로그램별 인재상','ideals'],['winnerEvidenceTitle','대진과 우승 경로','evidence']]},
+    {id:'recommendations',title:'결론 및 제언',description:'한계와 보완점, 분석의 최종 결론',jumps:[['proposalTitle','한계 및 보완점','proposals'],['analysisConclusion','최종 결론','conclusion']]}
+  ];
+  const analysisJumpRoutes={compare:'comparison',findings:'comparison',format:'structure'};
+  const chapterFor=id=>{
+    if(!id)return null;
+    const chapter=analysisChapters.find(c=>c.id===id);
+    if(chapter)return chapter;
+    const anchor=aboutAnchor(id);
+    return analysisChapters.find(c=>c.id===analysisJumpRoutes[id]||c.jumps.some(j=>'#'+j[0]===anchor))||null;
+  };
+  const chapterAnchor=id=>aboutAnchor(id)||({compare:'#compareTitle',findings:'#findingsTitle',format:'#formatAnalysisTitle'}[id]);
+  function renderAnalysis(id){
+    const chapter=chapterFor(id),index=analysisChapters.indexOf(chapter);
+    $('#aboutDialog').setAttribute('aria-labelledby',chapter?'analysisChapterTitle':'aboutTitle');
+    $('#analysisHub').hidden=!!chapter;
+    $('.analysis-intro').hidden=!!chapter;
+    $('.analysis-season-strip').hidden=!!chapter;
+    $('#analysisChapterNav').hidden=!chapter;
+    $('#analysisChapterHeader').hidden=!chapter;
+    $('#analysisChapterBottom').hidden=!chapter;
+    $$('[data-analysis-chapter]').forEach(section=>section.hidden=!chapter||section.dataset.analysisChapter!==chapter.id);
+    $$('[data-analysis-tab]').forEach(link=>{
+      if(link.dataset.analysisTab===(chapter?.id||'overview'))link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+    if(!chapter)return $('#aboutTitle');
+    const nav=$('#analysisChapterNav'),active=nav.querySelector('[aria-current="page"]');
+    if(active){
+      const outer=nav.getBoundingClientRect(),inner=active.getBoundingClientRect();
+      if(inner.left<outer.left||inner.right>outer.right)nav.scrollLeft+=inner.left-outer.left-(outer.width-inner.width)/2;
+    }
+    $('#analysisChapterNumber').textContent='CHAPTER '+String(index+1).padStart(2,'0')+' / 06';
+    $('#analysisChapterTitle').textContent=chapter.title;
+    $('#analysisChapterDescription').textContent=chapter.description;
+    const routes={compareTitle:'compare',findingsTitle:'findings',formatAnalysisTitle:'format'};
+    $('#analysisChapterJumps').innerHTML=chapter.jumps.map(([heading,label,alias])=>'<a href="#about/'+(alias||routes[heading])+'">'+label+' ↓</a>').join('');
+    const prev=analysisChapters[index-1],next=analysisChapters[index+1];
+    $('#analysisChapterBottom').innerHTML='<a href="#about'+(prev?'/'+prev.id:'')+'"><small>PREVIOUS</small><strong>← '+(prev?.title||'분석 목차')+'</strong></a><a href="#about'+(next?'/'+next.id:'')+'"><small>NEXT</small><strong>'+(next?.title||'분석 목차')+' →</strong></a>';
+    return $(chapterAnchor(id)||'#analysisChapterTitle');
+  }
+  function updateAnalysisNavHeight(){
+    const header=$('.site-header'),nav=$('#analysisChapterNav');
+    if(!header||!nav||nav.hidden||$('#aboutDialog').hidden)return;
+    $('#aboutDialog').style.setProperty('--analysis-header-height',header.getBoundingClientRect().height+'px');
+    $('#aboutDialog').style.setProperty('--analysis-nav-height',nav.getBoundingClientRect().height+'px');
+  }
+  window.addEventListener('resize',updateAnalysisNavHeight);
+
   try{history.scrollRestoration='manual';}catch{}
   function parse(){
     let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash);}catch{}
@@ -96,8 +205,7 @@
     if(!hash.startsWith('#'))hash='#'+hash;
     if(hash===parse().hash){
       if(hash==='#dishes'||hash==='#chefs')scrollArchive();
-      else if(hash==='#games/quiz'||hash==='#games/vote')$(hash.endsWith('/quiz')?'#quizTitle':'#voteTitle').scrollIntoView({block:'start'});
-      else if(parse().type==='about'&&aboutAnchor(parse().id))$(aboutAnchor(parse().id)).scrollIntoView({block:'start'});
+      else if(parse().type==='about'&&chapterAnchor(parse().id))$(chapterAnchor(parse().id)).scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
       return;
     }
@@ -136,6 +244,7 @@
   }
   function renderRoute({restore=false,anchor=null}={}){
     cancelCover();
+    stopPageReveal();
     const previousRoute=currentRoute;
     const route=parse();currentRoute=route.hash;renderedURL=location.href;
     views.forEach(id=>$('#'+id).hidden=true);
@@ -169,11 +278,12 @@
       $('#roundsPage').hidden=false;window.WikiCompetition.renderRounds(route.id,route.hash.split('/')[2],route.hash.split('/')[3]);focus=route.hash.split('/')[3]&&$('#roundSortTitle')?$('#roundSortTitle'):$('#roundsTitle');document.title='대진 및 생존 기록 | 흑백요리사 요리 위키';
     }else if(route.type==='games'||route.type==='behind'){
       $('#'+(route.type==='games'?'gamesPage':'behindPage')).hidden=false;
-      focus=$('#'+(route.type==='games'?(route.id==='quiz'?'quizTitle':route.id==='vote'?'voteTitle':'gamesTitle'):'behindTitle'));
-      document.title=(route.type==='games'?'게이밍':'개발자 비하인드')+' | 흑백요리사 요리 위키';
+      focus=$('#'+(route.type==='games'?'gamesTitle':'behindTitle'));
+      document.title=(route.type==='games'?'미식 취향 테스트':'개발자 비하인드')+' | 흑백요리사 요리 위키';
     }else if(route.type==='about'){
       $('#aboutDialog').hidden=false;window.WikiFormatStories.show(formatKey(route.id));
-      focus=$(aboutAnchor(route.id)||'#aboutTitle');document.title='프로그램 분석 | 흑백요리사 요리 위키';
+      focus=renderAnalysis(route.id);updateAnalysisNavHeight();
+      document.title=(chapterFor(route.id)?.title||'프로그램 분석')+' | 흑백요리사 요리 위키';
     }else{
       history.replaceState({...history.state,wiki:true},'','#home');renderRoute();return;
     }
@@ -182,10 +292,10 @@
       if(focus){focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});}
       if(restore&&Number.isFinite(history.state?.scroll))window.scrollTo(0,history.state.scroll);
       else if(anchor==='archive')scrollArchive();
-      else if(route.type==='games'&&['quiz','vote'].includes(route.id))focus.scrollIntoView({block:'start'});
-      else if(route.type==='about'&&aboutAnchor(route.id))focus.scrollIntoView({block:'start'});
+      else if(route.type==='about'&&chapterAnchor(route.id))focus.scrollIntoView({block:'start'});
       else if(route.type==='rounds'&&focus?.id==='roundSortTitle')focus.scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
+      initPageReveal();
     });
   }
   let coverTransition=null;
