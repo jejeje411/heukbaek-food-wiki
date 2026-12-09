@@ -74,6 +74,8 @@
   }
   let currentRoute='',renderedURL='';
   const aboutAnchors={'seasons':'#seasonContrastTitle','changes':'#seasonChangesTitle','ideals':'#chefIdealTitle','evidence':'#winnerEvidenceTitle','proposals':'#proposalTitle','conclusion':'#analysisConclusion'};
+  const formatKey=id=>id?.startsWith('change-')&&window.WikiFormatStories.chapters.some(chapter=>chapter.key===id.slice(7))?id.slice(7):null;
+  const aboutAnchor=id=>formatKey(id)?aboutAnchors.changes:aboutAnchors[id];
   try{history.scrollRestoration='manual';}catch{}
   function parse(){
     let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash);}catch{}
@@ -95,7 +97,7 @@
     if(hash===parse().hash){
       if(hash==='#dishes'||hash==='#chefs')scrollArchive();
       else if(hash==='#games/quiz'||hash==='#games/vote')$(hash.endsWith('/quiz')?'#quizTitle':'#voteTitle').scrollIntoView({block:'start'});
-      else if(parse().type==='about'&&aboutAnchors[parse().id])$(aboutAnchors[parse().id]).scrollIntoView({block:'start'});
+      else if(parse().type==='about'&&aboutAnchor(parse().id))$(aboutAnchor(parse().id)).scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
       return;
     }
@@ -170,7 +172,8 @@
       focus=$('#'+(route.type==='games'?(route.id==='quiz'?'quizTitle':route.id==='vote'?'voteTitle':'gamesTitle'):'behindTitle'));
       document.title=(route.type==='games'?'게이밍':'개발자 비하인드')+' | 흑백요리사 요리 위키';
     }else if(route.type==='about'){
-      $('#aboutDialog').hidden=false;focus=$(aboutAnchors[route.id]||'#aboutTitle');document.title='프로그램 분석 | 흑백요리사 요리 위키';
+      $('#aboutDialog').hidden=false;window.WikiFormatStories.show(formatKey(route.id));
+      focus=$(aboutAnchor(route.id)||'#aboutTitle');document.title='프로그램 분석 | 흑백요리사 요리 위키';
     }else{
       history.replaceState({...history.state,wiki:true},'','#home');renderRoute();return;
     }
@@ -180,7 +183,7 @@
       if(restore&&Number.isFinite(history.state?.scroll))window.scrollTo(0,history.state.scroll);
       else if(anchor==='archive')scrollArchive();
       else if(route.type==='games'&&['quiz','vote'].includes(route.id))focus.scrollIntoView({block:'start'});
-      else if(route.type==='about'&&aboutAnchors[route.id])focus.scrollIntoView({block:'start'});
+      else if(route.type==='about'&&aboutAnchor(route.id))focus.scrollIntoView({block:'start'});
       else if(route.type==='rounds'&&focus?.id==='roundSortTitle')focus.scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
     });

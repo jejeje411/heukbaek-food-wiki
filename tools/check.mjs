@@ -9,7 +9,7 @@ export const sourceRoot = path.join(projectRoot, 'src');
 export async function check() {
   const html = await readFile(path.join(sourceRoot, 'index.html'), 'utf8');
   const scriptNames = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1].split(/[?#]/,1)[0]);
-  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,round-visuals.js,format-analysis.js,conclusion.js,app.js,extras.js,pages.js,theme.js') {
+  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,round-visuals.js,format-analysis.js,format-stories.js,conclusion.js,app.js,extras.js,pages.js,theme.js') {
     throw new Error('기존 화면에 필요한 스크립트와 로딩 순서를 확인하세요.');
   }
   for (const name of scriptNames) {
@@ -92,7 +92,14 @@ export async function check() {
     if (!html.includes(`id="${id}"`)) throw new Error(`필수 화면이 없습니다: ${id}`);
   }
   if (/<dialog\b/i.test(html)) throw new Error('요리와 셰프는 전체 상세 페이지를 사용합니다.');
-  if ((html.match(/class="format-story-card"/g)||[]).length!==8 || (html.match(/class="proposal-card"/g)||[]).length!==3) throw new Error('시즌별 해설 8개 및 팀 제언 3개 확인 필요');
+  new Script(await readFile(path.join(sourceRoot,'format-stories.js'),'utf8')).runInContext(runtime);
+  const stories=runtime.window.WikiFormatStories;
+  if (new Set(stories.chapters.map(chapter=>chapter.key)).size!==8 || (html.match(/class="proposal-card"/g)||[]).length!==3) throw new Error('시즌별 해설 8개 및 팀 제언 3개 확인 필요');
+  for(const chapter of stories.chapters){
+    const rendered=stories.panel(chapter);
+    if(!rendered.includes('방송에서 확인한 장면')||!rendered.includes('data-take="gain"')||!rendered.includes('data-take="cost"')) throw new Error('라운드별 사례와 근거 표시 확인: '+chapter.key);
+    for(const [,id] of rendered.matchAll(/href="#dish\/([^/]+)\//g)) if(!data.dishes.some(d=>d.id===id)) throw new Error('라운드 해설의 요리 링크 확인: '+id);
+  }
   for(const id of ['seasonChangesTitle','proposalTitle','proposal-judges','proposal-balance','proposal-hidden']) if(!html.includes(`id="${id}"`)) throw new Error('분석 탐색 위치 누락: '+id);
   const pages=await readFile(path.join(sourceRoot,'pages.js'),'utf8');
   if(!pages.includes("'changes':'#seasonChangesTitle'")||!pages.includes("'proposals':'#proposalTitle'")) throw new Error('새 분석 구역 바로가기 확인 필요');
