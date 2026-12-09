@@ -107,7 +107,7 @@
       section('경연 결과','<p>'+(res?.html||esc(d.result||'결과 확인 필요'))+'</p>'+(rival?'<div class="related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'결과 확인 필요')+'</small></div>':''));
   }
   // 대진 카드: 시즌과 회차는 라운드 머리말에 한 번만 표시하고, 결과는 배지 하나로만 보여준다. 상세 결과 문구는 요리 상세 화면에서 본다.
-  function matchCard(d){const visual=window.WikiRoundVisual,out=visual.outcome(d),score=visual.score(d),chefs=[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))];return '<article class="match-card" data-team="'+d.team+'" data-match-outcome="'+out.type+'"'+(score!==null?' data-match-score="'+score+'"':'')+'>'+(d.photo?'<a class="match-photo" href="#dish/'+d.id+'/'+d.team+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="match-result-line'+(score!==null?' has-score':'')+'">'+(score!==null?'<span class="match-score">'+score+'<small>점</small></span>'+badge(out):badge(out))+'</div>'+dishLink(d)+'<p class="match-chefs">'+chefs.map(c=>chefLink(c.name,c.season)).join(', ')+'</p>'+'</div></article>';}
+  function matchCard(d,look){const visual=window.WikiRoundVisual,out=visual.outcome(d),score=visual.score(d),chefs=[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))];return '<article class="match-card" data-team="'+(look||d.team)+'" data-match-outcome="'+out.type+'"'+(score!==null?' data-match-score="'+score+'"':'')+'>'+(d.photo?'<a class="match-photo" href="#dish/'+d.id+'/'+d.team+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="match-result-line'+(score!==null?' has-score':'')+'">'+(score!==null?'<span class="match-score">'+score+'<small>점</small></span>'+badge(out):badge(out))+'</div>'+dishLink(d)+'<p class="match-chefs">'+chefs.map(c=>chefLink(c.name,c.season)).join(', ')+'</p>'+'</div></article>';}
   // 흑백이 마주한 대결은 흑수저를 왼쪽, 백수저를 오른쪽에 고정한다.
   const sidePair=([a,b])=>a.team==='white'&&b.team==='black'?[b,a]:[a,b];
   function episodeRange(records){const nums=records.flatMap(d=>((d.episode||'').match(/\d+/g)||[]).map(Number)).filter(n=>n>0&&n<40);if(!nums.length)return '';const lo=Math.min(...nums),hi=Math.max(...nums);return lo===hi?lo+'화':lo+'~'+hi+'화';}
@@ -146,7 +146,7 @@
   // 1:1 대결이 아닌 라운드의 카드 배치: 결과별로 묶고 그 안에서 흑수저, 백수저 순서로 둔다.
   const teamFirst=arr=>arr.filter(d=>d.team==='black').concat(arr.filter(d=>d.team!=='black'));
   const typeRank={win:0,pass:1,return:2,mixed:3,score:4,unknown:5,loss:6};
-  const groupBlock=(title,items)=>'<section class="match-group"><h3 class="match-group-title">'+esc(title)+' <small>'+items.length+'</small></h3><div class="match-grid">'+teamFirst(items).map(matchCard).join('')+'</div></section>';
+  const groupBlock=(title,items,look)=>'<section class="match-group"><h3 class="match-group-title">'+esc(title)+' <small>'+items.length+'</small></h3><div class="match-grid">'+teamFirst(items).map(d=>matchCard(d,look)).join('')+'</div></section>';
   function chefKey(d){const c=nameList(d).map(n=>chefFor(n,d.season)).find(Boolean);return c?c.id:'?'+(d.chefs?.[0]||d.id);}
   function chefFinalOrder(c,dishes){
     const f=c?.final||'',V=window.WikiRoundVisual;
@@ -168,7 +168,8 @@
     }
     if(k==='4a'){
       const by=new Map();for(const d of rest){const o=V.outcome(d),t=o.label in shortLabel?shortLabel[o.label]||o.label:o.label;if(!by.has(t))by.set(t,{rank:typeRank[o.type]??5,items:[]});by.get(t).items.push(d);}
-      return [...by.entries()].sort((a,b)=>a[1].rank-b[1].rank).map(([t,g])=>groupBlock(t,g.items)).join('');
+      // 연합전과 레스토랑은 흑백이 한 팀이라 카드 색을 한 가지(흰 카드)로 통일한다.
+      return [...by.entries()].sort((a,b)=>a[1].rank-b[1].rank).map(([t,g])=>groupBlock(t,g.items,'white')).join('');
     }
     const live=rest.filter(d=>V.outcome(d).type!=='loss'),out=rest.filter(d=>V.outcome(d).type==='loss');
     if(!live.length||!out.length)return '<div class="match-grid">'+teamFirst(rest).map(matchCard).join('')+'</div>';
