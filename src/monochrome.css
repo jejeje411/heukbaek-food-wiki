@@ -16,3 +16,137 @@ body{background:#fff;color:#111}button,a,input,select{-webkit-tap-highlight-colo
 @media(max-width:800px){.trending-filter{margin-left:0}.trending-filter + .saved-filter{margin-left:auto}.trending-note{padding:14px}}
 
 .detail-photo{object-fit:contain;max-height:500px;background:transparent}.hero-dish{background:#111}
+
+
+#gamesPage [hidden] { display: none; }
+#gamesPage .play-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+  max-width: 1180px;
+  margin: 0 auto 1.5rem;
+  border-bottom: 1px solid var(--editorial-line);
+}
+#gamesPage .play-switch a {
+  color: inherit;
+  padding: .65rem .1rem;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+#gamesPage .play-switch a[aria-current="page"] {
+  border-color: currentColor;
+  font-weight: 750;
+}
+#gamesPage .play-settings {
+  padding: clamp(1.2rem, 4vw, 2.5rem);
+  background: var(--editorial-soft);
+  border-top: 2px solid var(--editorial-ink);
+}
+#gamesPage .play-settings h2 { margin: 0 0 1.25rem; font-size: clamp(1.35rem, 3vw, 2rem); }
+#gamesPage .play-fields { display: grid; gap: .9rem; }
+#gamesPage .play-fields label { display: grid; gap: .4rem; font-weight: 650; min-width: 0; }
+#gamesPage .play-fields select,
+#gamesPage [data-result-text] {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .6rem .7rem;
+  font: inherit;
+  color: var(--editorial-ink);
+  background: var(--editorial-bg);
+  border: 1px solid var(--editorial-line);
+  border-radius: 0;
+}
+#gamesPage .play-settings .taste-primary { margin-top: .5rem; }
+#gamesPage .play-status { color: var(--editorial-muted); font-size: .9rem; }
+#gamesPage .play-status:empty { display: none; }
+#gamesPage .play-actions { display: flex; gap: .6rem 1.25rem; flex-wrap: wrap; align-items: center; }
+#gamesPage .play-actions .taste-link { min-height: 44px; display: inline-flex; align-items: center; }
+#gamesPage .taste-primary:disabled { opacity: .45; cursor: default; }
+#gamesPage .play-quiz-progress { grid-template-columns: repeat(var(--play-steps), minmax(0, 1fr)); }
+#gamesPage .play-clue { white-space: pre-line; overflow-wrap: anywhere; }
+#gamesPage [data-quiz-answer] { grid-template-columns: 2rem minmax(0, 1fr) 2.2rem; }
+#gamesPage .taste-choice.is-correct:disabled {
+  color: var(--editorial-bg);
+  background: var(--editorial-ink);
+}
+#gamesPage .taste-choice.is-correct .taste-choice-letter { color: inherit; }
+#gamesPage .taste-choice.is-wrong:disabled { background: var(--editorial-soft); }
+#gamesPage [data-quiz-answer] small { font-weight: 750; }
+#gamesPage .play-feedback { font-weight: 750; margin: 1rem 0 0; }
+#gamesPage .play-score strong { font-size: clamp(2.5rem, 6vw, 4.2rem); line-height: 1; }
+#gamesPage .play-review { background: var(--editorial-soft); padding: clamp(1rem, 3vw, 2rem); }
+#gamesPage .play-review h2 { margin: 0 0 .95rem; font-size: 1.25rem; }
+#gamesPage .play-review ol { margin: 0; padding-left: 1.5rem; }
+#gamesPage .play-review li { border-top: 1px solid var(--editorial-line); padding: .65rem 0; }
+#gamesPage .play-review li > div { display: inline-block; vertical-align: top; width: calc(100% - 3.5rem); }
+#gamesPage .play-review li span { display: block; color: var(--editorial-muted); font-size: .875rem; }
+#gamesPage .play-review li small { text-align: right; float: right; font-weight: 650; }
+#gamesPage .play-cup-progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  margin-bottom: clamp(1.4rem, 4vw, 2.9rem);
+  background: var(--editorial-line);
+}
+#gamesPage .play-cup-progress::-webkit-progress-bar { background: var(--editorial-line); }
+#gamesPage .play-cup-progress::-webkit-progress-value { background: var(--editorial-ink); }
+#gamesPage .play-cup-progress::-moz-progress-bar { background: var(--editorial-ink); }
+#gamesPage .play-match-heading { padding: 0 0 1.5rem; }
+#gamesPage .play-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.4rem; }
+#gamesPage .play-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border: 1px solid var(--editorial-line);
+  text-align: start;
+  overflow-wrap: anywhere;
+  transition: background .22s, border-color .22s;
+}
+#gamesPage .play-card:hover,
+#gamesPage .play-card:focus-visible { border-color: var(--editorial-ink); background: var(--editorial-soft); }
+#gamesPage .play-card-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+  width: 100%;
+  padding: .9rem;
+}
+#gamesPage .play-card-info strong { display: block; font-size: clamp(.9rem, 2vw, 1.17rem); }
+#gamesPage .play-card-info small { display: block; color: var(--editorial-muted); margin-top: .3rem; }
+#gamesPage .play-media {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  display: grid;
+  place-items: center;
+  background: var(--editorial-soft);
+  overflow: hidden;
+}
+#gamesPage .play-media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
+#gamesPage .play-placeholder { font-weight: 750; font-size: clamp(.9rem, 3vw, 1.4rem); text-align: center; }
+#gamesPage .play-placeholder[data-cup-team="black"] { background: #211f1d; color: #f7f5ef; }
+#gamesPage .play-placeholder[data-cup-team="white"] { background: #eee9df; color: #26211c; }
+#gamesPage .play-winner .play-media img { aspect-ratio: auto; }
+#gamesPage .play-share { margin-top: 1.5rem; }
+#gamesPage [data-result-text] { width: 100%; margin-top: .65rem; }
+#gamesPage .play-previous, #gamesPage .play-rank {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--editorial-line);
+  padding-top: .85rem;
+}
+#gamesPage .play-rank h2 { font-size: 1.2rem; margin: 0 0 .5rem; }
+@media (max-width: 600px) {
+  #gamesPage .play-pair { gap: .5rem; }
+  #gamesPage .play-card-info { padding: .65rem; }
+  #gamesPage [data-quiz-answer] { grid-template-columns: 1.35rem minmax(0, 1fr) 2.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gamesPage .play-card { transition: none; }
+}

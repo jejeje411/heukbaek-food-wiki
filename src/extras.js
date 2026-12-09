@@ -1,3 +1,135 @@
+const wikiResultShare = (() => {
+  function controls() {
+    return `<div class="play-share" data-result-tools>
+      <div class="play-actions">
+        <button class="taste-primary" type="button" data-result-share disabled>결과 공유 <span aria-hidden="true">↗</span></button>
+        <button class="taste-link" type="button" data-result-save disabled>결과 이미지 저장</button>
+      </div>
+      <p class="play-status" data-result-status role="status">결과 이미지 준비 중</p>
+      <textarea data-result-text rows="2" readonly hidden aria-label="공유할 결과 문구"></textarea>
+    </div>`;
+  }
+
+  function centerText(context, text, y, maxSize, maxLines) {
+    let size = maxSize;
+    let lines;
+    do {
+      context.font = '700 ' + size + 'px system-ui, sans-serif';
+      lines = [''];
+      for (const char of text) {
+        const last = lines.length - 1;
+        if (lines[last] && context.measureText(lines[last] + char).width > 904) lines.push(char);
+        else lines[last] += char;
+      }
+      if (lines.length <= maxLines) break;
+      size -= 4;
+    } while (size > 16);
+    lines.slice(0, maxLines).forEach((line, index) => context.fillText(line, 540, y + size * 1.18 * index, 904));
+  }
+
+  async function makeImage({title, subtitle, label, result, photo, badge, fileName}) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1080;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas unavailable');
+    context.fillStyle = '#151413';
+    context.fillRect(0, 0, 1080, 1080);
+    context.fillStyle = '#f4f0e7';
+    context.textAlign = 'center';
+    context.font = '600 36px system-ui, sans-serif';
+    context.fillText(title, 540, 95);
+    context.font = '28px system-ui, sans-serif';
+    context.fillText(subtitle, 540, 146, 916);
+    context.fillStyle = '#eee8dd';
+    context.fillRect(82, 200, 916, 525);
+    let image = null;
+    if (photo) {
+      const url = new URL(photo, document.baseURI);
+      if (url.origin === location.origin) {
+        try {
+          image = new Image();
+          image.src = url.href;
+          await image.decode();
+        } catch { image = null; }
+      }
+    }
+    if (image) {
+      const scale = Math.min(916 / image.naturalWidth, 525 / image.naturalHeight);
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      context.drawImage(image, 540 - width / 2, 462.5 - height / 2, width, height);
+    } else {
+      context.fillStyle = '#221e1b';
+      centerText(context, badge, 485, 64, 2);
+    }
+    context.fillStyle = '#f4f0e7';
+    context.font = '28px system-ui, sans-serif';
+    context.fillText(label, 540, 785);
+    centerText(context, result, 858, 54, 3);
+    const blob = await new Promise((resolve, reject) => canvas.toBlob(value => {
+      if (value) resolve(value);
+      else reject(new Error('PNG unavailable'));
+    }, 'image/png'));
+    return new File([blob], fileName, {type: 'image/png'});
+  }
+
+  function saveImage(file) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function mount(root, card) {
+    const panel = root.querySelector('[data-result-tools]');
+    const share = panel.querySelector('[data-result-share]');
+    const save = panel.querySelector('[data-result-save]');
+    const status = panel.querySelector('[data-result-status]');
+    const textBox = panel.querySelector('[data-result-text]');
+    const summary = [card.title, card.subtitle, card.label + ' ' + card.result].join(' / ');
+    function showSummary() {
+      textBox.value = summary;
+      textBox.hidden = false;
+      textBox.focus();
+      textBox.select();
+    }
+    let file;
+    share.addEventListener('click', async () => {
+      try {
+        if (file && navigator.canShare?.({files: [file]})) {
+          await navigator.share({title: card.title, files: [file]});
+          status.textContent = '결과 이미지를 공유했습니다.';
+          return;
+        }
+        if (file && window.ClipboardItem && navigator.clipboard?.write) {
+          await navigator.clipboard.write([new ClipboardItem({'image/png': file})]);
+          status.textContent = '결과 이미지를 복사했습니다. 공유할 곳에 붙여넣으세요.';
+          return;
+        }
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+      showSummary();
+      status.textContent = file ? '공유 문구를 복사하거나 저장한 결과 이미지를 첨부하세요.' : '공유 문구를 복사하세요.';
+    });
+    try {
+      file = await makeImage(card);
+      save.addEventListener('click', () => saveImage(file));
+      save.disabled = false;
+      status.textContent = '';
+    } catch {
+      status.textContent = '결과 이미지를 만들지 못했습니다. 결과 문구는 공유할 수 있습니다.';
+    }
+    share.disabled = false;
+  }
+
+  return {controls, mount};
+})();
+
 (() => {
   'use strict';
   const DATA=window.WIKI_DATA;
@@ -187,7 +319,12 @@
     const d=result.dish,[type,headline,description]=result.type;
     root.innerHTML=`<div class="taste-result taste-stage"><header class="taste-result-header"><div><p class="taste-kicker">YOUR CULINARY TYPE / RESULT</p><h1 id="gamesTitle" tabindex="-1">당신은<br><span>${esc(type)}</span></h1></div><div><p class="taste-result-headline">${esc(headline)}</p><p>${esc(description)}</p><div class="taste-keywords" aria-label="추천 취향 키워드">${result.keywords.map(k=>`<span>#${esc(k)}</span>`).join('')}</div></div></header>
       <section class="taste-result-recommendation" aria-labelledby="tasteDishTitle"><div class="taste-result-photo"><img src="${esc(d.photo)}" alt="${esc(d.title)}" decoding="async"></div><div class="taste-result-info"><p class="taste-kicker">ONE DISH FOR YOU / 당신을 위한 한 접시</p><p class="taste-dish-season">SEASON 0${d.season} / ${d.team==='black'?'흑수저':'백수저'}</p><h2 id="tasteDishTitle">${esc(d.title)}</h2><p class="taste-dish-chef">${esc(chefNames(d))}</p><p class="taste-result-reason">일곱 번의 선택에서 나타난 <strong>${esc(result.keywords.join(', '))}</strong> 취향과 가장 잘 어울리는 위키 요리를 추천했어요. 상세 기록에서 한 접시의 이야기를 만나보세요.</p><a class="taste-primary" href="#dish/${esc(d.id)}/${esc(d.team)}">요리 상세 기록 보기 <span aria-hidden="true">↗</span></a></div></section>
+      ${wikiResultShare.controls()}
       <div class="taste-result-footer"><button class="taste-link" data-taste-back>← 마지막 답변 다시 보기</button><button class="taste-primary taste-outline" data-taste-restart>다시 테스트하기 <span aria-hidden="true">↻</span></button></div><p class="taste-result-note">이 결과는 일곱 가지 선택과 위키에 기록된 요리 특성을 비교한 재미용 추천이며, 실제 맛이나 선호도를 단정하지 않습니다.</p></div>`;
+    wikiResultShare.mount(root, {
+      title:'미식 취향 테스트', subtitle:type, label:'나에게 어울리는 한 접시', result:d.title,
+      photo:d.photo, badge:type, fileName:'heukbaek-taste-result.png'
+    });
   }
   function focusStage(){
     const title=document.querySelector('#gamesTitle');
@@ -221,4 +358,654 @@
     }
   });
   renderStart();
+})();
+
+(() => {
+  'use strict';
+  const {dishes, chefs} = window.WIKI_DATA;
+  const {chefFor, displayFull} = window.WikiCompetition;
+  const gamesPage = document.querySelector('#gamesPage');
+  const quizBox = document.querySelector('#quizContent');
+  const cupBox = document.querySelector('#voteContent');
+  const quizTitle = '흑백요리사 퀴즈';
+  const cupTitle = '이상형 월드컵';
+  const scopeLabels = {all: '전체 시즌', 1: '시즌 1', 2: '시즌 2'};
+  const quizLabels = {dish: '요리 이름 맞추기', chef: '셰프 이름 및 닉네임 맞추기', mixed: '혼합 퀴즈'};
+  const cupLabels = {dish: '요리', chef: '셰프'};
+  const roundSizes = [8, 16, 32, 64, 128];
+  const questionCount = 5;
+  const cupKey = 'heukbaek-worldcup-v2';
+  const voterKey = 'heukbaek-worldcup-client';
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
+    ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
+  const normalize = value => String(value ?? '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+  const inScope = (item, scope) => scope === 'all' || String(item.season) === scope;
+  const dishKey = dish => dish.season + '|' + normalize(dish.title);
+  const labelFor = (item, type) => type === 'dish' ? item.title : displayFull(item);
+  const detailLink = (item, type = 'dish') => type === 'dish'
+    ? '#dish/' + encodeURIComponent(item.id) + '/' + encodeURIComponent(item.team)
+    : '#chef/' + encodeURIComponent(item.id);
+
+  function read(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  }
+
+  function write(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function shuffled(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  const records = new Map();
+  for (const dish of dishes) {
+    const key = dishKey(dish);
+    if (!records.has(key)) records.set(key, []);
+    records.get(key).push(dish);
+  }
+  const uniqueDishes = [...records.values()].map(group => group.findLast(dish => dish.photo) || group.at(-1));
+
+  function sourceUrl(value) {
+    try {
+      const url = new URL(value);
+      return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function publicVoteEndpoint() {
+    try {
+      const url = new URL(document.querySelector('meta[name="wiki-vote-api"]')?.content.trim());
+      if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash) {
+        return url.href.replace(/\/$/, '');
+      }
+    } catch {
+      // The preview has an empty endpoint until shared voting is configured.
+    }
+    return '';
+  }
+
+  const voteEndpoint = publicVoteEndpoint();
+  const isAppsScriptVote = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(voteEndpoint);
+
+  const ingredientQuestions = [...records.values()].flatMap(group => {
+    const dish = group.find(item => item.rich && item.ingredients?.trim().length > 2 &&
+      !/확인 필요|미기재|추가 예정|정보 없음|준비 중|공개되지 않|방송에서 확인/.test(item.ingredients) &&
+      sourceUrl(item.ingredientsSource || item.url));
+    if (!dish) return [];
+    const clue = dish.ingredients.trim();
+    const title = normalize(dish.title);
+    // Skip clues that already contain the displayed answer in full.
+    if (normalize(clue).includes(title)) return [];
+    return [{mode: 'dish', dish, clue, answer: dish, source: sourceUrl(dish.ingredientsSource || dish.url)}];
+  });
+  const chefQuestions = [...records.values()].flatMap(group => {
+    if (group.some(dish => dish.chefs.length !== 1 ||
+      /\(팀장|\(팀\)/.test(dish.chefs[0]) ||
+      dish.factRows?.some(fact => fact.label === '팀 구성'))) return [];
+    const [dish] = group;
+    const resolved = group.map(item => chefFor(item.chefs[0], item.season));
+    const answer = resolved[0];
+    if (!answer || resolved.some(chef => chef?.id !== answer.id) || !sourceUrl(dish.url)) return [];
+    return [{mode: 'chef', dish, clue: dish.title, answer, source: sourceUrl(dish.url)}];
+  });
+
+  function quizChoices(question) {
+    const {mode, dish, answer} = question;
+    const answerLabel = normalize(labelFor(answer, mode));
+    const alternatives = new Map();
+    for (const candidate of shuffled(mode === 'dish' ? uniqueDishes : chefs)) {
+      if (candidate.season !== dish.season || candidate.id === answer.id) continue;
+      const label = normalize(labelFor(candidate, mode));
+      if (label && label !== answerLabel && !alternatives.has(label)) alternatives.set(label, candidate);
+      if (alternatives.size === 3) return shuffled([answer, ...alternatives.values()]);
+    }
+    return [];
+  }
+
+  function selectQuestions(mode, scope) {
+    const pick = pool => shuffled(pool.filter(question => inScope(question.dish, scope)));
+    const dishPool = mode !== 'chef' ? pick(ingredientQuestions) : [];
+    const chefPool = mode !== 'dish' ? pick(chefQuestions) : [];
+    const used = new Set();
+    const questions = [];
+    const take = (pool, count) => {
+      let taken = 0;
+      for (const question of pool) {
+        if (taken === count || questions.length === questionCount) return;
+        const key = dishKey(question.dish);
+        if (used.has(key)) continue;
+        const choices = quizChoices(question);
+        if (choices.length !== 4) continue;
+        used.add(key);
+        questions.push({...question, choices});
+        taken++;
+      }
+    };
+    if (mode === 'mixed') {
+      take(dishPool, 3);
+      take(chefPool, 2);
+      if (!questions.some(question => question.mode === 'chef') ||
+          !questions.some(question => question.mode === 'dish')) return [];
+    }
+    take(dishPool, questionCount);
+    take(chefPool, questionCount);
+    return questions.length === questionCount ? shuffled(questions) : [];
+  }
+
+  function options(labels, selected) {
+    return Object.entries(labels).sort(([a], [b]) => a === 'all' ? -1 : b === 'all' ? 1 : 0)
+      .map(([value, label]) => `<option value="${escape(value)}"${value === String(selected) ? ' selected' : ''}>${escape(label)}</option>`)
+      .join('');
+  }
+
+  function focus(element) {
+    if (!element) return;
+    element.setAttribute('tabindex', '-1');
+    element.focus({preventScroll: true});
+    if (element.tagName === 'H1') window.scrollTo({top: 0, behavior: 'instant'});
+    else element.scrollIntoView({block: 'nearest'});
+  }
+
+  let quizScope = 'all';
+  let quizMode = 'dish';
+  let quiz = null;
+  const bestKey = () => 'heukbaek-quiz-best-v2-' + quizScope + '-' + quizMode;
+  function bestScore() {
+    const legacy = quizScope === 'all' && quizMode === 'dish' ? read('heukbaek-quiz-best', null) : null;
+    const value = Number(read(bestKey(), legacy));
+    return Number.isInteger(value) && value >= 0 && value <= questionCount ? value : 0;
+  }
+
+  function updateBest() {
+    quizBox.querySelector('#quizBest').textContent = '이 조건의 최고 기록 ' + bestScore() + ' / ' + questionCount;
+  }
+
+  function introCopy({title, id, motto, lead, meta}) {
+    return `<div class="taste-intro-copy">
+      <p class="taste-kicker">${title}</p>
+      <h1 id="${id}">${motto}</h1>
+      <p class="taste-intro-lead">${lead}</p>
+      <div class="taste-meta">${meta}</div>
+    </div>`;
+  }
+
+  function quizSetup() {
+    quiz = null;
+    quizBox.innerHTML = `<form class="taste-intro taste-stage" id="quizSetup">
+      ${introCopy({
+        title: quizTitle, id: 'playQuizTitle', motto: '이 접시,<br>기억하나요?',
+        lead: '재료를 보고 요리를, 요리 이름을 보고 셰프를 맞혀보세요. 두 유형을 섞어 도전할 수도 있어요.',
+        meta: '<span><b>5</b>문제</span><span><b>4</b>지선다</span><span>약 2분 소요</span>',
+      })}
+      <div class="play-settings">
+        <h2>출제 조건</h2>
+        <div class="play-fields">
+          <label for="quizScope">출제 시즌<select id="quizScope">${options(scopeLabels, quizScope)}</select></label>
+          <label for="quizMode">문제 유형<select id="quizMode">${options(quizLabels, quizMode)}</select></label>
+        </div>
+        <p class="play-status" id="quizBest" aria-live="polite"></p>
+        <button class="taste-primary" type="submit">퀴즈 시작하기 <span aria-hidden="true">↗</span></button>
+        <p class="play-status" id="quizNotice" role="status"></p>
+      </div>
+    </form>`;
+    updateBest();
+  }
+
+  function startQuiz() {
+    const questions = selectQuestions(quizMode, quizScope);
+    if (questions.length !== questionCount) {
+      quizSetup();
+      quizBox.querySelector('#quizNotice').textContent = '이 조건에서 다섯 문제를 구성하기 어렵습니다. 출제 조건을 바꿔보세요.';
+      return;
+    }
+    quiz = {questions, index: 0, answers: []};
+    quizQuestion();
+  }
+
+  function quizQuestion(showFeedback = false) {
+    const {questions, index, answers} = quiz;
+    const question = questions[index];
+    const chosen = answers[index];
+    const correct = chosen === question.answer.id;
+    const answered = chosen !== undefined;
+    const buttonLabel = index === questionCount - 1 ? '결과 보기' : '다음 문제';
+    const heading = question.mode === 'dish' ? '이 재료로 만든 요리의 이름은?' : '이 요리를 만든 셰프는 누구일까요?';
+    quizBox.innerHTML = `<div class="taste-test taste-stage">
+      <div class="taste-test-top"><p class="taste-kicker">${quizTitle} / ${scopeLabels[quizScope]}</p>
+        <span>문제 <b>${index + 1}</b> / ${questionCount}</span></div>
+      <div class="taste-progress play-quiz-progress" role="progressbar" aria-label="퀴즈 진행률"
+        aria-valuemin="0" aria-valuemax="${questionCount}" aria-valuenow="${answers.length}" style="--play-steps:${questionCount}">
+        ${questions.map((_, i) => `<span class="${i < answers.length ? 'is-complete' : i === index ? 'is-current' : ''}"></span>`).join('')}
+      </div>
+      <div class="taste-question-layout">
+        <div class="taste-question-copy">
+          <p class="taste-kicker">시즌 ${escape(question.dish.season)} / ${escape(question.dish.round)}</p>
+          <h1 id="quizQuestion">${heading}</h1>
+          <p class="play-clue">${escape(question.clue)}</p>
+        </div>
+        <div>
+          <div class="taste-choices" role="group" aria-label="답안 선택">
+            ${question.choices.map((item, option) => {
+              const isAnswer = answered && item.id === question.answer.id;
+              const isWrong = answered && item.id === chosen && !correct;
+              return `<button type="button" data-quiz-answer="${escape(item.id)}"${answered ? ' disabled' : ''}
+                class="taste-choice${isAnswer ? ' is-correct' : isWrong ? ' is-wrong' : ''}">
+                <span class="taste-choice-letter">${'ABCD'[option]}</span>
+                <span class="taste-choice-text">${escape(labelFor(item, question.mode))}</span>
+                ${isAnswer ? '<small>정답</small>' : isWrong ? '<small>내 답</small>' : '<span class="taste-choice-arrow" aria-hidden="true">→</span>'}
+              </button>`;
+            }).join('')}
+          </div>
+          ${answered ? `<p id="quizFeedback" class="play-feedback" role="status">${correct ? '정답이에요.' : '정답은 ' + escape(labelFor(question.answer, question.mode)) + '입니다.'}</p>
+            <div class="play-actions">
+              <a class="taste-link" href="${detailLink(question.dish)}">요리 기록 보기</a>
+              <a class="taste-link" href="${escape(question.source)}" target="_blank" rel="noopener noreferrer">문제 출처</a>
+            </div>` : ''}
+        </div>
+      </div>
+      <div class="taste-test-footer">
+        <button type="button" class="taste-link" data-quiz-action="setup">← 출제 조건 변경</button>
+        <button type="button" class="taste-link" data-quiz-action="next"${answered ? '' : ' disabled'}>${buttonLabel} <span aria-hidden="true">→</span></button>
+      </div>
+    </div>`;
+    focus(quizBox.querySelector(showFeedback ? '#quizFeedback' : '#quizQuestion'));
+  }
+
+  function quizResult() {
+    const {questions, answers} = quiz;
+    const score = questions.filter((question, index) => answers[index] === question.answer.id).length;
+    const best = Math.max(score, bestScore());
+    const saved = write(bestKey(), best);
+    const conditions = scopeLabels[quizScope] + ' / ' + quizLabels[quizMode];
+    const bestLabel = '최고 기록 ' + best + ' / ' + questionCount;
+    quizBox.innerHTML = `<div class="taste-result taste-stage">
+      <header class="taste-result-header">
+        <div><p class="taste-kicker">${quizTitle} / 결과</p><h1 id="quizResult">퀴즈 완료</h1></div>
+        <div><p class="taste-result-headline play-score"><strong>${score}</strong> / ${questionCount} 정답</p>
+          <p>${conditions}</p><p>${saved ? '이 조건의 ' + bestLabel : '브라우저에 최고 기록을 저장하지 못했습니다.'}</p></div>
+      </header>
+      <section class="play-review" aria-labelledby="quizReview">
+        <h2 id="quizReview">다섯 문제 돌아보기</h2>
+        <ol>${questions.map((question, index) => {
+          const correct = answers[index] === question.answer.id;
+          const meta = question.mode === 'chef' ? '출제 요리' : '요리 기록';
+          return `<li><div><a href="${detailLink(question.dish)}" aria-label="${meta} ${escape(question.dish.title)}">${escape(question.dish.title)}</a>
+            ${question.mode === 'chef' ? `<span>정답: ${escape(labelFor(question.answer, question.mode))}</span>` : ''}</div>
+            <small>${correct ? '맞힘' : '틀림'}</small></li>`;
+        }).join('')}</ol>
+      </section>
+      ${wikiResultShare.controls()}
+      <div class="taste-result-footer">
+        <button class="taste-link" type="button" data-quiz-action="setup">← 출제 조건 변경</button>
+        <button class="taste-primary taste-outline" type="button" data-quiz-action="restart">다시 도전하기 <span aria-hidden="true">↻</span></button>
+      </div>
+    </div>`;
+    wikiResultShare.mount(quizBox, {
+      title: quizTitle, subtitle: conditions, label: '나의 점수', result: score + ' / ' + questionCount,
+      badge: saved ? bestLabel : '다섯 문제 도전', fileName: 'heukbaek-quiz-result.png',
+    });
+    focus(quizBox.querySelector('#quizResult'));
+  }
+
+  quizBox.addEventListener('submit', event => {
+    if (event.target.id !== 'quizSetup') return;
+    event.preventDefault();
+    startQuiz();
+  });
+  quizBox.addEventListener('change', event => {
+    if (event.target.id === 'quizScope') quizScope = event.target.value;
+    if (event.target.id === 'quizMode') quizMode = event.target.value;
+    updateBest();
+    quizBox.querySelector('#quizNotice').textContent = '';
+  });
+  quizBox.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    const action = button.dataset.quizAction;
+    if (action === 'setup') {
+      quizSetup();
+      focus(quizBox.querySelector('#playQuizTitle'));
+    } else if (action === 'restart') {
+      startQuiz();
+    } else if (quiz && action === 'next' && quiz.answers[quiz.index] !== undefined) {
+      if (quiz.index + 1 === questionCount) quizResult();
+      else {
+        quiz.index++;
+        quizQuestion();
+      }
+    } else if (quiz && button.dataset.quizAnswer && quiz.answers[quiz.index] === undefined) {
+      const selected = button.dataset.quizAnswer;
+      if (!quiz.questions[quiz.index].choices.some(choice => choice.id === selected)) return;
+      quiz.answers[quiz.index] = selected;
+      quizQuestion(true);
+    }
+  });
+
+  let cupType = 'dish';
+  let cupScope = 'all';
+  let cupSize = 16;
+  let cup = null;
+  let rankRequest;
+  let votePending = false;
+  const resultKey = () => cupType + '|' + cupScope;
+  const allCandidates = type => type === 'dish' ? uniqueDishes : chefs;
+  const candidates = () => allCandidates(cupType).filter(item => inScope(item, cupScope));
+  const rankStatus = document.querySelector('#cupRankStatus');
+  const ranks = document.querySelector('#cupRanks');
+  const refreshRank = document.querySelector('#cupRefreshRank');
+  refreshRank.hidden = !voteEndpoint;
+
+  async function loadRanking() {
+    if (!voteEndpoint) return;
+    rankRequest?.abort();
+    const request = new AbortController();
+    rankRequest = request;
+    const {signal} = request;
+    const type = cupType;
+    const scope = cupScope;
+    const heading = cupLabels[type] + ' / ' + scopeLabels[scope];
+    ranks.hidden = true;
+    ranks.replaceChildren();
+    rankStatus.textContent = heading + ' 순위를 불러오는 중';
+    try {
+      const params = new URLSearchParams({type, scope});
+      if (isAppsScriptVote) params.set('action', 'rank');
+      const rankUrl = (isAppsScriptVote ? voteEndpoint : voteEndpoint + '/rank') + '?' + params;
+      const response = await fetch(rankUrl, {
+        credentials: 'omit', cache: 'no-store', signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+      });
+      if (!response.ok) throw new Error('Ranking unavailable');
+      const {rows} = await response.json();
+      if (!Array.isArray(rows)) throw new Error('Invalid ranking');
+      if (signal.aborted) return;
+      const byId = new Map((type === 'dish' ? dishes : chefs)
+        .filter(item => inScope(item, scope)).map(item => [item.id, item]));
+      const counted = new Map();
+      for (const row of rows) {
+        const item = byId.get(row?.id);
+        if (!item || !Number.isSafeInteger(row.votes) || row.votes < 1) continue;
+        const key = type === 'dish' ? dishKey(item) : item.id;
+        const entry = counted.get(key) || {item, votes: 0};
+        entry.votes += row.votes;
+        counted.set(key, entry);
+      }
+      const ordered = [...counted.values()].sort((a, b) => b.votes - a.votes || a.item.id.localeCompare(b.item.id));
+      const total = ordered.reduce((sum, row) => sum + row.votes, 0);
+      rankStatus.textContent = total ? heading + ' / 총 ' + total + '표' : heading + '에 집계된 투표가 없습니다.';
+      for (const {item, votes} of ordered.slice(0, 10)) {
+        const entry = document.createElement('li');
+        entry.textContent = labelFor(item, type) + ' / ' + votes + '표 (' + (100 * votes / total).toFixed(1) + '%)';
+        ranks.append(entry);
+      }
+      ranks.hidden = !total;
+    } catch {
+      if (!signal.aborted) rankStatus.textContent = heading + ' 순위를 불러오지 못했습니다.';
+    }
+  }
+
+  async function submitVote(button) {
+    if (!voteEndpoint || !cup?.winner || votePending) return;
+    const status = cupBox.querySelector('#cupVoteStatus');
+    let clientId = read(voterKey, null);
+    if (typeof clientId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(clientId)) {
+      clientId = crypto.randomUUID();
+      if (!write(voterKey, clientId)) {
+        status.textContent = '브라우저 저장 공간을 사용할 수 없어 공용 투표를 보내지 못했습니다.';
+        return;
+      }
+    }
+    const data = {clientId, type: cupType, scope: cupScope, id: cup.winner.id};
+    votePending = true;
+    button.disabled = true;
+    status.textContent = '우승자 투표를 저장하는 중';
+    try {
+      const response = await fetch(isAppsScriptVote ? voteEndpoint : voteEndpoint + '/vote', {
+        method: 'POST',
+        credentials: 'omit',
+        signal: AbortSignal.timeout(8000),
+        ...(isAppsScriptVote
+          ? {body: new URLSearchParams({...data, action: 'vote'})}
+          : {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)}),
+      });
+      if (!response.ok || (await response.json()).ok !== true) throw new Error('Vote unavailable');
+      status.textContent = '이 조건의 최신 우승자 투표를 반영했습니다.';
+      if (data.type === cupType && data.scope === cupScope) loadRanking();
+    } catch {
+      status.textContent = '공용 투표를 저장하지 못했습니다. 다시 시도해 주세요.';
+      button.disabled = false;
+    } finally {
+      votePending = false;
+    }
+  }
+
+  refreshRank.addEventListener('click', loadRanking);
+
+  function localResults() {
+    const result = read(cupKey, {});
+    return result && typeof result === 'object' && !Array.isArray(result) ? result : {};
+  }
+
+  function previousResult() {
+    const record = localResults()[resultKey()];
+    const winner = allCandidates(cupType).find(item => item.id === record?.id && inScope(item, cupScope));
+    return winner && roundSizes.includes(record.size) ? {winner, size: record.size} : null;
+  }
+
+  function updateCupSetup() {
+    const count = candidates().length;
+    const sizes = roundSizes.filter(size => size <= count);
+    if (!sizes.includes(cupSize)) cupSize = sizes.includes(16) ? 16 : sizes.at(-1);
+    const sizeSelect = cupBox.querySelector('#cupSize');
+    sizeSelect.innerHTML = sizes.length ? options(Object.fromEntries(sizes.map(size => [size, size + '강'])), cupSize)
+      : '<option value="">선택 가능한 규모가 없습니다</option>';
+    sizeSelect.disabled = !sizes.length;
+    cupBox.querySelector('[type="submit"]').disabled = !sizes.length;
+    cupBox.querySelector('#cupCandidateCount').textContent = '후보 ' + count + (cupType === 'chef' ? '명' : '개') + ' 중 무작위 추첨';
+    const previous = previousResult();
+    const lastResult = cupBox.querySelector('#cupPrevious');
+    lastResult.hidden = !previous;
+    lastResult.querySelector('span').textContent = previous
+      ? labelFor(previous.winner, cupType) + ' (' + previous.size + '강)' : '';
+    updateCupDuration();
+  }
+
+  function updateCupDuration() {
+    const time = cupBox.querySelector('#cupDuration');
+    time.textContent = roundSizes.includes(cupSize) ? '약 ' + Math.max(1, Math.round((cupSize - 1) / 10)) + '분 소요' : '대진 규모에 따라 소요';
+  }
+
+  function cupSetup() {
+    cup = null;
+    cupBox.innerHTML = `<form class="taste-intro taste-stage" id="cupSetup">
+      ${introCopy({
+        title: cupTitle, id: 'playWorldcupTitle', motto: '내 취향의<br>마지막 한 표.',
+        lead: '다시 보고 싶은 요리나 응원하고 싶은 셰프를 골라보세요. 두 후보 중 하나를 고르다 보면 나만의 우승자가 남아요.',
+        meta: '<span>요리 또는 셰프</span><span><b>8~128</b>강</span><span id="cupDuration" aria-live="polite"></span>',
+      })}
+      <div class="play-settings">
+        <h2>대진 조건</h2>
+        <div class="play-fields">
+          <label for="cupType">월드컵 대상<select id="cupType">${options({dish: '요리 월드컵', chef: '셰프 월드컵'}, cupType)}</select></label>
+          <label for="cupScope">시즌 범위<select id="cupScope">${options(scopeLabels, cupScope)}</select></label>
+          <label for="cupSize">토너먼트 규모<select id="cupSize"></select></label>
+        </div>
+        <p class="play-status" id="cupCandidateCount" aria-live="polite"></p>
+        <button class="taste-primary" type="submit">월드컵 시작하기 <span aria-hidden="true">↗</span></button>
+        <div class="play-previous" id="cupPrevious" hidden>
+          <p>이 브라우저에 저장한 우승자 <strong><span></span></strong></p>
+          <button class="taste-link" type="button" data-cup-action="previous">결과 다시 보기</button>
+        </div>
+      </div>
+    </form>`;
+    updateCupSetup();
+  }
+
+  function cupMedia(item) {
+    if (cupType === 'dish' && item.photo) {
+      return `<div class="play-media"><img src="${escape(item.photo)}" alt="" decoding="async"></div>`;
+    }
+    if (cupType === 'dish') return '<div class="play-media play-placeholder" aria-hidden="true">사진 준비 중</div>';
+    const team = item.team === 'black' ? '흑수저' : '백수저';
+    return `<div class="play-media play-placeholder" data-cup-team="${escape(item.team)}" aria-hidden="true">${team}</div>`;
+  }
+
+  function cupMatch() {
+    const {round, offset, played} = cup;
+    const roundLabel = round.length === 2 ? '결승' : round.length === 4 ? '준결승' : round.length + '강';
+    cupBox.innerHTML = `<div class="taste-test taste-stage">
+      <div class="taste-test-top"><p class="taste-kicker">${scopeLabels[cupScope]} / ${cupLabels[cupType]}</p>
+        <span>경기 <b>${played + 1}</b> / ${cupSize - 1}</span></div>
+      <progress class="play-cup-progress" max="${cupSize - 1}" value="${played}" aria-label="월드컵 진행률"></progress>
+      <div class="taste-question-copy play-match-heading">
+        <p class="taste-kicker">${roundLabel} / ${offset / 2 + 1}번째 대결</p>
+        <h1 id="cupMatch">${round.length === 2 ? '마지막 한 표를 골라주세요.' : '다음 라운드에 올릴 후보는?'}</h1>
+      </div>
+      <div class="play-pair" role="group" aria-label="승자로 올릴 후보 선택">
+        ${round.slice(offset, offset + 2).map(item => `<button type="button" class="play-card" data-cup-pick="${escape(item.id)}">
+          ${cupMedia(item)}<span class="play-card-info"><span><strong>${escape(labelFor(item, cupType))}</strong>
+            <small>시즌 ${escape(item.season)}</small></span><span aria-hidden="true">→</span></span>
+        </button>`).join('')}
+      </div>
+      <div class="taste-test-footer"><button type="button" class="taste-link" data-cup-action="setup">← 월드컵 처음으로</button></div>
+    </div>`;
+    focus(cupBox.querySelector('#cupMatch'));
+  }
+
+  function pickWinner(id) {
+    if (!cup || cup.winner) return;
+    const picked = cup.round.slice(cup.offset, cup.offset + 2).find(item => item.id === id);
+    if (!picked) return;
+    cup.advanced.push(picked);
+    cup.offset += 2;
+    cup.played++;
+    if (cup.offset === cup.round.length) {
+      if (cup.advanced.length === 1) {
+        cup.winner = picked;
+        const saved = write(cupKey, {...localResults(), [resultKey()]: {id: picked.id, size: cupSize}});
+        cupResult(saved);
+        return;
+      }
+      cup.round = cup.advanced;
+      cup.advanced = [];
+      cup.offset = 0;
+    }
+    cupMatch();
+  }
+
+  function cupResult(saved) {
+    const {winner} = cup;
+    const name = labelFor(winner, cupType);
+    const conditions = scopeLabels[cupScope] + ' / ' + cupLabels[cupType] + ' ' + cupSize + '강';
+    const typeLabel = cupType === 'dish' ? '요리' : '셰프';
+    cupBox.innerHTML = `<div class="taste-result taste-stage">
+      <header class="taste-result-header">
+        <div><p class="taste-kicker">${cupTitle} / 결과</p><h1 id="cupWinnerTitle">${escape(name)}</h1></div>
+        <div><p class="taste-result-headline">나의 ${typeLabel} 월드컵 우승자</p><p>${conditions}</p>
+          <p>${saved ? '이 조건의 최신 우승자를 이 브라우저에 저장했습니다.' : '브라우저에 우승자를 저장하지 못했습니다.'}</p></div>
+      </header>
+      <section class="taste-result-recommendation" aria-label="우승자 상세 기록">
+        <div class="taste-result-photo play-winner">${cupMedia(winner)}</div>
+        <div class="taste-result-info">
+          <p class="taste-dish-season">시즌 ${escape(winner.season)} / ${winner.team === 'black' ? '흑수저' : '백수저'}</p>
+          <h2>${escape(name)}</h2>
+          <a class="taste-link" href="${detailLink(winner, cupType)}">상세 기록 보기 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      ${wikiResultShare.controls()}
+      ${voteEndpoint ? `<div class="play-vote">
+        <button class="taste-link" type="button" data-cup-action="vote">공용 집계에 우승자 투표</button>
+        <p class="play-status">이 브라우저에서 유형과 시즌 범위별 최신 1표가 집계됩니다.</p>
+        <p class="play-status" id="cupVoteStatus" role="status"></p>
+      </div>` : ''}
+      <div class="taste-result-footer">
+        <button class="taste-primary taste-outline" type="button" data-cup-action="setup">새 월드컵 <span aria-hidden="true">↻</span></button>
+      </div>
+    </div>`;
+    wikiResultShare.mount(cupBox, {
+      title: cupTitle, subtitle: conditions, label: '내 월드컵 우승자', result: name,
+      photo: cupType === 'dish' ? winner.photo : '',
+      badge: cupType === 'dish' ? '나의 최애 요리' : winner.team === 'black' ? '흑수저' : '백수저',
+      fileName: 'heukbaek-worldcup.png',
+    });
+    focus(cupBox.querySelector('#cupWinnerTitle'));
+  }
+
+  cupBox.addEventListener('submit', event => {
+    if (event.target.id !== 'cupSetup') return;
+    event.preventDefault();
+    const pool = candidates();
+    if (!roundSizes.includes(cupSize) || pool.length < cupSize) return;
+    cup = {round: shuffled(pool).slice(0, cupSize), offset: 0, advanced: [], played: 0};
+    cupMatch();
+  });
+  cupBox.addEventListener('change', event => {
+    if (event.target.id === 'cupType') cupType = event.target.value;
+    if (event.target.id === 'cupScope') cupScope = event.target.value;
+    if (event.target.id === 'cupSize') {
+      cupSize = Number(event.target.value);
+      updateCupDuration();
+      return;
+    }
+    updateCupSetup();
+    loadRanking();
+  });
+  cupBox.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.dataset.cupPick) pickWinner(button.dataset.cupPick);
+    switch (button.dataset.cupAction) {
+      case 'setup':
+        cupSetup();
+        focus(cupBox.querySelector('#playWorldcupTitle'));
+        break;
+      case 'previous': {
+        const previous = previousResult();
+        if (!previous) break;
+        cupSize = previous.size;
+        cup = {winner: previous.winner};
+        cupResult(true);
+        break;
+      }
+      case 'vote':
+        submitVote(button);
+        break;
+    }
+  });
+
+  const views = {
+    taste: {root: '#tasteApp', title: '미식 취향 테스트'},
+    quiz: {root: '#playQuiz', title: quizTitle},
+    worldcup: {root: '#playWorldcup', title: cupTitle},
+  };
+  window.WikiPlay = {
+    show(route) {
+      const view = route === 'vote' ? 'worldcup' : Object.hasOwn(views, route) ? route : 'taste';
+      for (const [key, item] of Object.entries(views)) gamesPage.querySelector(item.root).hidden = key !== view;
+      for (const link of gamesPage.querySelectorAll('[data-play-view]')) {
+        if (link.dataset.playView === view) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      const item = views[view];
+      const heading = gamesPage.querySelector(item.root + ' h1');
+      gamesPage.setAttribute('aria-label', item.title);
+      if (view === 'worldcup') loadRanking();
+      return {heading, title: item.title};
+    },
+  };
+  quizSetup();
+  cupSetup();
 })();

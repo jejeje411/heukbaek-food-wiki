@@ -276,10 +276,13 @@
       }else notFound();focus=$('#detailTitle');
     }else if(route.type==='rounds'){
       $('#roundsPage').hidden=false;window.WikiCompetition.renderRounds(route.id,route.hash.split('/')[2],route.hash.split('/')[3]);focus=route.hash.split('/')[3]&&$('#roundSortTitle')?$('#roundSortTitle'):$('#roundsTitle');document.title='대진 및 생존 기록 | 흑백요리사 요리 위키';
-    }else if(route.type==='games'||route.type==='behind'){
-      $('#'+(route.type==='games'?'gamesPage':'behindPage')).hidden=false;
-      focus=$('#'+(route.type==='games'?'gamesTitle':'behindTitle'));
-      document.title=(route.type==='games'?'미식 취향 테스트':'개발자 비하인드')+' | 흑백요리사 요리 위키';
+    }else if(route.type==='games'){
+      $('#gamesPage').hidden=false;
+      const play=window.WikiPlay.show(route.id);
+      focus=play.heading;document.title=play.title+' | 흑백요리사 요리 위키';
+    }else if(route.type==='behind'){
+      $('#behindPage').hidden=false;focus=$('#behindTitle');
+      document.title='개발자 비하인드 | 흑백요리사 요리 위키';
     }else if(route.type==='about'){
       $('#aboutDialog').hidden=false;window.WikiFormatStories.show(formatKey(route.id));
       focus=renderAnalysis(route.id);updateAnalysisNavHeight();
@@ -357,7 +360,7 @@
   document.addEventListener('click',e=>{
     if(e.button!==0)return;
     const target=e.target;
-    if(target.closest('#skipMain')){e.preventDefault();const h=$('main section:not([hidden]) h1,main section:not([hidden]) h2')||$('#mainContent');h.setAttribute('tabindex','-1');h.focus();h.scrollIntoView({block:'start'});return;}
+    if(target.closest('#skipMain')){e.preventDefault();const h=$('#gamesPage:not([hidden]) .taste-shell:not([hidden]) h1')||$('main section:not([hidden]) h1,main section:not([hidden]) h2')||$('#mainContent');h.setAttribute('tabindex','-1');h.focus();h.scrollIntoView({block:'start'});return;}
     const link=target.closest('a');if(link&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;
     let hash,options={};
     const dish=target.closest('[data-open-dish]'),chef=target.closest('[data-open-chef]'),mode=target.closest('[data-mode]'),view=target.closest('button[data-view]');

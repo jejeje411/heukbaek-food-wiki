@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="wiki-vote-api" content="https://script.google.com/macros/s/AKfycbzUrhVGcE4D-cfqPC6EKcYqbkCQm9sPtf34-BN6icnr4bOeOro5XY0wK4vrxZZh6Qd-/exec"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff"><meta name="description" content="흑백요리사에서 만난 요리와 셰프, 그 맛이 남긴 기록을 둘러보세요.">
 <title>흑백요리사 요리 위키</title>
 <link rel="icon" type="image/svg+xml" href="assets/wiki-mark.svg?v=20261201-symbol">
 <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.getItem('heukbaek-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261201-rounded"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261208-doors"><link rel="stylesheet" href="editorial.css?v=20261211-all-reveal"><link rel="stylesheet" href="taste.css?v=20261211-taste"><link rel="stylesheet" href="program.css?v=20261209-season3"><link rel="stylesheet" href="ratings.css?v=20261202"><link rel="stylesheet" href="format-analysis.css?v=20261202"><link rel="stylesheet" href="conclusion.css?v=20261202"><link rel="stylesheet" href="refinements.css?v=20261209-nooutline">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css?v=20261211-play-editorial"><link rel="stylesheet" href="pages.css?v=20261201-rounded"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261208-doors"><link rel="stylesheet" href="editorial.css?v=20261211-all-reveal"><link rel="stylesheet" href="taste.css?v=20261211-taste"><link rel="stylesheet" href="program.css?v=20261209-season3"><link rel="stylesheet" href="ratings.css?v=20261202"><link rel="stylesheet" href="format-analysis.css?v=20261202"><link rel="stylesheet" href="conclusion.css?v=20261202"><link rel="stylesheet" href="refinements.css?v=20261209-nooutline">
 </head>
 <body data-view="home">
 <a class="skip-link" id="skipMain" href="#mainContent">본문으로 바로 가기</a>
@@ -73,6 +74,8 @@
       <div class="wiki-path-label"><span>03 / PLAY</span><h2>나의 취향 발견하기</h2></div>
       <div class="wiki-path-links">
         <a class="wiki-path-card wiki-taste-link" href="#games"><div class="wiki-path-text"><strong>당신의 취향을 담은 한 접시</strong><p>일곱 가지 상황 속 선택으로 나만의 요리 발견하기</p></div><span class="wiki-path-arrow" aria-hidden="true">↗</span></a>
+        <a class="wiki-path-card" href="#games/quiz"><div class="wiki-path-text"><strong>흑백요리사 퀴즈</strong><p>다섯 문제로 맞혀 보는 요리와 셰프</p></div><span class="wiki-path-arrow" aria-hidden="true">↗</span></a>
+        <a class="wiki-path-card" href="#games/worldcup"><div class="wiki-path-text"><strong>이상형 월드컵</strong><p>토너먼트로 나의 최애 요리와 셰프 고르기</p></div><span class="wiki-path-arrow" aria-hidden="true">↗</span></a>
       </div>
     </section>
   </div>
@@ -85,8 +88,25 @@
   <div class="results-row"><p id="resultLabel" aria-live="polite"></p><label class="sort-label"><span class="sr-only">정렬 방식</span><select id="sort"><option value="round">라운드순</option><option value="name">이름순</option></select></label></div>
   <div class="dish-grid" id="contentGrid"></div><button class="load-more" id="loadMore">요리 더 보기 <span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
 </section>
-<section class="special-page wrap" id="roundsPage" hidden aria-labelledby="roundsTitle"><div class="page-intro"><h1 id="roundsTitle">대진 및 생존 기록</h1><p>시즌 1, 2의 라운드별 대결 결과입니다. 요리를 누르면 상세 기록으로 이동합니다.</p></div><div id="roundsContent"></div></section><section class="special-page wrap taste-page" id="gamesPage" hidden aria-labelledby="gamesTitle">
+<section class="special-page wrap" id="roundsPage" hidden aria-labelledby="roundsTitle"><div class="page-intro"><h1 id="roundsTitle">대진 및 생존 기록</h1><p>시즌 1, 2의 라운드별 대결 결과입니다. 요리를 누르면 상세 기록으로 이동합니다.</p></div><div id="roundsContent"></div></section><section class="special-page wrap taste-page" id="gamesPage" hidden aria-label="PLAY">
+  <nav class="play-switch" aria-label="PLAY 메뉴">
+    <a href="#games" data-play-view="taste" aria-current="page">미식 취향 테스트</a>
+    <a href="#games/quiz" data-play-view="quiz">흑백요리사 퀴즈</a>
+    <a href="#games/worldcup" data-play-view="worldcup">이상형 월드컵</a>
+  </nav>
   <div class="taste-shell" id="tasteApp"></div>
+  <div class="taste-shell" id="playQuiz" hidden>
+    <div id="quizContent"></div>
+  </div>
+  <div class="taste-shell" id="playWorldcup" hidden>
+    <div id="voteContent"></div>
+    <section class="play-rank" aria-labelledby="playRankTitle">
+      <h2 id="playRankTitle">전체 이용자 인기 순위</h2>
+      <p id="cupRankStatus" class="play-status" role="status">공용 집계 미연결</p>
+      <ol id="cupRanks" class="play-ranks" hidden></ol>
+      <button class="taste-link" id="cupRefreshRank" type="button" hidden>순위 새로고침</button>
+    </section>
+  </div>
 </section>
 <section class="special-page wrap behind-page" id="behindPage" hidden aria-labelledby="behindTitle"><div class="page-intro"><div class="eyebrow">BEHIND THE WIKI</div><h1 id="behindTitle">승패 너머에 남은,<br>한 접시의 이야기.</h1><p>왜 흑백요리사였을까.<br>음식을 중심에 둔 위키를 만들기까지의 생각을 기록합니다.</p></div><div class="behind-body" id="behindContent"></div></section><section class="detail-page" id="detailDialog" hidden aria-labelledby="detailTitle"><div class="page-backbar"><button class="page-back" data-go-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>이전 페이지</button><span><span id="dialogContext">요리 기록</span></span><a id="detailListLink" class="page-list-link" href="#dishes">목록 보기 ↗</a></div><div class="detail-reading"><div class="dialog-body" id="dialogBody"></div></div></section>
 <section class="about-page analysis-page" id="aboutDialog" hidden aria-labelledby="aboutTitle">
@@ -292,5 +312,5 @@
 <footer class="site-footer"><div class="wrap footer-inner"><div><strong>흑백요리사 푸드 위키</strong><p>화면 너머의 맛을 기록합니다.</p><nav class="wiki-footer-links" aria-label="보조 메뉴"><a href="#behind">개발자 비하인드</a><a href="#home">표지 다시 보기</a></nav></div><div class="footer-notes"><span>자료: 팀 수집 기록 및 공개 출처</span><p>방송 사진: Netflix, 사진별 원문은 상세 기록에 표기</p><small>요리 자료 2026.10.30 기준</small></div></div></footer>
 
 
-<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="ratings.js?v=20261207-final"></script><script src="competition.js?v=20261209-dedupe"></script><script src="round-visuals.js?v=20261208-rounds"></script><script src="format-analysis.js?v=20261209-wording"></script><script src="format-stories.js?v=20261209-wording"></script><script src="conclusion.js?v=20261209-wording"></script><script src="app.js?v=20261208-chefsort"></script><script src="extras.js?v=20261211-taste"></script><script src="pages.js?v=20261209-season3"></script><script src="theme.js?v=20261201"></script>
+<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="ratings.js?v=20261207-final"></script><script src="competition.js?v=20261209-dedupe"></script><script src="round-visuals.js?v=20261208-rounds"></script><script src="format-analysis.js?v=20261209-wording"></script><script src="format-stories.js?v=20261209-wording"></script><script src="conclusion.js?v=20261209-wording"></script><script src="app.js?v=20261208-chefsort"></script><script src="extras.js?v=20261211-play-live-vote"></script><script src="pages.js?v=20261211-play-season3"></script><script src="theme.js?v=20261201"></script>
 </body></html>
