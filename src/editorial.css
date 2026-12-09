@@ -294,3 +294,11 @@ body[data-view=archive] #archive{padding-top:56px}
   #wikiHome .wiki-path-row:nth-child(3).home-reveal-visible{animation-delay:140ms}
   #wikiHome .wiki-feature-card:nth-child(2n).home-reveal-visible{animation-delay:80ms}
 }
+
+/* Scroll reveal for content blocks on all other wiki routes.
+   First-screen content and the opening cover remain immediately available. */
+@media(prefers-reduced-motion:no-preference){
+  #mainContent .page-reveal-pending{opacity:0;transform:translateY(28px);animation:none}
+  #mainContent .page-reveal-visible{animation:wiki-home-reveal .95s cubic-bezier(.22,1,.36,1) backwards}
+  #mainContent .page-reveal-pending:focus-within{opacity:1;transform:none}
+}

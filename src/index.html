@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/wiki-mark.svg?v=20261201-symbol">
 <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.getItem('heukbaek-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261201-rounded"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261208-doors"><link rel="stylesheet" href="editorial.css?v=20261209-home-polish-v2"><link rel="stylesheet" href="program.css?v=20261202"><link rel="stylesheet" href="ratings.css?v=20261202"><link rel="stylesheet" href="format-analysis.css?v=20261202"><link rel="stylesheet" href="conclusion.css?v=20261202"><link rel="stylesheet" href="refinements.css?v=20261209-analysis">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261201-rounded"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261208-doors"><link rel="stylesheet" href="editorial.css?v=20261211-all-reveal"><link rel="stylesheet" href="program.css?v=20261211-analysis-hub"><link rel="stylesheet" href="ratings.css?v=20261202"><link rel="stylesheet" href="format-analysis.css?v=20261202"><link rel="stylesheet" href="conclusion.css?v=20261202"><link rel="stylesheet" href="refinements.css?v=20261209-analysis">
 </head>
 <body data-view="home">
 <a class="skip-link" id="skipMain" href="#mainContent">본문으로 바로 가기</a>
@@ -94,13 +94,30 @@
       <div><p class="eyebrow">프로그램 분석</p><h1 id="aboutTitle" tabindex="-1">같은 요리 대결인데,<br>뭐가 달랐을까?</h1></div>
       <div class="analysis-intro-note"><p>안대를 쓴 심사위원이 두 접시 중 하나를 고른다. 몇 라운드 뒤에는 요리사가 손님을 받아 매출을 겨룬다. 같은 프로그램인데도 이기는 법은 매번 다르다.</p><p>세 요리 프로그램과 견줘 보고, 시즌이 바뀌면서 어떤 규칙이 남고 어떤 규칙이 빠졌는지 실제 대진을 따라가 봤다.</p></div>
     </header>
-    <nav class="analysis-verdict-nav" aria-label="프로그램 분석 결론 바로가기"><span>바로 읽기</span><a href="#about/seasons">시즌 비교표</a><a href="#about/changes">라운드별 변화</a><a href="#about/ideals">프로그램별 인재상</a><a href="#about/evidence">대진과 우승 경로</a><a href="#about/proposals">한계 및 보완점</a><a href="#about/conclusion">최종 결론</a></nav>
+    <section class="analysis-hub" id="analysisHub" aria-labelledby="analysisHubTitle">
+      <div class="analysis-hub-heading"><h2 id="analysisHubTitle">분석 목차</h2><span>06 CHAPTERS / EXPLORE</span></div>
+      <div class="analysis-hub-grid">
+      <a class="analysis-hub-card" href="#about/comparison"><span class="analysis-hub-number">01 / THE COMPARISON</span><h3>프로그램 비교</h3><p>세 요리 서바이벌과 흑백요리사의 몰입 장치</p><span class="analysis-hub-arrow" aria-hidden="true">↗</span></a>
+      <a class="analysis-hub-card" href="#about/structure"><span class="analysis-hub-number">02 / THE MISSION FORMAT</span><h3>경연 구조</h3><p>라운드별 규칙과 시즌 1, 2의 변화</p><span class="analysis-hub-arrow" aria-hidden="true">↗</span></a>
+      <a class="analysis-hub-card" href="#about/judges"><span class="analysis-hub-number">03 / TWO PERSPECTIVES</span><h3>심사 분석</h3><p>백종원과 안성재, 두 개의 시선</p><span class="analysis-hub-arrow" aria-hidden="true">↗</span></a>
+      <a class="analysis-hub-card" href="#about/popularity"><span class="analysis-hub-number">04 / WHY WE REMEMBER</span><h3>화제성 분석</h3><p>어떤 요리가 화제가 되었을까?</p><span class="analysis-hub-arrow" aria-hidden="true">↗</span></a>
+      <a class="analysis-hub-card" href="#about/talent"><span class="analysis-hub-number">05 / THE CHEF EACH SHOW SEEKS</span><h3>인재상 분석</h3><p>프로그램이 찾는 요리사와 우승 경로</p><span class="analysis-hub-arrow" aria-hidden="true">↗</span></a>
+      <a class="analysis-hub-card" href="#about/recommendations"><span class="analysis-hub-number">06 / OUR CONCLUSION</span><h3>결론 및 제언</h3><p>한계와 보완점, 분석의 최종 결론</p><span class="analysis-hub-arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <nav class="analysis-chapter-nav" id="analysisChapterNav" aria-label="프로그램 분석 챕터" hidden>
+      <a href="#about" class="analysis-nav-home" data-analysis-tab="overview">← 목차</a><a href="#about/comparison" data-analysis-tab="comparison"><span>01</span> 프로그램 비교</a><a href="#about/structure" data-analysis-tab="structure"><span>02</span> 경연 구조</a><a href="#about/judges" data-analysis-tab="judges"><span>03</span> 심사 분석</a><a href="#about/popularity" data-analysis-tab="popularity"><span>04</span> 화제성 분석</a><a href="#about/talent" data-analysis-tab="talent"><span>05</span> 인재상 분석</a><a href="#about/recommendations" data-analysis-tab="recommendations"><span>06</span> 결론 및 제언</a>
+    </nav>
+    <header class="analysis-chapter-header" id="analysisChapterHeader" hidden>
+      <div><p class="eyebrow" id="analysisChapterNumber"></p><h1 id="analysisChapterTitle" tabindex="-1"></h1></div>
+      <div><p id="analysisChapterDescription"></p><nav class="analysis-chapter-jumps" id="analysisChapterJumps" aria-label="이 챕터의 세부 내용"></nav></div>
+    </header>
     <div class="analysis-season-strip">
       <div class="analysis-season-label"><span>프로그램 소개</span><strong>요리 계급 전쟁</strong><a href="https://www.netflix.com/culinaryclasswars" target="_blank" rel="noopener noreferrer">Netflix에서 보기</a></div>
       <article><span>시즌 1 / 2024.09.17</span><h3>숨은 고수와 스타 셰프의 대결</h3><p>흑수저 80명이 예선을 치르고, 살아남은 요리사가 백수저와 맞붙는다.</p><a class="analysis-source" href="https://about.netflix.com/en/news/culinary-class-wars-streams-september-17" target="_blank" rel="noopener noreferrer">Netflix 공식 소개</a></article>
       <article><span>시즌 2 / 2025.12.16</span><h3>백수저 두 명이 예선으로</h3><p>지난 시즌 백수저가 돌아왔다. 이번에는 본선에 바로 가지 못한다.</p><a class="analysis-source" href="https://about.netflix.com/en/news/culinary-class-wars-season-2-premieres-december-16" target="_blank" rel="noopener noreferrer">Netflix 공식 소개</a></article>
     </div>
-    <section class="analysis-section" aria-labelledby="compareTitle">
+    <section class="analysis-section" aria-labelledby="compareTitle" data-analysis-chapter="comparison">
       <div class="analysis-section-head"><div><p class="eyebrow">다른 프로그램과 비교</p><h2 id="compareTitle">다른 방송은 무엇을 겨룰까?</h2></div><p>카드를 뒤집으면 흑백요리사와 나란히 비교할 수 있어요.</p></div>
       <div class="comparison-grid">
         <article class="comparison-item">
@@ -190,7 +207,7 @@
       </div>
       <p class="analysis-method-note">각 프로그램의 대표 시즌을 비교했다. 팀전이나 성장 이야기가 어느 한 방송에만 있다는 뜻은 아니다. 같은 장치를 써도 어떤 능력을 보려는지는 달랐다.</p>
     </section>
-    <section class="analysis-section analysis-findings" aria-labelledby="findingsTitle">
+    <section class="analysis-section analysis-findings" aria-labelledby="findingsTitle" data-analysis-chapter="comparison">
       <div class="analysis-section-head"><div><p class="eyebrow">흑백요리사의 네 가지 장치</p><h2 id="findingsTitle">왜 다음 대결이 궁금해질까?</h2></div><p>흑백 구도부터 심사, 미션, 한 접시에 얽힌 이야기까지.</p></div>
       <div class="analysis-findings-grid">
         <article class="analysis-finding"><span class="analysis-finding-number">01</span><div><span class="analysis-finding-label">경쟁 구도</span><h3>유명한 셰프가 질 수도 있다</h3><p>흑수저라고 경력이 없는 건 아니다. 방송은 업계에서 더 잘 알려진 백수저를 상대편에 세워, 두 사람의 명성이 실제 승패와도 같을지 궁금하게 만든다. <a class="analysis-source" href="https://about.netflix.com/en/news/culinary-class-wars-streams-september-17" target="_blank" rel="noopener noreferrer">Netflix 공식 소개</a></p><a class="analysis-record-link" href="#rounds/1/2">1:1 흑백 대전 기록 보기</a></div></article>
@@ -199,11 +216,11 @@
         <article class="analysis-finding"><span class="analysis-finding-number">04</span><div><span class="analysis-finding-label">서사와 편집</span><h3>게국지 파스타는 어디서 왔을까?</h3><p>나폴리 맛피아는 할머니의 게국지를 파스타로 만들었다. 어떤 재료를 썼는지 들은 뒤에 왜 그 요리를 골랐는지 알게 되면, 같은 접시도 다르게 보인다.</p><a class="analysis-record-link" href="#dish/409ff0567df8804b9148eaee4d76d8c1/black">손칼국시, 배추전과 기장밥</a><a class="analysis-record-link" href="#dish/409ff0567df880e9ac8cc8adefd6f5f5/black">할머니의 게국지 파스타</a></div></article>
       </div>
     </section>
-    <section class="analysis-section" aria-labelledby="formatAnalysisTitle">
+    <section class="analysis-section" aria-labelledby="formatAnalysisTitle" data-analysis-chapter="structure">
       <div class="analysis-section-head"><div><p class="eyebrow">라운드별 규칙</p><h2 id="formatAnalysisTitle">이 미션, 다른 방송에도 있었을까?</h2></div><p>지정 재료 대결, 식당 운영처럼 닮은 규칙을 찾아봤다. 라운드를 고르면 경연 사례와 비교를 함께 볼 수 있다.</p></div>
       <div id="formatAnalysisContent"></div>
     </section>
-    <section class="analysis-section" aria-labelledby="seasonContrastTitle">
+    <section class="analysis-section" aria-labelledby="seasonContrastTitle" data-analysis-chapter="structure">
       <div class="analysis-section-head"><div><p class="eyebrow">시즌 1과 2 비교</p><h2 id="seasonContrastTitle">시즌 2에서 바뀐 규칙들</h2></div><p>블라인드 시식과 무한 요리 지옥은 남았다. 식당을 열던 자리에선 두 사람이 함께 요리하고, 예선에는 백수저 두 명이 섰다.</p></div>
       <div class="season-contrast-intro"><article><span class="eyebrow">시즌 1</span><h3>흑수저가 스타 셰프에게 도전한다</h3><p>처음 보지만 요리는 잘하는 사람들. 제작진은 한국에 이런 요리사가 있다는 걸 보여주고 싶었다고 했다. <a href="https://www.khan.co.kr/article/202410151636001/amp" target="_blank" rel="noopener noreferrer">시즌 1 제작진 인터뷰</a></p></article><article><span class="eyebrow">시즌 2</span><h3>팀원 방출 대신 함께 만든 요리</h3><p>제작진은 시즌 1의 반응을 보고 방출 규칙과 매출 경쟁을 빼고 요리로 겨루는 장면을 더 보고 싶었다고 했다. <a href="https://m.swtvnews.com/news/amp.html?ncode=1065624680712894" target="_blank" rel="noopener noreferrer">시즌 2 제작진 인터뷰</a></p></article></div>
       <div class="season-contrast-table">
@@ -222,11 +239,11 @@
       <div id="formatChapterContent"></div>
       <div class="format-story-synthesis"><h4>시즌 2가 남긴 세 가지 질문</h4><p>방출과 매출 경쟁은 빠졌다. 대신 새 팀전이 흑백의 숫자를 크게 바꿨고, 돌아온 백수저는 이름이 알려진 채 예선을 치렀다. 결승에서는 요리사의 이야기를 듣고도 두 심사위원이 왜 같은 접시를 골랐는지 궁금했다.</p><a class="analysis-record-link" href="#about/proposals">우리가 제안한 세 가지 보완점</a></div>
     </section>
-    <section class="analysis-section" aria-labelledby="judgeAnalysisTitle">
+    <section class="analysis-section" aria-labelledby="judgeAnalysisTitle" data-analysis-chapter="judges">
       <div class="analysis-section-head"><div><p class="eyebrow">심사 장면</p><h2 id="judgeAnalysisTitle">같은 요리에 왜 다른 점수가 나왔을까?</h2></div><p>같은 셰프가 낸 두 접시도 심사위원 간 점수 차이는 28점과 2점이었다. 숫자와 확인된 심사평을 함께 봤다.</p></div>
       <div id="judgeAnalysisContent"></div>
     </section>
-    <section class="analysis-section" aria-labelledby="ratingAnalysisTitle">
+    <section class="analysis-section" aria-labelledby="ratingAnalysisTitle" data-analysis-chapter="popularity">
       <div class="analysis-section-head"><div><p class="eyebrow">화제의 요리</p><h2 id="ratingAnalysisTitle">방송이 끝나고도 기억난 요리</h2></div><p>직접 만들어 보고 싶은 요리와, 경연 장면 때문에 기억하는 요리는 이유가 다를 수 있다. 팀이 여섯 가지 항목으로 나눠 평가했다.</p></div>
       <div class="analysis-rating-criteria">
         <article><h3>요리 자체</h3><dl><div><dt>비주얼 매력도</dt><dd>색채 대비, 플레이팅, 형태와 식감의 시각적 전달</dd></div><div><dt>독창성</dt><dd>재료 조합, 조리법, 콘셉트의 참신함</dd></div><div><dt>재현 가능성</dt><dd>재료 접근성, 조리 난이도와 시간</dd></div></dl></article>
@@ -238,15 +255,15 @@
       <div class="analysis-rating-links"><a class="analysis-record-link" href="#dishes/trending">시즌별 화제의 요리 10선 보기</a><a class="analysis-record-link" href="#dish/cf2ff0567df883aa8f0a81907295b2bb/black">밤 티라미수 육각형 점수표 보기</a></div>
       <p class="analysis-method-note">자료: 프로젝트 팀, 흑백요리사 화제의 요리 선정 기준 평가 시즌 1, 2 최종본.</p>
     </section>
-    <section class="analysis-section" aria-labelledby="chefIdealTitle">
+    <section class="analysis-section" aria-labelledby="chefIdealTitle" data-analysis-chapter="talent">
       <div class="analysis-section-head"><div><p class="eyebrow">프로그램별 우승자</p><h2 id="chefIdealTitle">네 프로그램은 누구를 우승자로 뽑았나?</h2></div><p>경연 방식과 심사 기준에서 요구하는 자질을 읽고, 실제 우승자의 경연 결과와 비교했다.</p></div>
       <div id="chefIdealContent"></div>
     </section>
-    <section class="analysis-section" aria-labelledby="winnerEvidenceTitle">
+    <section class="analysis-section" aria-labelledby="winnerEvidenceTitle" data-analysis-chapter="talent">
       <div class="analysis-section-head"><div><p class="eyebrow">대진표와 성적</p><h2 id="winnerEvidenceTitle">두 우승자는 어떤 경로로 결승에 갔나?</h2></div><p>흑백 대결의 승패부터 팀전에서 진 날, 결승에 직행한 요리까지 따라가 봤다.</p></div>
       <div id="winnerEvidenceContent"></div>
     </section>
-    <section class="analysis-section proposal-section" aria-labelledby="proposalTitle">
+    <section class="analysis-section proposal-section" aria-labelledby="proposalTitle" data-analysis-chapter="recommendations">
       <div class="analysis-section-head"><div><p class="eyebrow">팀의 개선 제안</p><h2 id="proposalTitle" tabindex="-1">다음 시즌이라면 바꿔보고 싶은 것</h2></div><p>팀이 방송을 보고 남긴 세 가지 제안이다. 실제 다음 시즌의 확정 규칙은 아니다.</p></div>
       <div class="proposal-lead"><p>두 심사위원의 의견이 갈리는 장면, 한쪽이 모두 탈락할 수도 있는 팀전, 익숙한 셰프가 다시 등장하는 순간. 셋 다 방송을 재밌게 만든다. 보고 나서 아쉬웠던 건 그 장치를 쓰는 방식이었다.</p></div>
       <article class="proposal-card" id="proposal-judges"><header><span class="proposal-index">심사평</span><h3>서로 다른 점수만큼, 이유도 듣고 싶다</h3><p>두 사람이 같은 맛을 다르게 읽는 게 이 방송의 재미다. 점수만 남으면 그 차이를 알기 어렵다.</p></header><div class="proposal-columns"><div><span class="proposal-label">방송에서 아쉬웠던 점</span><p>백종원과 안성재는 서로 다른 음식 경험과 전문성을 지녔다. 의견이 갈리면 그 차이가 요리의 어떤 특징 때문인지 시청자가 궁금해한다. 그러나 시즌 2 결승에서 제작진은 서사적 흐름을 위해 평가 설명을 더 덜어냈다고 밝혔다. <a href="https://star.ytn.co.kr/_sn/0117_202601171005553614" target="_blank" rel="noopener noreferrer">제작진 인터뷰</a></p><div class="proposal-score-mini"><span>현대식 참치 캐비아 비빔밥</span><b>97 <small>vs</small> 82</b><span>해물 수프</span><b>93 <small>vs</small> 65</b><span>새우 냉칼국수</span><b>90 <small>vs</small> 88</b><small>백종원 / 안성재, 개별 심사 점수</small></div><p class="proposal-source"><a href="#rounds/1/5a">시즌 1 심사 기록</a>, <a href="#rounds/2/5a/score">시즌 2 심사 기록</a></p></div><div class="proposal-solution"><span class="proposal-label">이렇게 바꿔보면</span><h4>본편에서 빠진 심사평을 따로 공개한다</h4><p>첫 선택과 최종 선택이 달랐다면, 무엇 때문에 마음이 바뀌었는지 짧은 영상이나 글로 공개한다. 두 사람이 처음부터 같은 접시를 골랐더라도, 각각 어떤 맛을 좋게 봤는지 들을 수 있으면 좋겠다.</p><p>본편을 심사평으로 채울 필요는 없다. 요리사와 외식사업가가 같은 접시에서 본 게 무엇이었는지, 더 궁금한 사람이 찾아볼 수 있으면 된다.</p></div></div></article>
@@ -254,7 +271,7 @@
       <article class="proposal-card" id="proposal-hidden"><header><span class="proposal-index">히든 백수저</span><h3>히든 백수저도 이름을 가리고 심사하기</h3><p>시청자에게 깜짝 등장이었다면, 심사위원에게도 이름을 숨길 수 있지 않을까?</p></header><div class="proposal-columns"><div><span class="proposal-label">방송에서 아쉬웠던 점</span><p>최강록과 김도윤은 첫 번째 예선부터 두 심사위원 모두의 생존 판정을 받아야 했다. 그러나 심사위원은 두 사람이 누구인지 알고 요리를 평가했다. 재도전자에 대한 높은 기대 또는 기존 이미지가 음식 자체의 평가에 영향을 줄 가능성을 배제하기 어렵다. 실제로 편향된 심사가 이루어졌다는 뜻은 아니다.</p><p class="proposal-source"><a href="https://www.tenasia.co.kr/article/2026012022744" target="_blank" rel="noopener noreferrer">히든 백수저 제작진 인터뷰</a>, <a href="#rounds/2/1">예선 결과</a></p></div><div class="proposal-solution"><span class="proposal-label">이렇게 바꿔보면</span><h4>먼저 맛보고, 그다음 이름을 공개한다</h4><ol class="proposal-flow"><li><b>익명 제출</b><span>히든 백수저의 이름과 경력을 가린 채 요리를 제시한다.</span></li><li><b>독립 시식</b><span>두 심사위원이 음식만 보고 각각 판정한다.</span></li><li><b>판정 후 공개</b><span>사전에 정한 통과 규칙을 적용한 뒤 셰프의 신원과 재도전 서사를 공개한다.</span></li></ol><p>두 사람 모두에게 합격을 받아야 한다는 규칙은 그대로다. 재도전의 반전은 그대로 두고, 심사위원이 이름을 알게 되는 순서만 바꾼다.</p></div></div></article>
       <p class="proposal-caveat">위 내용은 실제 다음 시즌의 확정 규칙이 아니라 시즌 1과 2의 경연 및 제작진 발언을 토대로 정리한 프로젝트 팀의 제언이다. <a href="https://about.netflix.com/en/news/culinary-class-wars-returns-for-season-3" target="_blank" rel="noopener noreferrer">시즌 3 공식 제작 발표</a></p>
     </section>
-    <section class="analysis-conclusion" aria-labelledby="analysisConclusion">
+    <section class="analysis-conclusion" aria-labelledby="analysisConclusion" data-analysis-chapter="recommendations">
       <p class="eyebrow">마치며</p>
       <h2 id="analysisConclusion">우승자는 모든 미션을<br>이긴 사람이 아니었다</h2>
       <p>한식대첩의 우승자는 지역의 한식을 차려 낸 팀이다. 헬스키친에서는 손님이 앉아 있는 동안 주방을 끝까지 운영해야 한다. 마스터셰프 코리아는 공개 오디션부터 한 참가자가 어떻게 요리하는 사람으로 성장하는지를 따라간다.</p>
@@ -265,10 +282,11 @@
       <p class="conclusion-note">이 글은 시즌 1과 2의 경연 기록을 읽은 결과다. 우승 순위로 요리사의 모든 능력을 매길 수는 없고, 무엇이 실제로 흥행을 이끌었는지도 대진표만으로는 알 수 없다.</p>
       <div class="analysis-bottom-links"><a href="#rounds">대진 및 생존 기록 살펴보기</a><a href="#dishes/trending">화제의 요리 살펴보기</a><a href="#games/vote">내가 기억하는 요리 고르기</a></div>
     </section>
+    <nav class="analysis-chapter-bottom" id="analysisChapterBottom" aria-label="이전 및 다음 분석 챕터" hidden></nav>
   </div>
 </section></main>
 <footer class="site-footer"><div class="wrap footer-inner"><div><strong>흑백요리사 푸드 위키</strong><p>화면 너머의 맛을 기록합니다.</p><nav class="wiki-footer-links" aria-label="보조 메뉴"><a href="#behind">개발자 비하인드</a><a href="#home">표지 다시 보기</a></nav></div><div class="footer-notes"><span>자료: 팀 수집 기록 및 공개 출처</span><p>방송 사진: Netflix, 사진별 원문은 상세 기록에 표기</p><small>요리 자료 2026.10.30 기준</small></div></div></footer>
 
 
-<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="ratings.js?v=20261207-final"></script><script src="competition.js?v=20261208-rounds"></script><script src="round-visuals.js?v=20261208-rounds"></script><script src="format-analysis.js?v=20261209-analysis"></script><script src="format-stories.js?v=20261209-analysis"></script><script src="conclusion.js?v=20261209-analysis"></script><script src="app.js?v=20261208-chefsort"></script><script src="extras.js?v=20261201-home"></script><script src="pages.js?v=20261209-analysis"></script><script src="theme.js?v=20261201"></script>
+<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="ratings.js?v=20261207-final"></script><script src="competition.js?v=20261208-rounds"></script><script src="round-visuals.js?v=20261208-rounds"></script><script src="format-analysis.js?v=20261209-analysis"></script><script src="format-stories.js?v=20261209-analysis"></script><script src="conclusion.js?v=20261209-analysis"></script><script src="app.js?v=20261208-chefsort"></script><script src="extras.js?v=20261201-home"></script><script src="pages.js?v=20261211-all-reveal"></script><script src="theme.js?v=20261201"></script>
 </body></html>
