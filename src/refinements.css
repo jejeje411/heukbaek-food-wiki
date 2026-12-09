@@ -155,7 +155,10 @@
 }
 
 /* 대진 페이지: 요약을 먼저, 설명은 접고, 대결 카드는 짧게 */
-.round-nav{position:sticky;top:78px;z-index:20;background:color-mix(in srgb,var(--editorial-bg) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:12px 0 0;margin:0 0 6px;border-bottom:1px solid var(--editorial-line)}
+.round-nav{position:sticky;top:78px;z-index:20;background:transparent;padding:12px 0 0;margin:0 0 6px;border-bottom:1px solid var(--editorial-line)}
+.round-nav.is-stuck{--nav-bg:#f6f6f4;background:var(--nav-bg);border-bottom-color:transparent;box-shadow:0 0 0 100vmax var(--nav-bg),0 1px 0 100vmax var(--editorial-line);clip-path:inset(0 -100vmax -1px)}
+[data-theme=dark] .round-nav.is-stuck{--nav-bg:#121212}
+#roundsPage .page-intro{border-bottom:0;margin-bottom:0;padding-bottom:8px}
 .round-nav .round-stage-tabs{padding-bottom:10px;border-bottom:0;margin-bottom:0}
 .round-nav .round-tabs{margin:0 0 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .round-nav .round-tabs::-webkit-scrollbar{display:none}

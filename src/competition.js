@@ -204,6 +204,15 @@
     if(!prev&&!next)return '';
     return '<nav class="round-pager" aria-label="라운드 이동">'+(prev?'<a class="round-pager-prev" href="'+roundHref(s,prev[0])+'"><small>이전 라운드</small><span>← '+esc(prev[1])+'</span></a>':'<span></span>')+(next?'<a class="round-pager-next" href="'+roundHref(s,next[0])+'"><small>다음 라운드</small><span>'+esc(next[1])+' →</span></a>':'<span></span>')+'</nav>';
   }
+  // 위에 붙는 탭: 헤더 바로 아래에 붙이고, 실제로 붙어 있을 때만 배경을 깐다.
+  function placeRoundNav(){
+    const nav=document.querySelector('#roundsContent .round-nav'),header=document.querySelector('.site-header');
+    if(!nav||!header)return;
+    const pos=getComputedStyle(header).position,top=(pos==='sticky'||pos==='fixed')?header.getBoundingClientRect().height:0;
+    nav.style.top=top+'px';
+    nav.classList.toggle('is-stuck',window.scrollY>0&&nav.getBoundingClientRect().top<=top+1);
+  }
+  if(typeof window.addEventListener==='function'){window.addEventListener('scroll',placeRoundNav,{passive:true});window.addEventListener('resize',placeRoundNav);}
   const fold=(cls,title,body)=>body?'<details class="round-fold '+cls+'"><summary>'+title+'</summary><div class="round-fold-body">'+body+'</div></details>':'';
   function renderRounds(s,k){
     const order='score';
@@ -223,7 +232,7 @@
     const nav=document.querySelector('#roundsContent .round-nav'),header=document.querySelector('.site-header');
     // 폰에서 선택한 라운드 탭이 가로 스크롤 밖에 있으면 보이는 곳으로 옮긴다.
     const stage=document.querySelector('#roundsContent .round-stage-tabs'),act=stage?.querySelector('a.active');if(stage&&act&&stage.scrollWidth>stage.clientWidth)stage.scrollLeft=Math.max(0,act.offsetLeft-stage.offsetLeft-24);
-    if(nav&&header){const sticky=getComputedStyle(header).position==='sticky'||getComputedStyle(header).position==='fixed';nav.style.top=(sticky?header.offsetHeight:0)+'px';}
+    placeRoundNav();
   }
   function stripNotion(root=document){for(const a of root.querySelectorAll('a[href]')){if(!/https?:\/\/([^/]*\.)?notion\.(com|so)(?:\/|$)/i.test(a.getAttribute('href')||''))continue;if(a.classList.contains('primary')||a.classList.contains('source-link')||a.classList.contains('profile-source')||a.classList.contains('inline-source')||/^(노션|팀 노션|원본 노션|원문|출처|자료 출처|사진 출처|문제 출처)/.test(a.textContent.trim()))a.remove();else a.replaceWith(document.createTextNode(a.textContent));}}
   window.WikiCompetition={chefFor,display,displayFull,profile,bars,dishSections,renderRounds,stripNotion,matchMap,pairGroups};
