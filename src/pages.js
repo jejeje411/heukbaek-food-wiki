@@ -128,7 +128,7 @@
     });
   }
   let currentRoute='',renderedURL='';
-  const aboutAnchors={'seasons':'#seasonContrastTitle','changes':'#seasonChangesTitle','ideals':'#chefIdealTitle','evidence':'#winnerEvidenceTitle','proposals':'#proposalTitle','conclusion':'#analysisConclusion'};
+  const aboutAnchors={'seasons':'#seasonContrastTitle','changes':'#seasonChangesTitle','ideals':'#chefIdealTitle','evidence':'#winnerEvidenceTitle','proposals':'#proposalTitle','season3':'#season3Title','conclusion':'#analysisConclusion'};
   const formatKey=id=>id?.startsWith('change-')&&window.WikiFormatStories.chapters.some(chapter=>chapter.key===id.slice(7))?id.slice(7):null;
   const aboutAnchor=id=>formatKey(id)?aboutAnchors.changes:aboutAnchors[id];
   const analysisChapters=[
@@ -137,7 +137,7 @@
     {id:'judges',title:'심사 분석',description:'백종원과 안성재, 두 개의 시선',jumps:[]},
     {id:'popularity',title:'화제성 분석',description:'어떤 요리가 화제가 되었을까?',jumps:[]},
     {id:'talent',title:'인재상 분석',description:'프로그램이 찾는 요리사와 우승 경로',jumps:[['chefIdealTitle','프로그램별 인재상','ideals'],['winnerEvidenceTitle','대진과 우승 경로','evidence']]},
-    {id:'recommendations',title:'결론 및 제언',description:'한계와 보완점, 분석의 최종 결론',jumps:[['proposalTitle','한계 및 보완점','proposals'],['analysisConclusion','최종 결론','conclusion']]}
+    {id:'recommendations',title:'결론 및 제언',description:'한계와 보완점, 분석의 최종 결론',jumps:[['proposalTitle','한계 및 보완점','proposals'],['season3Title','시즌 3에서 지켜볼 점','season3'],['analysisConclusion','최종 결론','conclusion']]}
   ];
   const analysisJumpRoutes={compare:'comparison',findings:'comparison',format:'structure'};
   const chapterFor=id=>{
