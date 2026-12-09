@@ -700,7 +700,7 @@ const wikiResultShare = (() => {
   let cupSize = 16;
   let cup = null;
   let rankRequest;
-  let votePending = false;
+  let voteQueue = Promise.resolve();
   const resultKey = () => cupType + '|' + cupScope;
   const allCandidates = type => type === 'dish' ? uniqueDishes : chefs;
   const candidates = () => allCandidates(cupType).filter(item => inScope(item, cupScope));
@@ -757,39 +757,46 @@ const wikiResultShare = (() => {
     }
   }
 
-  async function submitVote(button) {
-    if (!voteEndpoint || !cup?.winner || votePending) return;
-    const status = cupBox.querySelector('#cupVoteStatus');
-    let clientId = read(voterKey, null);
-    if (typeof clientId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(clientId)) {
-      clientId = crypto.randomUUID();
-      if (!write(voterKey, clientId)) {
-        status.textContent = '브라우저 저장 공간을 사용할 수 없어 공용 투표를 보내지 못했습니다.';
-        return;
-      }
-    }
-    const data = {clientId, type: cupType, scope: cupScope, id: cup.winner.id};
-    votePending = true;
+  function submitVote({winner, type, scope}, button, status) {
     button.disabled = true;
-    status.textContent = '우승자 투표를 저장하는 중';
-    try {
-      const response = await fetch(isAppsScriptVote ? voteEndpoint : voteEndpoint + '/vote', {
-        method: 'POST',
-        credentials: 'omit',
-        signal: AbortSignal.timeout(8000),
-        ...(isAppsScriptVote
-          ? {body: new URLSearchParams({...data, action: 'vote'})}
-          : {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)}),
-      });
-      if (!response.ok || (await response.json()).ok !== true) throw new Error('Vote unavailable');
-      status.textContent = '이 조건의 최신 우승자 투표를 반영했습니다.';
-      if (data.type === cupType && data.scope === cupScope) loadRanking();
-    } catch {
-      status.textContent = '공용 투표를 저장하지 못했습니다. 다시 시도해 주세요.';
-      button.disabled = false;
-    } finally {
-      votePending = false;
-    }
+    button.hidden = true;
+    status.textContent = '우승자 투표를 인기 순위에 반영하는 중';
+    // Send successive results in order so a delayed request cannot replace a newer result.
+    voteQueue = voteQueue.then(async () => {
+      let failure = '공용 투표를 저장하지 못했습니다. 다시 시도해 주세요.';
+      try {
+        let clientId = read(voterKey, null);
+        if (typeof clientId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(clientId)) {
+          clientId = crypto.randomUUID();
+          if (!write(voterKey, clientId)) {
+            failure = '브라우저 저장 공간을 사용할 수 없어 공용 투표를 보내지 못했습니다.';
+            throw new Error('Voter ID could not be saved');
+          }
+        }
+        const data = {clientId, type, scope, id: winner.id};
+        const response = await fetch(isAppsScriptVote ? voteEndpoint : voteEndpoint + '/vote', {
+          method: 'POST',
+          credentials: 'omit',
+          signal: AbortSignal.timeout(8000),
+          ...(isAppsScriptVote
+            ? {body: new URLSearchParams({...data, action: 'vote'})}
+            : {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)}),
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error('Vote unavailable');
+        const previous = localResults();
+        const key = type + '|' + scope;
+        if (previous[key]?.id === winner.id) {
+          write(cupKey, {...previous, [key]: {...previous[key], voted: true}});
+        }
+        status.textContent = '이 조건의 최신 우승자 투표를 반영했습니다.';
+        if (type === cupType && scope === cupScope) loadRanking();
+      } catch {
+        status.textContent = failure;
+        button.textContent = '투표 다시 시도';
+        button.disabled = false;
+        button.hidden = false;
+      }
+    });
   }
 
   refreshRank.addEventListener('click', loadRanking);
@@ -802,7 +809,7 @@ const wikiResultShare = (() => {
   function previousResult() {
     const record = localResults()[resultKey()];
     const winner = allCandidates(cupType).find(item => item.id === record?.id && inScope(item, cupScope));
-    return winner && roundSizes.includes(record.size) ? {winner, size: record.size} : null;
+    return winner && roundSizes.includes(record.size) ? {winner, size: record.size, voted: record.voted === true} : null;
   }
 
   function updateCupSetup() {
@@ -844,6 +851,7 @@ const wikiResultShare = (() => {
           <label for="cupSize">토너먼트 규모<select id="cupSize"></select></label>
         </div>
         <p class="play-status" id="cupCandidateCount" aria-live="polite"></p>
+        ${voteEndpoint ? '<p class="taste-intro-note">월드컵을 완주하면 우승자에게 자동으로 한 표가 반영됩니다. 같은 유형과 시즌 범위에서는 이 브라우저의 최신 한 표를 집계합니다.</p>' : ''}
         <button class="taste-primary" type="submit">월드컵 시작하기 <span aria-hidden="true">↗</span></button>
         <div class="play-previous" id="cupPrevious" hidden>
           <p>이 브라우저에 저장한 우승자 <strong><span></span></strong></p>
@@ -896,7 +904,7 @@ const wikiResultShare = (() => {
       if (cup.advanced.length === 1) {
         cup.winner = picked;
         const saved = write(cupKey, {...localResults(), [resultKey()]: {id: picked.id, size: cupSize}});
-        cupResult(saved);
+        cupResult(saved, {sendVote: true});
         return;
       }
       cup.round = cup.advanced;
@@ -906,8 +914,9 @@ const wikiResultShare = (() => {
     cupMatch();
   }
 
-  function cupResult(saved) {
+  function cupResult(saved, {sendVote = false, voted = false} = {}) {
     const {winner} = cup;
+    const ballot = {winner, type: cupType, scope: cupScope};
     const name = labelFor(winner, cupType);
     const conditions = scopeLabels[cupScope] + ' / ' + cupLabels[cupType] + ' ' + cupSize + '강';
     const typeLabel = cupType === 'dish' ? '요리' : '셰프';
@@ -915,7 +924,10 @@ const wikiResultShare = (() => {
       <header class="taste-result-header">
         <div><p class="taste-kicker">${cupTitle} / 결과</p><h1 id="cupWinnerTitle">${escape(name)}</h1></div>
         <div><p class="taste-result-headline">나의 ${typeLabel} 월드컵 우승자</p><p>${conditions}</p>
-          <p>${saved ? '이 조건의 최신 우승자를 이 브라우저에 저장했습니다.' : '브라우저에 우승자를 저장하지 못했습니다.'}</p></div>
+          <p>${saved ? '이 조건의 최신 우승자를 이 브라우저에 저장했습니다.' : '브라우저에 우승자를 저장하지 못했습니다.'}</p>
+          ${voteEndpoint ? `<p id="cupVoteStatus" class="play-status" role="status">${voted ? '이 우승자에게 투표한 기록이 있습니다.' : ''}</p>
+            <button class="taste-link" id="cupVoteRetry" type="button"${sendVote || voted ? ' hidden' : ''}>이 우승자 투표하기</button>` : ''}
+        </div>
       </header>
       <section class="taste-result-recommendation" aria-label="우승자 상세 기록">
         <div class="taste-result-photo play-winner">${cupMedia(winner)}</div>
@@ -926,11 +938,6 @@ const wikiResultShare = (() => {
         </div>
       </section>
       ${wikiResultShare.controls()}
-      ${voteEndpoint ? `<div class="play-vote">
-        <button class="taste-link" type="button" data-cup-action="vote">공용 집계에 우승자 투표</button>
-        <p class="play-status">이 브라우저에서 유형과 시즌 범위별 최신 1표가 집계됩니다.</p>
-        <p class="play-status" id="cupVoteStatus" role="status"></p>
-      </div>` : ''}
       <div class="taste-result-footer">
         <button class="taste-primary taste-outline" type="button" data-cup-action="setup">새 월드컵 <span aria-hidden="true">↻</span></button>
       </div>
@@ -942,6 +949,12 @@ const wikiResultShare = (() => {
       fileName: 'heukbaek-worldcup.png',
     });
     focus(cupBox.querySelector('#cupWinnerTitle'));
+    if (voteEndpoint) {
+      const status = cupBox.querySelector('#cupVoteStatus');
+      const retry = cupBox.querySelector('#cupVoteRetry');
+      retry.addEventListener('click', () => submitVote(ballot, retry, status));
+      if (sendVote) submitVote(ballot, retry, status);
+    }
   }
 
   cupBox.addEventListener('submit', event => {
@@ -977,12 +990,9 @@ const wikiResultShare = (() => {
         if (!previous) break;
         cupSize = previous.size;
         cup = {winner: previous.winner};
-        cupResult(true);
+        cupResult(true, {voted: previous.voted});
         break;
       }
-      case 'vote':
-        submitVote(button);
-        break;
     }
   });
 
