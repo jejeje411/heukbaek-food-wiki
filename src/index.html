@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/wiki-mark.svg?v=20261201-symbol">
 <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.getItem('heukbaek-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261201-rounded"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261208-doors"><link rel="stylesheet" href="editorial.css?v=20261211-all-reveal"><link rel="stylesheet" href="program.css?v=20261209-finding-title"><link rel="stylesheet" href="ratings.css?v=20261202"><link rel="stylesheet" href="format-analysis.css?v=20261202"><link rel="stylesheet" href="conclusion.css?v=20261202"><link rel="stylesheet" href="refinements.css?v=20261209-analysis">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css"><link rel="stylesheet" href="pages.css?v=20261201-rounded"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261208-doors"><link rel="stylesheet" href="editorial.css?v=20261211-all-reveal"><link rel="stylesheet" href="taste.css?v=20261211-taste"><link rel="stylesheet" href="program.css?v=20261209-finding-title"><link rel="stylesheet" href="ratings.css?v=20261202"><link rel="stylesheet" href="format-analysis.css?v=20261202"><link rel="stylesheet" href="conclusion.css?v=20261202"><link rel="stylesheet" href="refinements.css?v=20261209-analysis">
 </head>
 <body data-view="home">
 <a class="skip-link" id="skipMain" href="#mainContent">본문으로 바로 가기</a>
@@ -71,9 +71,8 @@
     </section>
     <section class="wiki-path-row">
       <div class="wiki-path-label"><span>03 / PLAY</span><h2>나의 취향 발견하기</h2></div>
-      <div class="wiki-path-links wiki-path-two">
-        <a class="wiki-path-card" href="#games/quiz"><span class="wiki-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9.2a3 3 0 1 1 4.4 2.6c-1.2.7-1.5 1.2-1.5 2.2m0 3h.01"/></svg></span><div class="wiki-path-text"><strong>요리 이름 퀴즈</strong><p>기억 속 요리의 이름을 맞혀보기</p></div><span class="wiki-path-arrow" aria-hidden="true">↗</span></a>
-        <a class="wiki-path-card" href="#games/vote"><span class="wiki-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.5 4.8 13.4a4.7 4.7 0 0 1 6.6-6.7l.6.6.6-.6a4.7 4.7 0 0 1 6.6 6.7z"/></svg></span><div class="wiki-path-text"><strong>최애 요리 및 셰프</strong><p>가장 기억에 남는 한 접시와 셰프 고르기</p></div><span class="wiki-path-arrow" aria-hidden="true">↗</span></a>
+      <div class="wiki-path-links">
+        <a class="wiki-path-card wiki-taste-link" href="#games"><div class="wiki-path-text"><strong>당신의 취향을 담은 한 접시</strong><p>일곱 가지 상황 속 선택으로 나만의 요리 발견하기</p></div><span class="wiki-path-arrow" aria-hidden="true">↗</span></a>
       </div>
     </section>
   </div>
@@ -86,7 +85,9 @@
   <div class="results-row"><p id="resultLabel" aria-live="polite"></p><label class="sort-label"><span class="sr-only">정렬 방식</span><select id="sort"><option value="round">라운드순</option><option value="name">이름순</option></select></label></div>
   <div class="dish-grid" id="contentGrid"></div><button class="load-more" id="loadMore">요리 더 보기 <span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
 </section>
-<section class="special-page wrap" id="roundsPage" hidden aria-labelledby="roundsTitle"><div class="page-intro"><h1 id="roundsTitle">대진 및 생존 기록</h1><p>시즌 1, 2의 라운드별 대결 결과입니다. 요리를 누르면 상세 기록으로 이동합니다.</p></div><div id="roundsContent"></div></section><section class="special-page wrap" id="gamesPage" hidden aria-labelledby="gamesTitle"><div class="page-intro"><div class="eyebrow">PLAY WITH YOUR TASTE</div><h1 id="gamesTitle">보는 재미 다음엔,<br>맞히고 고르는 재미.</h1><p>기억 속 한 접시의 이름을 맞히고, 나의 최애 요리와 셰프에게 한 표를 남겨보세요.</p></div><div class="game-layout"><section class="game-panel panel-dark" aria-labelledby="quizTitle"><div class="panel-head"><span class="panel-number">01</span><span class="panel-label">NAME THAT DISH</span></div><h2 id="quizTitle">요리 이름 맞추기</h2><p class="panel-desc">재료와 방송 속 단서만으로<br>이 요리의 이름을 기억할 수 있을까요?</p><div id="quizContent"></div></section><section class="game-panel" aria-labelledby="voteTitle"><div class="panel-head"><span class="panel-number">02</span><span class="panel-label">YOUR FAVORITE</span></div><h2 id="voteTitle">취향에 한 표</h2><p class="panel-desc">먹어보고 싶은 한 접시,<br>응원하고 싶은 셰프를 골라주세요.</p><div id="voteContent"></div></section></div></section>
+<section class="special-page wrap" id="roundsPage" hidden aria-labelledby="roundsTitle"><div class="page-intro"><h1 id="roundsTitle">대진 및 생존 기록</h1><p>시즌 1, 2의 라운드별 대결 결과입니다. 요리를 누르면 상세 기록으로 이동합니다.</p></div><div id="roundsContent"></div></section><section class="special-page wrap taste-page" id="gamesPage" hidden aria-labelledby="gamesTitle">
+  <div class="taste-shell" id="tasteApp"></div>
+</section>
 <section class="special-page wrap behind-page" id="behindPage" hidden aria-labelledby="behindTitle"><div class="page-intro"><div class="eyebrow">BEHIND THE WIKI</div><h1 id="behindTitle">승패 너머에 남은,<br>한 접시의 이야기.</h1><p>왜 흑백요리사였을까.<br>음식을 중심에 둔 위키를 만들기까지의 생각을 기록합니다.</p></div><div class="behind-body" id="behindContent"></div></section><section class="detail-page" id="detailDialog" hidden aria-labelledby="detailTitle"><div class="page-backbar"><button class="page-back" data-go-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg>이전 페이지</button><span><span id="dialogContext">요리 기록</span></span><a id="detailListLink" class="page-list-link" href="#dishes">목록 보기 ↗</a></div><div class="detail-reading"><div class="dialog-body" id="dialogBody"></div></div></section>
 <section class="about-page analysis-page" id="aboutDialog" hidden aria-labelledby="aboutTitle">
   <div class="wrap analysis-wrap">
@@ -280,7 +281,7 @@
       <p class="conclusion-emphasis">두 우승자가 닮은 건 매번 이겼다는 점이 아니다. 다른 조건이 주어질 때마다 자신이 잘하는 요리로 다음 자리를 따냈다는 점이다.</p>
       <p>그래서 팀전에서 밀린 사람에게 어떤 기회를 줄지, 마지막 한 접시를 왜 골랐는지까지 보고 싶었다. <a href="#about/proposals">한계 및 보완점 제언</a></p>
       <p class="conclusion-note">이 글은 시즌 1과 2의 경연 기록을 바탕으로 했다. 우승 순위로 요리사의 모든 능력을 매길 수는 없고, 무엇이 실제로 흥행을 이끌었는지도 대진표만으로는 알 수 없다.</p>
-      <div class="analysis-bottom-links"><a href="#rounds">대진 및 생존 기록 살펴보기</a><a href="#dishes/trending">화제의 요리 살펴보기</a><a href="#games/vote">내가 기억하는 요리 고르기</a></div>
+      <div class="analysis-bottom-links"><a href="#rounds">대진 및 생존 기록 살펴보기</a><a href="#dishes/trending">화제의 요리 살펴보기</a><a href="#games">나에게 맞는 요리 찾아보기</a></div>
     </section>
     <nav class="analysis-chapter-bottom" id="analysisChapterBottom" aria-label="이전 및 다음 분석 챕터" hidden></nav>
   </div>
@@ -288,5 +289,5 @@
 <footer class="site-footer"><div class="wrap footer-inner"><div><strong>흑백요리사 푸드 위키</strong><p>화면 너머의 맛을 기록합니다.</p><nav class="wiki-footer-links" aria-label="보조 메뉴"><a href="#behind">개발자 비하인드</a><a href="#home">표지 다시 보기</a></nav></div><div class="footer-notes"><span>자료: 팀 수집 기록 및 공개 출처</span><p>방송 사진: Netflix, 사진별 원문은 상세 기록에 표기</p><small>요리 자료 2026.10.30 기준</small></div></div></footer>
 
 
-<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="ratings.js?v=20261207-final"></script><script src="competition.js?v=20261208-rounds"></script><script src="round-visuals.js?v=20261208-rounds"></script><script src="format-analysis.js?v=20261209-wording"></script><script src="format-stories.js?v=20261209-wording"></script><script src="conclusion.js?v=20261209-wording"></script><script src="app.js?v=20261208-chefsort"></script><script src="extras.js?v=20261201-home"></script><script src="pages.js?v=20261211-all-reveal"></script><script src="theme.js?v=20261201"></script>
+<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="ratings.js?v=20261207-final"></script><script src="competition.js?v=20261208-rounds"></script><script src="round-visuals.js?v=20261208-rounds"></script><script src="format-analysis.js?v=20261209-wording"></script><script src="format-stories.js?v=20261209-wording"></script><script src="conclusion.js?v=20261209-wording"></script><script src="app.js?v=20261208-chefsort"></script><script src="extras.js?v=20261211-taste"></script><script src="pages.js?v=20261211-taste"></script><script src="theme.js?v=20261201"></script>
 </body></html>

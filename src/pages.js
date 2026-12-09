@@ -67,7 +67,7 @@
     archive:'#contentGrid > .dish-card, #contentGrid > .chef-card, #loadMore',
     roundsPage:'.round-head, .round-summary, .round-fold, .round-sort, .match-pair, .match-card, .match-group-title',
     detailDialog:'#dialogBody > .dish-overview, #dialogBody > .detail-section, #dialogBody > .detail-actions, #dialogBody > .trending-note, #dialogBody > .profile-banner, .round-profile-entry, .chef-profile > h2, .chef-profile > h3, .chef-profile > p, .chef-profile > ul, .chef-profile > ol, .chef-profile > table, .chef-profile > blockquote',
-    gamesPage:'.game-panel > .panel-head, .game-panel > h2, .game-panel > .panel-desc, .quiz-start, .quiz-review > *, .vote-candidate, .my-votes, #voteMore',
+    gamesPage:'.taste-result-recommendation, .taste-result-footer, .taste-intro-note',
     behindPage:'#behindContent > section > h2, #behindContent > section > p, #behindContent > section > blockquote, .behind-footnote',
     aboutDialog:'.analysis-hub-card, .analysis-season-strip > *, .analysis-section-head, .comparison-item, .analysis-finding, .format-season, .format-timeline-row, .season-contrast-intro > article, .season-contrast-row, .season-contrast-ending, .format-story-heading, .format-evidence-card, .format-tradeoff > *, .judge-intro-grid > *, .judge-panel, .judge-case, .score-table-wrap, .judge-analysis-reading, .analysis-rating-criteria > article, .analysis-rating-method, .analysis-rating-links, .analysis-method-note, .chef-ideal, .verdict-evidence-heading, .match-win-hero, .evidence-pair-grid > *, .evidence-three-grid > *, .winner-route, .victor-table-wrap, .proposal-lead, .proposal-card, .proposal-caveat, .analysis-conclusion > h2, .analysis-conclusion > p, .analysis-bottom-links, .analysis-chapter-bottom'
   };
@@ -205,7 +205,6 @@
     if(!hash.startsWith('#'))hash='#'+hash;
     if(hash===parse().hash){
       if(hash==='#dishes'||hash==='#chefs')scrollArchive();
-      else if(hash==='#games/quiz'||hash==='#games/vote')$(hash.endsWith('/quiz')?'#quizTitle':'#voteTitle').scrollIntoView({block:'start'});
       else if(parse().type==='about'&&chapterAnchor(parse().id))$(chapterAnchor(parse().id)).scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
       return;
@@ -279,8 +278,8 @@
       $('#roundsPage').hidden=false;window.WikiCompetition.renderRounds(route.id,route.hash.split('/')[2],route.hash.split('/')[3]);focus=route.hash.split('/')[3]&&$('#roundSortTitle')?$('#roundSortTitle'):$('#roundsTitle');document.title='대진 및 생존 기록 | 흑백요리사 요리 위키';
     }else if(route.type==='games'||route.type==='behind'){
       $('#'+(route.type==='games'?'gamesPage':'behindPage')).hidden=false;
-      focus=$('#'+(route.type==='games'?(route.id==='quiz'?'quizTitle':route.id==='vote'?'voteTitle':'gamesTitle'):'behindTitle'));
-      document.title=(route.type==='games'?'게이밍':'개발자 비하인드')+' | 흑백요리사 요리 위키';
+      focus=$('#'+(route.type==='games'?'gamesTitle':'behindTitle'));
+      document.title=(route.type==='games'?'미식 취향 테스트':'개발자 비하인드')+' | 흑백요리사 요리 위키';
     }else if(route.type==='about'){
       $('#aboutDialog').hidden=false;window.WikiFormatStories.show(formatKey(route.id));
       focus=renderAnalysis(route.id);updateAnalysisNavHeight();
@@ -293,7 +292,6 @@
       if(focus){focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});}
       if(restore&&Number.isFinite(history.state?.scroll))window.scrollTo(0,history.state.scroll);
       else if(anchor==='archive')scrollArchive();
-      else if(route.type==='games'&&['quiz','vote'].includes(route.id))focus.scrollIntoView({block:'start'});
       else if(route.type==='about'&&chapterAnchor(route.id))focus.scrollIntoView({block:'start'});
       else if(route.type==='rounds'&&focus?.id==='roundSortTitle')focus.scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
