@@ -302,3 +302,66 @@ body[data-view=archive] #archive{padding-top:56px}
   #mainContent .page-reveal-visible{animation:wiki-home-reveal .95s cubic-bezier(.22,1,.36,1) backwards}
   #mainContent .page-reveal-pending:focus-within{opacity:1;transform:none}
 }
+
+/* Home-only photo archive: one manually browsable mosaic strip. */
+#wikiHome #wikiHeroGallery{display:block;background:transparent;margin:0 0 62px;border-top:1px solid var(--editorial-line);overflow:hidden}
+#wikiHome .wiki-mosaic-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;padding:17px 0 16px}
+#wikiHome .wiki-mosaic-heading .wiki-kicker{font-size:10px;letter-spacing:1.5px;color:var(--editorial-muted);margin:0 0 5px}
+#wikiHome .wiki-mosaic-heading h2{font-size:clamp(22px,2.15vw,30px);letter-spacing:-.045em;font-weight:780;line-height:1.3;margin:0}
+#wikiHome .wiki-mosaic-actions{display:flex;align-items:center;gap:22px;flex-shrink:0;font-size:12px}
+#wikiHome .wiki-mosaic-actions button,#wikiHome .wiki-mosaic-actions a{padding:5px 0;color:var(--editorial-muted);font-weight:650}
+#wikiHome .wiki-mosaic-actions a{color:var(--editorial-ink);border-bottom:1px solid currentColor}
+#wikiHome .wiki-mosaic-actions button:hover,#wikiHome .wiki-mosaic-actions a:hover{color:var(--editorial-ink)}
+#wikiHome .wiki-mosaic-actions button span{display:inline-block;width:15px;font-size:11px}
+#wikiHome .wiki-mosaic-row{container-type:inline-size;overflow-x:auto;overflow-y:hidden;scroll-behavior:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin-bottom:4px;touch-action:pan-x pan-y}
+#wikiHome .wiki-mosaic-row::-webkit-scrollbar{display:none}
+#wikiHome .wiki-mosaic-track{display:flex;position:relative;width:max-content;gap:4px}
+#wikiHome .wiki-mosaic-set{display:flex;flex:none;gap:4px}
+#wikiHome .wiki-mosaic-tile{display:block;flex:none;position:relative;overflow:hidden;height:clamp(205px,22vw,310px);width:clamp(220px,39cqw,545px);background:var(--editorial-soft);isolation:isolate}
+#wikiHome .wiki-mosaic-tile.mosaic-size-1{width:clamp(185px,31cqw,435px)}
+#wikiHome .wiki-mosaic-tile.mosaic-size-2{width:clamp(250px,44cqw,615px)}
+#wikiHome .wiki-mosaic-tile.mosaic-size-3{width:clamp(205px,34cqw,475px)}
+#wikiHome .wiki-mosaic-tile img{width:100%;height:100%;object-fit:cover;filter:brightness(.91) saturate(.83);transition:filter .28s ease,transform .64s cubic-bezier(.22,1,.36,1)}
+#wikiHome .wiki-mosaic-caption{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:13px 36px 13px 13px;background:linear-gradient(transparent 16%,rgba(0,0,0,.86));color:white;opacity:0;transform:translateY(7px);transition:opacity .24s,transform .27s;pointer-events:none}
+#wikiHome .wiki-mosaic-caption>span{font-size:9px;font-weight:650;letter-spacing:.5px;line-height:1.3;color:#e0e0e0}
+#wikiHome .wiki-mosaic-caption strong{font-size:16px;line-height:1.25;letter-spacing:-.35px;font-weight:750;word-break:keep-all;overflow-wrap:anywhere}
+#wikiHome .wiki-mosaic-caption small{font-size:11px;line-height:1.35;color:#ddd}
+#wikiHome .wiki-mosaic-caption i{position:absolute;right:12px;bottom:15px;color:#fff;font-size:20px;font-style:normal}
+#wikiHome .wiki-mosaic-tile:hover img,#wikiHome .wiki-mosaic-tile:focus-visible img{filter:brightness(1) saturate(1);transform:scale(1.055)}
+#wikiHome .wiki-mosaic-tile:hover .wiki-mosaic-caption,#wikiHome .wiki-mosaic-tile:focus-visible .wiki-mosaic-caption{opacity:1;transform:none}
+#wikiHome .wiki-mosaic-tile:focus-visible{outline:2px solid white;outline-offset:-3px}
+#wikiHome .wiki-mosaic-footer{display:flex;justify-content:space-between;gap:20px;padding:11px 0 0;color:var(--editorial-muted);font-size:11px}
+#wikiHome .wiki-mosaic-footer span:last-child{font-size:9px;letter-spacing:1px}
+@media(max-width:760px){
+  #wikiHome #wikiHeroGallery{margin-bottom:43px}
+  #wikiHome .wiki-mosaic-heading{align-items:flex-start;gap:9px;padding:13px 0}
+  #wikiHome .wiki-mosaic-heading .wiki-kicker{font-size:9px;letter-spacing:.7px}
+  #wikiHome .wiki-mosaic-heading h2{font-size:21px;word-break:keep-all}
+  #wikiHome .wiki-mosaic-actions{gap:6px;align-items:flex-end;flex-direction:column;font-size:10px;padding-top:3px}
+  #wikiHome .wiki-mosaic-actions button,#wikiHome .wiki-mosaic-actions a{padding:1px 0}
+  #wikiHome .wiki-mosaic-tile{height:190px;width:165px}
+  #wikiHome .wiki-mosaic-tile.mosaic-size-1{width:134px}
+  #wikiHome .wiki-mosaic-tile.mosaic-size-2{width:203px}
+  #wikiHome .wiki-mosaic-tile.mosaic-size-3{width:146px}
+  #wikiHome .wiki-mosaic-footer{font-size:10px}
+  #wikiHome .wiki-mosaic-footer span:last-child{display:none}
+}
+@media(hover:none){
+  #wikiHome .wiki-mosaic-caption{opacity:1;transform:none;background:linear-gradient(transparent 26%,rgba(0,0,0,.76));padding:8px 25px 8px 8px;gap:2px}
+  #wikiHome .wiki-mosaic-caption strong{font-size:12px}
+  #wikiHome .wiki-mosaic-caption small,#wikiHome .wiki-mosaic-caption>span{font-size:9px}
+  #wikiHome .wiki-mosaic-caption i{font-size:15px;right:7px;bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){#wikiHome .wiki-mosaic-caption,#wikiHome .wiki-mosaic-tile img{transition:none}}
+
+#wikiHome .wiki-mosaic-controls{display:flex;gap:5px}
+#wikiHome .wiki-mosaic-controls button{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--editorial-line);font-size:19px;line-height:1;color:var(--editorial-ink);transition:background .2s}
+#wikiHome .wiki-mosaic-controls button:hover:not(:disabled){background:var(--editorial-soft)}
+#wikiHome .wiki-mosaic-controls button:disabled{opacity:.32;cursor:default}
+@media(max-width:760px){#wikiHome .wiki-mosaic-controls button{width:29px;height:29px;font-size:16px}}
+
+#wikiHome #mosaicAuto[aria-pressed=true]{color:var(--editorial-ink);font-weight:750}
+
+#wikiHome .wiki-mosaic-placeholder{width:100%;height:100%;isolation:isolate}
+#wikiHome .wiki-mosaic-placeholder .note-number{font-size:clamp(36px,5vw,58px)}
+#wikiHome .wiki-mosaic-no-photo .wiki-mosaic-caption{opacity:1;transform:none;background:linear-gradient(transparent 35%,rgba(0,0,0,.8))}

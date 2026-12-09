@@ -30,10 +30,95 @@
     box.innerHTML='<div class="wiki-search-result-head"><h2 id="wikiSearchHeading" tabindex="-1">검색 결과 <small>'+(dishResults.length+chefResults.length)+'</small></h2><button type="button" id="wikiClearSearch">닫기</button></div><div class="wiki-search-result-grid">'+group('요리',dishResults,dishHref,d=>d.title,d=>'시즌 '+d.season+' / '+dishChefs(d))+group('셰프',chefResults,chefHref,c=>competition.display(c),c=>'시즌 '+c.season+(c.nickname?' / '+c.name:''))+'</div>'+(!homeSearchExpanded&&Math.max(dishResults.length,chefResults.length)>6?'<button type="button" id="wikiMoreSearch">검색 결과 더 보기</button>':'');
     box.hidden=false;
   }
+  function initDishMosaic(){
+    const gallery=$('#wikiHeroGallery');
+    const shuffled=items=>{
+      const result=[...items];
+      for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
+      return result;
+    };
+    // All registered records appear once per cycle, interleaved by season and team.
+    const groups=[1,2].flatMap(season=>['black','white'].map(team=>shuffled(DATA.dishes.filter(d=>d.season===season&&d.team===team))));
+    const items=[];
+    for(let i=0;i<Math.max(...groups.map(group=>group.length));i++)groups.forEach(group=>{if(group[i])items.push(group[i]);});
+    const included=new Set(items);
+    DATA.dishes.filter(d=>!included.has(d)).forEach(d=>items.push(d));
+    const indexed=items.map((dish,i)=>({dish,i})),edge=6;
+    const card=({dish:d,i},clone=false)=>{
+      const photo=d.photo?'<img src="'+esc(d.photo)+'" alt="" decoding="async" loading="lazy">':'<span class="wiki-mosaic-placeholder no-photo'+(d.team==='black'?' black-note':'')+'"><span class="note-number">'+String(i+1).padStart(3,'0')+'</span><span class="record-label">PHOTO NOT AVAILABLE</span></span>';
+      return '<a class="wiki-mosaic-tile mosaic-size-'+(i%4)+(d.photo?'':' wiki-mosaic-no-photo')+'" href="'+dishHref(d)+'" data-mosaic-index="'+i+'"'+(clone?' tabindex="-1" aria-hidden="true"':' aria-label="'+esc(d.title+' / '+dishChefs(d))+'"')+'>'+photo+'<span class="wiki-mosaic-caption"><span>SEASON 0'+d.season+' / '+(d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'</strong><small>'+esc(dishChefs(d))+'</small><i aria-hidden="true">↗</i></span></a>';
+    };
+    const set=(records,clone=false)=>'<div class="wiki-mosaic-set"'+(clone?' aria-hidden="true"':' id="mosaicOriginal"')+'>'+records.map(record=>card(record,clone)).join('')+'</div>';
+    gallery.innerHTML='<header class="wiki-mosaic-heading"><div><p class="wiki-kicker">THE DISH ARCHIVE / SEASON 01 — 02</p><h2 id="wikiMosaicTitle">두 시즌, '+DATA.dishes.length+'개의 요리.</h2></div><div class="wiki-mosaic-actions"><button type="button" id="mosaicAuto" aria-pressed="false" aria-controls="mosaicRow"><span aria-hidden="true">▶</span> 자동 이동 켜기</button><a href="#dishes">전체 요리 탐색 <span aria-hidden="true">↗</span></a><div class="wiki-mosaic-controls"><button type="button" id="mosaicPrev" aria-label="이전 요리" aria-controls="mosaicRow">←</button><button type="button" id="mosaicNext" aria-label="다음 요리" aria-controls="mosaicRow">→</button></div></div></header><div class="wiki-mosaic-row" id="mosaicRow" role="region" aria-label="요리 사진 갤러리"><div class="wiki-mosaic-track">'+set(indexed.slice(-edge),true)+set(indexed)+set(indexed.slice(0,edge),true)+'</div></div><div class="wiki-mosaic-footer"><span>관심 있는 한 접시를 눌러 더 알아보세요.</span><span>SWIPE / EXPLORE</span></div>';
+    gallery.setAttribute('aria-labelledby','wikiMosaicTitle');
+    gallery.removeAttribute('aria-label');
+    const row=$('#mosaicRow'),prev=$('#mosaicPrev'),next=$('#mosaicNext'),auto=$('#mosaicAuto');
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const original=$('#mosaicOriginal'),suffix=original.nextElementSibling;
+    let initialized=false,settle=0,frame=0,interactingUntil=0,lastTime=0,position=null,applied=0;
+    const bounds=()=>({start:original.offsetLeft,end:suffix.offsetLeft});
+    const normalize=()=>{
+      if(!row.clientWidth)return;
+      const {start,end}=bounds(),cycle=end-start;
+      if(cycle<=0)return;
+      if(!initialized){row.scrollLeft=start;initialized=true;}
+      else if(row.scrollLeft>=end-.5)row.scrollLeft-=cycle;
+      else if(row.scrollLeft<start-.5)row.scrollLeft+=cycle;
+    };
+    const move=(direction,amount=.85)=>{
+      normalize();
+      row.scrollBy({left:direction*row.clientWidth*amount,behavior:motion.matches?'auto':'smooth'});
+    };
+    const defer=()=>{interactingUntil=performance.now()+1800;position=null;};
+    const tick=now=>{
+      frame=0;
+      if(auto.getAttribute('aria-pressed')!=='true')return;
+      const dt=lastTime?Math.min(now-lastTime,40):0;
+      lastTime=now;
+      const rect=gallery.getBoundingClientRect();
+      const blocked=document.hidden||$('#wikiHome').hidden||row.matches(':hover')||row.contains(document.activeElement)||now<interactingUntil||rect.top>=innerHeight||rect.bottom<=0;
+      if(blocked||!row.clientWidth){position=null;}
+      else{
+        const {start,end}=bounds(),cycle=end-start;
+        if(cycle>0){
+          if(position===null||Math.abs(row.scrollLeft-applied)>1.5){normalize();position=row.scrollLeft;}
+          // Keep fractional progress to avoid stalling on rounded scroll positions.
+          position+=dt*.024;
+          if(position>=end)position-=cycle;
+          if(position<start)position+=cycle;
+          row.scrollLeft=position;applied=row.scrollLeft;
+        }
+      }
+      frame=requestAnimationFrame(tick);
+    };
+    auto.addEventListener('click',()=>{
+      const enabled=auto.getAttribute('aria-pressed')!=='true';
+      auto.setAttribute('aria-pressed',String(enabled));
+      auto.innerHTML=enabled?'<span aria-hidden="true">Ⅱ</span> 자동 이동 끄기':'<span aria-hidden="true">▶</span> 자동 이동 켜기';
+      cancelAnimationFrame(frame);frame=0;lastTime=0;position=null;
+      if(enabled){
+        interactingUntil=0;
+        row.scrollTo({left:row.scrollLeft,behavior:'auto'});
+        frame=requestAnimationFrame(tick);
+      }
+    });
+    row.addEventListener('pointerdown',defer);
+    row.addEventListener('pointerup',defer);
+    row.addEventListener('pointercancel',defer);
+    row.addEventListener('wheel',defer,{passive:true});
+    prev.addEventListener('click',()=>{defer();move(-1);});
+    next.addEventListener('click',()=>{defer();move(1);});
+    // Rebase only after scrolling settles; the identical edge tiles hide the wrap.
+    row.addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(normalize,125);},{passive:true});
+    if('ResizeObserver' in window)new ResizeObserver(normalize).observe(row);
+    else window.addEventListener('resize',normalize);
+    normalize();
+  }
   function initHome(){
-    const gallery=['409ff0567df880948073c1fbdeaec43b','406ff0567df88076ad5ec075972a9ad3'].map(id=>dishes.get(id)).filter(d=>d?.photo);
-    $('#wikiHeroGallery').innerHTML=gallery.map(d=>'<a class="wiki-hero-story" href="'+dishHref(d)+'"><div class="wiki-hero-media"><img src="'+esc(d.photo)+'" alt="'+esc(d.title)+'" decoding="async"></div><div class="wiki-hero-caption"><span>SEASON 0'+d.season+' / '+(d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'</strong><small>'+esc(dishChefs(d))+'</small></div></a>').join('');
-    const featured=[1,2].flatMap(season=>uniqueDishes.filter(d=>d.season===season&&d.trending&&d.photo&&!gallery.some(g=>g.id===d.id)).slice(0,2));
+    // Keep the separate featured dishes selection exactly as before.
+    const oldHeroIds=new Set(['409ff0567df880948073c1fbdeaec43b','406ff0567df88076ad5ec075972a9ad3']);
+    const featured=[1,2].flatMap(season=>uniqueDishes.filter(d=>d.season===season&&d.trending&&d.photo&&!oldHeroIds.has(d.id)).slice(0,2));
+    initDishMosaic();
     $('#wikiFeaturedGrid').innerHTML=featured.map(d=>'<a class="wiki-feature-card" data-team="'+d.team+'" href="'+dishHref(d)+'"><img src="'+esc(d.photo)+'" alt="'+esc(d.title)+'" loading="lazy" decoding="async"><div><span>시즌 '+d.season+' / '+(d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'<span class="wiki-feature-arrow" aria-hidden="true">↗</span></strong><p>'+esc(dishChefs(d))+'</p></div></a>').join('');
     $('#wikiSearch').addEventListener('input',()=>{homeSearchExpanded=false;renderHomeSearch();});
     $('#wikiSearchForm').addEventListener('submit',e=>{e.preventDefault();renderHomeSearch();const heading=$('#wikiSearchHeading');if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'nearest'});}else $('#wikiSearch').focus();});
