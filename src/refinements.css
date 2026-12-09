@@ -211,3 +211,7 @@
 .match-chef-row{padding-top:18px;border-top:1px solid var(--editorial-line)}
 .match-row-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 @media(max-width:560px){.match-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 심사 점수 카드: 점수를 맨 앞에 고정하고 결승 직행 같은 표시는 점수 뒤에 붙인다 */
+.match-result-line.has-score{justify-content:flex-start;gap:10px}
+/* 셰프 목록: 흑수저 카드의 요리 기록 숫자를 흰색으로 */
+.chef-card[data-team="black"] .chef-bottom strong{color:#fff}
