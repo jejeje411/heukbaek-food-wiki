@@ -138,11 +138,21 @@ const wikiResultShare = (() => {
   $('#totalChefs').innerHTML='<strong>'+DATA.chefs.length+'</strong><small>셰프 소개</small>';
 
   function renderBehind(){
-    const about=DATA.about||{};
-    const sourceUrl=DATA.notionUrl;
-    const cite=(url=sourceUrl)=>`<a class="inline-source" href="${escape(url)}" target="_blank" rel="noopener noreferrer">노션 원문 ↗</a>`;
-    const paras=arr=>(arr||[]).map(p=>`<p>${escape(typeof p==='string'?p:p.text)} ${cite(typeof p==='string'?sourceUrl:p.url||sourceUrl)}</p>`).join('');
-    $('#behindContent').innerHTML=`<section><span class="section-index">01</span><h2>왜 흑백요리사였을까?</h2>${paras(about.selection)}<blockquote class="behind-quote">“저 요리는 몇 라운드에서 나왔더라?”<br>“누가 만들었지?”<br>“저 음식은 어디에서 먹어볼 수 있을까?”</blockquote>${paras(about.questions)}</section><section><span class="section-index">02</span><h2>만드는 사람들의 고민</h2>${paras(about.development)}</section><p class="behind-footnote">팀 노션의 선정 이유와 개발 비하인드 글을 바탕으로 구성했습니다. ${cite()}</p>`;
+    const parts=[
+      ['요리','한 접시를 기본 단위로','요리 이름은 기억나는데 몇 라운드였는지, 무엇으로 만들었는지는 흐릿하다.',
+       ['두 시즌의 요리를 회차와 라운드, 셰프, 재료, 경연 결과라는 같은 틀로 정리했다.','상세 페이지에서는 미션과 평가 방식, 요리에 담긴 이야기, 심사위원 반응을 이어서 읽는다.','화면 밖에서도 만날 수 있도록 먹으러 가기와 직접 만들기를 붙였다.','시즌, 흑백, 라운드로 거르고 조회수순으로 다시 볼 수 있다.'],'#dishes','요리 기록 보기'],
+      ['셰프','사람을 따라 요리를 다시 보기','셰프는 기억나는데, 그 사람이 어떤 길을 지나 어디까지 갔는지는 흩어져 있다.',
+       ['셰프마다 라운드별 요리와 생존 기록을 순서대로 모았다.','두 시즌에 모두 나온 셰프는 시즌을 나눠 볼 수 있다.','인스타그램과 유튜브, 운영하는 식당의 지도와 예약 링크까지 연결했다.'],'#chefs','셰프 노트 보기'],
+      ['대진','승패를 라운드의 맥락으로','한 접시의 의미는 누구와 어떤 규칙으로 겨뤘는지에 따라 달라진다.',
+       ['시즌과 라운드별로 대진과 결과를 펼쳤다.','라운드마다 규칙과 흐름을 짧게 설명하고, 승리와 탈락, 추가 생존을 표시했다.','대결 속 요리를 누르면 그 요리의 기록으로 바로 넘어간다.'],'#rounds','대진 보기'],
+      ['플레이','보는 기록에서 고르는 기록으로','기록이 많아질수록 어디서부터 봐야 할지 막막해진다.',
+       ['일곱 가지 상황에 답하면 어울리는 한 접시를 추천하는 미식 취향 테스트를 만들었다.','재료로 요리를, 요리로 셰프를 맞히는 퀴즈는 출처가 확인된 기록에서만 문제를 낸다.','요리와 셰프 이상형 월드컵으로 각자의 한 접시를 골라 보게 했다.'],'#games','플레이 하기']
+    ];
+    const card=([tag,title,worry,done,href,label],k)=>`<article class="behind-part"><span class="behind-part-tag">${String(k+1).padStart(2,'0')} / ${tag}</span><h3>${title}</h3><p class="behind-worry">${worry}</p><ul>${done.map(d=>`<li>${d}</li>`).join('')}</ul><a class="behind-part-link" href="${href}">${label} →</a></article>`;
+    $('#behindContent').innerHTML=`<section><span class="section-index">01</span><h2>왜 흑백요리사였을까?</h2><p>〈흑백요리사〉는 이름이 덜 알려진 실력자와 스타 셰프가 같은 무대에 서는 구도로 큰 화제를 모았다. 그런데 방송이 끝난 뒤 오래 남은 것은 승패만이 아니었다. 편의점 재료로 만든 밤 티라미수처럼, 한 접시가 그 사람의 이야기가 되는 장면들이었다.</p><blockquote class="behind-quote">“저 요리는 몇 라운드에서 나왔더라?”<br>“누가 만들었지?”<br>“저 음식은 어디에서 먹어볼 수 있을까?”</blockquote><p>방송을 보며 자연스럽게 떠오르는 질문이지만, 답은 다시보기와 여러 사이트에 흩어져 있었다. 그래서 셰프나 식당이 아니라 방송에 나온 음식을 중심에 두고, 흩어진 기록을 한곳에 모으기로 했다.</p></section>`+
+      `<section><span class="section-index">02</span><h2>먼저, 프로그램을 읽었다</h2><p>위키의 틀을 정하기 전에 이 방송이 어떻게 짜여 있는지부터 봤다. 마스터셰프 코리아, 한식대첩, 헬스키친과 나란히 놓고 보니 흑백요리사는 라운드마다 보는 능력이 달랐다. 블라인드 시식에서는 맛을, 팀전에서는 협업을, 재료 미션에서는 응용력을 봤다.</p><p>두 시즌의 우승자도 모든 미션의 1등은 아니었다. 팀전에서 지거나 직행을 놓친 뒤에도 자기 요리로 다음 자리를 따냈다. 그래서 한 접시를 제대로 읽으려면 그 요리가 어떤 라운드, 어떤 규칙 아래에서 나왔는지가 함께 보여야 한다고 판단했다. 이 위키의 모든 요리가 라운드와 경연 결과를 달고 있는 이유다.</p><a class="behind-part-link" href="#about">프로그램 분석 보기 →</a></section>`+
+      `<section><span class="section-index">03</span><h2>네 개의 길로 나눴다</h2><p>이용자가 무엇을 기억하고 들어오는지는 저마다 다르다. 요리 이름일 수도, 셰프일 수도, 어떤 대결의 장면일 수도 있다. 그래서 같은 기록을 네 갈래로 나누고, 어느 길로 들어와도 서로 이어지게 했다.</p><div class="behind-parts">${parts.map(card).join('')}</div></section>`+
+      `<section><span class="section-index">04</span><h2>기록을 다루는 원칙</h2><p>방송 내용과 재료는 추측으로 채우지 않았다. 정보마다 확인한 출처를 옆에 달았고, 찾지 못한 심사평은 확인되지 않았다고 그대로 적었다. 방송 사진에도 원문 출처를 남겼다.</p><p>승패는 방송이 끝나면 정해진다. 하지만 한 접시의 이야기는 다시 꺼내 볼 때마다 새로 읽힌다. 이 위키가 그 기록을 다시 펼쳐 보는 자리가 되기를 바란다.</p></section>`;
   }
   renderBehind();
 })();

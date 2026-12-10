@@ -255,3 +255,20 @@
 @media(max-width:1100px){.compare-face{--face-pt:23px;--face-px:18px}}
 @media(max-width:860px){.compare-face{--face-pt:19px;--face-px:13px}.compare-poster{height:132px}}
 @media(max-width:680px){.compare-face{--face-pt:24px;--face-px:22px}.compare-poster{height:180px}}
+
+/* 섹션별 리드 메시지: 장표 헤드라인처럼 핵심 주장을 먼저 보여준다 */
+.analysis-lead{max-width:1040px;margin:-6px 0 36px;padding:4px 0 4px 20px;border-left:4px solid var(--editorial-ink);font-size:clamp(19px,1.75vw,25px);font-weight:720;line-height:1.5;letter-spacing:-.45px;word-break:keep-all;color:var(--editorial-ink)}
+.analysis-findings .analysis-lead{margin-top:4px}
+@media(max-width:680px){.analysis-lead{font-size:18px;padding-left:14px;border-left-width:3px;margin-bottom:26px}}
+
+/* 개발자 비하인드: 네 페이지 기획 카드 */
+.behind-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
+.behind-part{border:1px solid currentColor;border-color:#0000002e;border-radius:6px;padding:20px 20px 16px;line-height:1.75}
+[data-theme=dark] .behind-part{border-color:#ffffff33}
+.behind-part-tag{font-size:11px;font-weight:700;letter-spacing:1.2px;opacity:.6}
+.behind-body .behind-part h3{font-size:19px;letter-spacing:-.5px;line-height:1.4;margin:6px 0 10px}
+.behind-body .behind-worry{font-size:14px;line-height:1.75;margin:0 0 10px;padding-left:12px;border-left:2px solid currentColor;opacity:.8}
+.behind-part ul{margin:0 0 12px;padding-left:18px;font-size:14px;line-height:1.75}
+.behind-part li{margin:0 0 4px;word-break:keep-all}
+.behind-part-link{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:inherit}
+@media(max-width:680px){.behind-parts{grid-template-columns:1fr}}
