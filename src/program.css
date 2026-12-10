@@ -244,3 +244,14 @@
 /* 문단 끝 출처를 다음 줄의 작은 Source 줄로 */
 #aboutDialog .source-line{display:block;margin-top:6px;font-size:12px;line-height:1.6;font-weight:400;letter-spacing:0;color:var(--editorial-muted)}
 #aboutDialog .source-line a{font-size:inherit;font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* 비교 카드 포스터 띠 */
+.compare-face{--face-pt:26px;--face-px:25px}
+.compare-poster{display:block;position:relative;align-self:stretch;margin:calc(var(--face-pt) * -1) calc(var(--face-px) * -1) 18px;height:168px;overflow:hidden;border-radius:5px 5px 0 0;background:#1b1b1b}
+.compare-poster img{display:block;width:100%;height:100%;object-fit:cover}
+.compare-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 55%,#0000008c)}
+.compare-poster small{position:absolute;right:10px;bottom:7px;z-index:1;font-size:10px;letter-spacing:.2px;color:#ffffffd9}
+.compare-back .compare-poster img{filter:grayscale(.15) brightness(.85)}
+@media(max-width:1100px){.compare-face{--face-pt:23px;--face-px:18px}}
+@media(max-width:860px){.compare-face{--face-pt:19px;--face-px:13px}.compare-poster{height:132px}}
+@media(max-width:680px){.compare-face{--face-pt:24px;--face-px:22px}.compare-poster{height:180px}}
