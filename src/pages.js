@@ -102,6 +102,8 @@
         frame=requestAnimationFrame(tick);
       }
     });
+    // 홈 요리 갤러리는 자동 이동을 켠 상태로 시작한다. 움직임 줄이기 설정을 쓰는 사용자는 꺼진 상태로 둔다.
+    if(!motion.matches)auto.click();
     row.addEventListener('pointerdown',defer);
     row.addEventListener('pointerup',defer);
     row.addEventListener('pointercancel',defer);
