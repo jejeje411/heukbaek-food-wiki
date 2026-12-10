@@ -84,22 +84,22 @@ html[data-theme=dark]{
 [data-theme=dark] .empty-state{border-color:#4b4b4b}
 [data-theme=dark] .behind-body,[data-theme=dark] .behind-quote{color:#e5e5e5}
 [data-theme=dark] .behind-quote{border-color:#aaa}
-[data-theme=dark] .about-page,[data-theme=dark] .detail-page[data-team=white]{
+[data-theme=dark] .about-page,[data-theme=dark] .detail-page:where(:not([data-white-alliance]))[data-team=white]{
   color:#f3f3f3;background:radial-gradient(ellipse at 75% 0%,#272727,transparent 50%),linear-gradient(#171717,#111 650px);
 }
 [data-theme=dark] .about-content>p,[data-theme=dark] .about-season>p,[data-theme=dark] .about-content .about-note,
-[data-theme=dark] .detail-page .detail-summary,[data-theme=dark] .detail-page .detail-facts dt,[data-theme=dark] .detail-page .detail-section p,
-[data-theme=dark] .detail-page .chef-profile p,[data-theme=dark] .detail-page .chef-profile li,
-[data-theme=dark] .detail-page .detail-topline,[data-theme=dark] .detail-page .photo-credit,[data-theme=dark] .detail-page .photo-credit a,
-[data-theme=dark] .detail-page .inline-source{color:#bfbfbf}
-[data-theme=dark] .about-season>span,[data-theme=dark] .about-season a,[data-theme=dark] .detail-page .chef-profile{color:#f3f3f3}
-[data-theme=dark] .page-backbar,[data-theme=dark] .detail-page .experience-section,[data-theme=dark] .detail-page .detail-actions{border-color:#414141;color:#c7c7c7}
-[data-theme=dark] .detail-page .round-profile-cell,[data-theme=dark] .detail-page .experience-option,[data-theme=dark] .detail-page .related-match{background:var(--night-panel);border-color:#454545;box-shadow:var(--night-shadow)}
-[data-theme=dark] .detail-page .chef-profile th{background:#292929;color:#e2e2e2}
-[data-theme=dark] .detail-page .chef-profile th,[data-theme=dark] .detail-page .chef-profile td{border-color:#404040}
-[data-theme=dark] .detail-page .chef-profile .round-table tr:has([data-notion-highlight=gray]){background:#191919}
-[data-theme=dark] .detail-page .detail-actions a,[data-theme=dark] .detail-page .detail-actions button{color:#eee;background:var(--night-glass);border-color:#666;box-shadow:var(--night-shadow)}
-[data-theme=dark] .detail-page .detail-actions .primary{color:#111;background:var(--glass-light);border-color:#eee}
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .detail-summary,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .detail-facts dt,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .detail-section p,
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .chef-profile p,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .chef-profile li,
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .detail-topline,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .photo-credit,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .photo-credit a,
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .inline-source{color:#bfbfbf}
+[data-theme=dark] .about-season>span,[data-theme=dark] .about-season a,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .chef-profile{color:#f3f3f3}
+[data-theme=dark] :where(:not([data-white-alliance])) > .page-backbar,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .experience-section,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .detail-actions{border-color:#414141;color:#c7c7c7}
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .round-profile-cell,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .experience-option,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .related-match{background:var(--night-panel);border-color:#454545;box-shadow:var(--night-shadow)}
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .chef-profile th{background:#292929;color:#e2e2e2}
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .chef-profile th,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .chef-profile td{border-color:#404040}
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .chef-profile .round-table tr:has([data-notion-highlight=gray]){background:#191919}
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .detail-actions a,[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .detail-actions button{color:#eee;background:var(--night-glass);border-color:#666;box-shadow:var(--night-shadow)}
+[data-theme=dark] .detail-page:where(:not([data-white-alliance])) .detail-actions .primary{color:#111;background:var(--glass-light);border-color:#eee}
 [data-theme=dark] .site-footer{background:linear-gradient(#1d1d1d,#111);color:#f4f4f4;border-color:#3d3d3d}
 [data-theme=dark] .site-footer p,[data-theme=dark] .site-footer small,[data-theme=dark] .footer-notes,[data-theme=dark] .footer-notes a{color:#aaa}
 [data-theme=dark] .toast{background:#eee;color:#111}
@@ -111,4 +111,10 @@ html[data-theme=dark]{
 }
 [data-theme=dark] :is(.dish-card,.chef-card,.wiki-feature-card,.match-card,.round-roster-card)[data-team=black]{
   color:#fff;--ink:#fff;--line:#444;border-color:#505050;
+}
+
+[data-theme=dark] .detail-page[data-white-alliance]{
+  background:#fff;color:#151515;color-scheme:light;
+  --paper:#fff;--ink:#111;--card:#fff;--line:#ddd;--muted:#666;--soft:#f2f2f2;--accent:#111;
+  --editorial-ink:#151515;--editorial-muted:#6b6b68;--editorial-line:#c8c8c5;--editorial-soft:#ececea;
 }

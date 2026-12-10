@@ -534,9 +534,9 @@ const wikiResultShare = (() => {
     quizBox.querySelector('#quizBest').textContent = '이 조건의 최고 기록 ' + bestScore() + ' / ' + questionCount;
   }
 
-  function introCopy({title, id, motto, lead, meta}) {
+  function introCopy({kicker, id, motto, lead, meta}) {
     return `<div class="taste-intro-copy">
-      <p class="taste-kicker">${title}</p>
+      <p class="taste-kicker">${kicker}</p>
       <h1 id="${id}">${motto}</h1>
       <p class="taste-intro-lead">${lead}</p>
       <div class="taste-meta">${meta}</div>
@@ -547,7 +547,7 @@ const wikiResultShare = (() => {
     quiz = null;
     quizBox.innerHTML = `<form class="taste-intro taste-stage" id="quizSetup">
       ${introCopy({
-        title: quizTitle, id: 'playQuizTitle', motto: '이 접시,<br>기억하나요?',
+        kicker: 'PLAY / DISH &amp; CHEF QUIZ', id: 'playQuizTitle', motto: '이 접시,<br>기억하나요?',
         lead: '재료를 보고 요리를, 요리 이름을 보고 셰프를 맞혀보세요. 두 유형을 섞어 도전할 수도 있어요.',
         meta: '<span><b>5</b>문제</span><span><b>4</b>지선다</span><span>약 2분 소요</span>',
       })}
@@ -839,7 +839,7 @@ const wikiResultShare = (() => {
     cup = null;
     cupBox.innerHTML = `<form class="taste-intro taste-stage" id="cupSetup">
       ${introCopy({
-        title: cupTitle, id: 'playWorldcupTitle', motto: '내 취향의<br>마지막 한 표.',
+        kicker: 'PLAY / IDEAL TYPE WORLDCUP', id: 'playWorldcupTitle', motto: '내 취향의<br>마지막 한 표.',
         lead: '다시 보고 싶은 요리나 응원하고 싶은 셰프를 골라보세요. 두 후보 중 하나를 고르다 보면 나만의 우승자가 남아요.',
         meta: '<span>요리 또는 셰프</span><span><b>8~128</b>강</span><span id="cupDuration" aria-live="polite"></span>',
       })}

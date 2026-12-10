@@ -99,7 +99,7 @@ body.is-cover-opening{overflow:hidden}
 .round-profile-cell{border:1px solid currentColor;padding:16px;min-width:0}
 .round-stage-link{display:inline-block;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;margin-bottom:8px}
 .round-profile-cell>small,.round-profile-entry small,.related-match small{display:block;font-size:13px;line-height:1.5;opacity:.8;margin-top:4px}
-.round-profile-entry{border-top:1px solid currentColor;padding:9px 0 3px;font-size:14px;line-height:1.6}
+.round-profile-entry{padding:9px 0 3px;font-size:14px;line-height:1.6}
 .related-match{display:grid;gap:5px;border:1px solid currentColor;padding:15px;margin-top:14px}
 .related-match>span{font-size:12px;opacity:.75}
 .profile-nickname{font-size:16px;font-weight:500;margin:0 0 14px}

@@ -2,13 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="wiki-view-api" content="https://script.google.com/macros/s/AKfycbzYOpRCGF05PmWQ6RgHWOvZkNLcZcz9XPMzTPRxUjNsn6iJxLh8ehmyNxQ5TqqNHYs7/exec">
 <meta name="wiki-vote-api" content="https://script.google.com/macros/s/AKfycbzUrhVGcE4D-cfqPC6EKcYqbkCQm9sPtf34-BN6icnr4bOeOro5XY0wK4vrxZZh6Qd-/exec"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff"><meta name="description" content="흑백요리사에서 만난 요리와 셰프, 그 맛이 남긴 기록을 둘러보세요.">
 <title>흑백요리사 요리 위키</title>
 <link rel="icon" type="image/svg+xml" href="assets/wiki-mark.svg?v=20261201-symbol">
 <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.getItem('heukbaek-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css?v=20261211-play-editorial"><link rel="stylesheet" href="pages.css?v=20261210-chef-links"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261201"><link rel="stylesheet" href="opening.css?v=20261208-doors"><link rel="stylesheet" href="editorial.css?v=20261211-mosaic-infinite"><link rel="stylesheet" href="taste.css?v=20261211-taste"><link rel="stylesheet" href="program.css?v=20261209-season3"><link rel="stylesheet" href="ratings.css?v=20261202"><link rel="stylesheet" href="format-analysis.css?v=20261202"><link rel="stylesheet" href="conclusion.css?v=20261202"><link rel="stylesheet" href="refinements.css?v=20261210-chef-names">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css?v=20261130-pretendard"><link rel="stylesheet" href="monochrome.css?v=20261211-play-editorial"><link rel="stylesheet" href="pages.css?v=20261210-chef-dishes"><link rel="stylesheet" href="design.css?v=20261201-glass"><link rel="stylesheet" href="theme.css?v=20261210-shared-dishes"><link rel="stylesheet" href="opening.css?v=20261208-doors"><link rel="stylesheet" href="editorial.css?v=20261211-mosaic-infinite"><link rel="stylesheet" href="taste.css?v=20261211-taste"><link rel="stylesheet" href="program.css?v=20261210-season-layout"><link rel="stylesheet" href="ratings.css?v=20261202"><link rel="stylesheet" href="format-analysis.css?v=20261202"><link rel="stylesheet" href="conclusion.css?v=20261202"><link rel="stylesheet" href="refinements.css?v=20261210-chef-seasons">
 </head>
 <body data-view="home">
 <a class="skip-link" id="skipMain" href="#mainContent">본문으로 바로 가기</a>
@@ -36,7 +37,7 @@
     <p class="welcome-description">방송 속 한 접시에서,<br>그 요리를 만든 셰프의 이야기까지.</p>
     <a class="welcome-enter" id="enterWiki" href="#wiki">들어가기</a>
   </div>
-  <div class="welcome-bottom"><span>오직 맛으로 남긴 기록</span><span>요리 <b id="welcomeDishCount">269</b>개 / 셰프 <b id="welcomeChefCount">23</b>명</span></div>
+  <div class="welcome-bottom"><span>오직 맛으로 남긴 기록</span><span>요리 <b id="welcomeDishCount">255</b>개 / 셰프 <b id="welcomeChefCount">23</b>명</span></div>
 </section>
 <section class="wiki-home wrap" id="wikiHome" hidden aria-labelledby="wikiTitle">
   <div class="wiki-intro">
@@ -85,10 +86,10 @@
   <div class="archive-heading"><div><div class="eyebrow" id="archiveEyebrow">THE DISH ARCHIVE</div><h1 id="archiveTitle">요리 기록<span id="headingCount"></span></h1></div><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="요리 또는 셰프를 찾아보세요" aria-label="요리 또는 셰프 검색" autocomplete="off"><kbd>/</kbd></label></div>
   <div class="archive-controls"><div class="season-switch" role="group" aria-label="시즌 선택"><button data-season="1" aria-pressed="false">시즌 1</button><button data-season="2" class="active" aria-pressed="true">시즌 2</button></div><div class="team-tabs" role="group" aria-label="흑백 구분"><button data-team="all" aria-pressed="false">전체 <span></span></button><button data-team="black" aria-pressed="false"><i class="black-dot"></i>흑수저 <span></span></button><button data-team="white" class="active" aria-pressed="true"><i class="white-dot"></i>백수저 <span></span></button></div><label class="saved-filter trending-filter" id="trendingLabel"><input type="checkbox" id="trendingOnly"><span aria-hidden="true">★</span> 화제의 요리</label><label class="saved-filter" id="savedLabel"><input type="checkbox" id="savedOnly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>저장한 요리</label></div>
   <div class="round-filters" id="roundFilters" role="group" aria-label="라운드 선택"></div>
-  <div class="results-row"><p id="resultLabel" aria-live="polite"></p><label class="sort-label"><span class="sr-only">정렬 방식</span><select id="sort"><option value="round">라운드순</option><option value="name">이름순</option></select></label></div>
-  <div class="dish-grid" id="contentGrid"></div><button class="load-more" id="loadMore">요리 더 보기 <span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+  <div class="results-row"><p id="resultLabel" aria-live="polite"></p><label class="sort-label"><span class="sr-only">정렬 방식</span><select id="sort"><option value="round">라운드순</option><option value="name">이름순</option><option value="views">조회수순</option></select></label></div>
+  <p id="viewSortStatus" role="status" hidden></p><div class="dish-grid" id="contentGrid"></div><button class="load-more" id="loadMore">요리 더 보기 <span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
 </section>
-<section class="special-page wrap" id="roundsPage" hidden aria-labelledby="roundsTitle"><div class="page-intro"><h1 id="roundsTitle">대진 및 생존 기록</h1><p>시즌 1, 2의 라운드별 대결 결과입니다. 요리를 누르면 상세 기록으로 이동합니다.</p></div><div id="roundsContent"></div></section><section class="special-page wrap taste-page" id="gamesPage" hidden aria-label="PLAY">
+<section class="special-page wrap" id="roundsPage" hidden aria-labelledby="roundsTitle"><div class="page-intro"><div class="eyebrow">ROUND RESULTS</div><h1 id="roundsTitle">대진 및 생존 기록</h1></div><div id="roundsContent"></div></section><section class="special-page wrap taste-page" id="gamesPage" hidden aria-label="PLAY">
   <nav class="play-switch" aria-label="PLAY 메뉴">
     <a href="#games" data-play-view="taste" aria-current="page">미식 취향 테스트</a>
     <a href="#games/quiz" data-play-view="quiz">흑백요리사 퀴즈</a>
@@ -112,7 +113,7 @@
 <section class="about-page analysis-page" id="aboutDialog" hidden aria-labelledby="aboutTitle">
   <div class="wrap analysis-wrap">
     <header class="analysis-intro">
-      <div><p class="eyebrow">프로그램 분석</p><h1 id="aboutTitle" tabindex="-1">같은 요리 대결인데,<br>뭐가 달랐을까?</h1></div>
+      <div><p class="eyebrow">PROGRAM ANALYSIS</p><h1 id="aboutTitle" tabindex="-1">같은 요리 대결인데,<br>뭐가 달랐을까?</h1></div>
       <div class="analysis-intro-note"><p>안대를 쓴 심사위원이 두 접시 중 하나를 고른다. 몇 라운드 뒤에는 요리사가 손님을 받아 매출을 겨룬다. 같은 프로그램인데도 이기는 법은 매번 다르다.</p><p>세 요리 프로그램과 견줘 보고, 시즌이 바뀌면서 어떤 규칙이 남고 어떤 규칙이 빠졌는지 실제 대진을 따라가 봤다.</p></div>
     </header>
     <section class="analysis-hub" id="analysisHub" aria-labelledby="analysisHubTitle">
@@ -2341,5 +2342,5 @@
   }
 }
 </script>
-<div class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="ratings.js?v=20261207-final"></script><script src="competition.js?v=20261210-round-labels"></script><script src="round-visuals.js?v=20261208-rounds"></script><script src="format-analysis.js?v=20261209-wording"></script><script src="format-stories.js?v=20261209-wording"></script><script src="conclusion.js?v=20261209-wording"></script><script src="app.js?v=20261210-chef-results"></script><script src="extras.js?v=20261211-play-auto-vote"></script><script src="pages.js?v=20261211-play-mosaic"></script><script src="theme.js?v=20261201"></script>
+<div class="toast" id="toast" role="status"></div><script src="data.js?v=20261210-dish-episodes"></script><script src="ratings.js?v=20261207-final"></script><script src="competition.js?v=20261210-shared-dishes"></script><script src="round-visuals.js?v=20261208-rounds"></script><script src="format-analysis.js?v=20261209-wording"></script><script src="format-stories.js?v=20261209-wording"></script><script src="conclusion.js?v=20261209-wording"></script><script src="app.js?v=20261210-dish-counts"></script><script src="extras.js?v=20261211-play-titles"></script><script src="pages.js?v=20261210-shared-dishes"></script><script src="theme.js?v=20261210-shared-dishes"></script>
 </body></html>

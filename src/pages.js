@@ -3,13 +3,13 @@
   const DATA=window.WIKI_DATA, archive=window.WikiArchive;
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const dishes=new Map(DATA.dishes.map(d=>[d.id,d])), chefs=new Map(DATA.chefs.map(c=>[c.id,c]));
+  const chefs=new Map(DATA.chefs.map(c=>[c.id,c]));
   const snapshots={dishes:{...archive.snapshot(),mode:'dishes'},chefs:{...archive.snapshot(),mode:'chefs',team:'all'}};
   const views=['welcomePage','wikiHome','archive','roundsPage','gamesPage','behindPage','detailDialog','aboutDialog'];
   const competition=window.WikiCompetition;
   const normalized=v=>String(v??'').toLocaleLowerCase('ko-KR').replace(/\s+/g,'');
-  const uniqueDishes=[...new Map(DATA.dishes.map(d=>[d.season+'|'+d.title,d])).values()];
-  const dishHref=d=>'#dish/'+d.id+'/'+d.team;
+  const uniqueDishes=[...new Map(competition.archiveDishes.map(d=>[d.season+'|'+d.title,d])).values()];
+  const dishHref=d=>competition.dishHref(d);
   const chefHref=c=>'#chef/'+c.id;
   const dishChefs=d=>d.chefs.map(name=>{const chef=competition.chefFor(name,d.season);return chef?competition.displayFull(chef):name;}).join(', ');
   const searchableDish=d=>[d.title,...d.chefs,...d.chefs.map(n=>{const c=competition.chefFor(n,d.season);return c?[c.name,c.nickname,...(c.aliases||[])].filter(Boolean).join(' '):'';})];
@@ -38,18 +38,18 @@
       return result;
     };
     // All registered records appear once per cycle, interleaved by season and team.
-    const groups=[1,2].flatMap(season=>['black','white'].map(team=>shuffled(DATA.dishes.filter(d=>d.season===season&&d.team===team))));
+    const groups=[1,2].flatMap(season=>['black','white'].map(team=>shuffled(competition.archiveDishes.filter(d=>d.season===season&&d.team===team))));
     const items=[];
     for(let i=0;i<Math.max(...groups.map(group=>group.length));i++)groups.forEach(group=>{if(group[i])items.push(group[i]);});
     const included=new Set(items);
-    DATA.dishes.filter(d=>!included.has(d)).forEach(d=>items.push(d));
+    competition.archiveDishes.filter(d=>!included.has(d)).forEach(d=>items.push(d));
     const indexed=items.map((dish,i)=>({dish,i})),edge=6;
     const card=({dish:d,i},clone=false)=>{
       const photo=d.photo?'<img src="'+esc(d.photo)+'" alt="" decoding="async" loading="lazy">':'<span class="wiki-mosaic-placeholder no-photo'+(d.team==='black'?' black-note':'')+'"><span class="note-number">'+String(i+1).padStart(3,'0')+'</span><span class="record-label">PHOTO NOT AVAILABLE</span></span>';
-      return '<a class="wiki-mosaic-tile mosaic-size-'+(i%4)+(d.photo?'':' wiki-mosaic-no-photo')+'" href="'+dishHref(d)+'" data-mosaic-index="'+i+'"'+(clone?' tabindex="-1" aria-hidden="true"':' aria-label="'+esc(d.title+' / '+dishChefs(d))+'"')+'>'+photo+'<span class="wiki-mosaic-caption"><span>SEASON 0'+d.season+' / '+(d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'</strong><small>'+esc(dishChefs(d))+'</small><i aria-hidden="true">↗</i></span></a>';
+      return '<a class="wiki-mosaic-tile mosaic-size-'+(i%4)+(d.photo?'':' wiki-mosaic-no-photo')+'" href="'+dishHref(d)+'" data-mosaic-index="'+i+'"'+(clone?' tabindex="-1" aria-hidden="true"':' aria-label="'+esc(d.title+' / '+dishChefs(d))+'"')+'>'+photo+'<span class="wiki-mosaic-caption"><span>SEASON 0'+d.season+' / '+(competition.isSharedDish(d)?'흑백 혼합팀':d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'</strong><small>'+esc(dishChefs(d))+'</small><i aria-hidden="true">↗</i></span></a>';
     };
     const set=(records,clone=false)=>'<div class="wiki-mosaic-set"'+(clone?' aria-hidden="true"':' id="mosaicOriginal"')+'>'+records.map(record=>card(record,clone)).join('')+'</div>';
-    gallery.innerHTML='<header class="wiki-mosaic-heading"><div><p class="wiki-kicker">THE DISH ARCHIVE / SEASON 01 — 02</p><h2 id="wikiMosaicTitle">두 시즌, '+DATA.dishes.length+'개의 요리.</h2></div><div class="wiki-mosaic-actions"><button type="button" id="mosaicAuto" aria-pressed="false" aria-controls="mosaicRow"><span aria-hidden="true">▶</span> 자동 이동 켜기</button><a href="#dishes">전체 요리 탐색 <span aria-hidden="true">↗</span></a><div class="wiki-mosaic-controls"><button type="button" id="mosaicPrev" aria-label="이전 요리" aria-controls="mosaicRow">←</button><button type="button" id="mosaicNext" aria-label="다음 요리" aria-controls="mosaicRow">→</button></div></div></header><div class="wiki-mosaic-row" id="mosaicRow" role="region" aria-label="요리 사진 갤러리"><div class="wiki-mosaic-track">'+set(indexed.slice(-edge),true)+set(indexed)+set(indexed.slice(0,edge),true)+'</div></div><div class="wiki-mosaic-footer"><span>관심 있는 한 접시를 눌러 더 알아보세요.</span><span>SWIPE / EXPLORE</span></div>';
+    gallery.innerHTML='<header class="wiki-mosaic-heading"><div><p class="wiki-kicker">THE DISH ARCHIVE / SEASON 01 — 02</p><h2 id="wikiMosaicTitle">두 시즌, '+competition.archiveDishes.length+'개의 요리.</h2></div><div class="wiki-mosaic-actions"><button type="button" id="mosaicAuto" aria-pressed="false" aria-controls="mosaicRow"><span aria-hidden="true">▶</span> 자동 이동 켜기</button><a href="#dishes">전체 요리 탐색 <span aria-hidden="true">↗</span></a><div class="wiki-mosaic-controls"><button type="button" id="mosaicPrev" aria-label="이전 요리" aria-controls="mosaicRow">←</button><button type="button" id="mosaicNext" aria-label="다음 요리" aria-controls="mosaicRow">→</button></div></div></header><div class="wiki-mosaic-row" id="mosaicRow" role="region" aria-label="요리 사진 갤러리"><div class="wiki-mosaic-track">'+set(indexed.slice(-edge),true)+set(indexed)+set(indexed.slice(0,edge),true)+'</div></div><div class="wiki-mosaic-footer"><span>관심 있는 한 접시를 눌러 더 알아보세요.</span><span>SWIPE / EXPLORE</span></div>';
     gallery.setAttribute('aria-labelledby','wikiMosaicTitle');
     gallery.removeAttribute('aria-label');
     const row=$('#mosaicRow'),prev=$('#mosaicPrev'),next=$('#mosaicNext'),auto=$('#mosaicAuto');
@@ -119,7 +119,7 @@
     const oldHeroIds=new Set(['409ff0567df880948073c1fbdeaec43b','406ff0567df88076ad5ec075972a9ad3']);
     const featured=[1,2].flatMap(season=>uniqueDishes.filter(d=>d.season===season&&d.trending&&d.photo&&!oldHeroIds.has(d.id)).slice(0,2));
     initDishMosaic();
-    $('#wikiFeaturedGrid').innerHTML=featured.map(d=>'<a class="wiki-feature-card" data-team="'+d.team+'" href="'+dishHref(d)+'"><img src="'+esc(d.photo)+'" alt="'+esc(d.title)+'" loading="lazy" decoding="async"><div><span>시즌 '+d.season+' / '+(d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'<span class="wiki-feature-arrow" aria-hidden="true">↗</span></strong><p>'+esc(dishChefs(d))+'</p></div></a>').join('');
+    $('#wikiFeaturedGrid').innerHTML=featured.map(d=>'<a class="wiki-feature-card" data-team="'+d.team+'" href="'+dishHref(d)+'"><img src="'+esc(d.photo)+'" alt="'+esc(d.title)+'" loading="lazy" decoding="async"><div><span>시즌 '+d.season+' / '+(competition.isSharedDish(d)?'흑백 혼합팀':d.team==='black'?'흑수저':'백수저')+'</span><strong>'+esc(d.title)+'<span class="wiki-feature-arrow" aria-hidden="true">↗</span></strong><p>'+esc(dishChefs(d))+'</p></div></a>').join('');
     $('#wikiSearch').addEventListener('input',()=>{homeSearchExpanded=false;renderHomeSearch();});
     $('#wikiSearchForm').addEventListener('submit',e=>{e.preventDefault();renderHomeSearch();const heading=$('#wikiSearchHeading');if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'nearest'});}else $('#wikiSearch').focus();});
     $('#wikiSearchResults').addEventListener('click',e=>{
@@ -323,7 +323,7 @@
     body.insertBefore(overview,body.querySelector('.detail-section,.detail-actions'));
   }
   function notFound(){
-    $('#detailDialog').hidden=false;$('#detailDialog').dataset.team='white';
+    $('#detailDialog').hidden=false;$('#detailDialog').removeAttribute('data-auto-team');$('#detailDialog').removeAttribute('data-white-alliance');$('#detailDialog').dataset.team='white';
     $('#dialogBody').innerHTML='<h1 id="detailTitle" tabindex="-1">기록을 찾을 수 없어요.</h1><p>목록에서 요리를 다시 골라주세요.</p><a class="page-inline-link" href="#dishes">요리 목록 보기 ↗</a>';
     $('#dialogContext').textContent='요리 위키';document.title='기록 찾기 | 흑백요리사 요리 위키';
   }
@@ -350,15 +350,15 @@
       archive.apply({...old,...preset,mode:route.type});focus=$('#archiveTitle');
       document.title=(route.type==='dishes'?'요리 기록':'셰프 노트')+' | 흑백요리사 요리 위키';
     }else if(route.type==='dish'){
-      const d=dishes.get(route.id);$('#detailDialog').hidden=false;
-      if(d){archive.openDish(route.id,route.team);arrangeDish();const team=route.team||d.team;document.body.dataset.detailTeam=team;
+      const d=competition.dishRecord(route.id);$('#detailDialog').hidden=false;
+      if(d){archive.openDish(d.id,route.team);arrangeDish();archive.trackPageView('dish',d.id);document.body.dataset.detailTeam=competition.dishTeam(d,route.team);
         $('#detailListLink').href='#dishes';$('#detailListLink').textContent='요리 목록 보기 ↗';document.title=d.title+' | 흑백요리사 요리 위키';
       }else notFound();focus=$('#detailTitle');
     }else if(route.type==='chef'){
       const c=chefs.get(route.id);$('#detailDialog').hidden=false;
-      if(c){archive.openChef(route.id);document.body.dataset.detailTeam=c.team;
+      if(c){archive.openChef(route.id);archive.trackPageView('chef',route.id);document.body.dataset.detailTeam=c.team;
         $('#detailListLink').href='#chefs';$('#detailListLink').textContent='셰프 목록 보기 ↗';document.title=competition.display(c)+' 셰프 | 흑백요리사 요리 위키';
-      }else notFound();focus=$('#detailTitle');
+      }else notFound();focus=(anchor==='chef-record'&&$('#chefRecordTitle'))||$('#detailTitle');
     }else if(route.type==='rounds'){
       $('#roundsPage').hidden=false;window.WikiCompetition.renderRounds(route.id,route.hash.split('/')[2],route.hash.split('/')[3]);focus=route.hash.split('/')[3]&&$('#roundSortTitle')?$('#roundSortTitle'):$('#roundsTitle');document.title='대진 및 생존 기록 | 흑백요리사 요리 위키';
     }else if(route.type==='games'){
@@ -380,6 +380,7 @@
       if(focus){focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});}
       if(restore&&Number.isFinite(history.state?.scroll))window.scrollTo(0,history.state.scroll);
       else if(anchor==='archive')scrollArchive();
+      else if(anchor==='chef-record'&&focus)focus.scrollIntoView({block:'start'});
       else if(route.type==='about'&&chapterAnchor(route.id))focus.scrollIntoView({block:'start'});
       else if(route.type==='rounds'&&focus?.id==='roundSortTitle')focus.scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
@@ -450,7 +451,7 @@
     let hash,options={};
     const dish=target.closest('[data-open-dish]'),chef=target.closest('[data-open-chef]'),mode=target.closest('[data-mode]'),view=target.closest('button[data-view]');
     if(target.closest('[data-go-back]')){e.preventDefault();e.stopImmediatePropagation();back();return;}
-    if(dish){const id=dish.dataset.openDish,d=dishes.get(id);hash='#dish/'+id+'/'+(dish.closest('[data-team]')?.dataset.team||d?.team||'white');}
+    if(dish)hash=dish.getAttribute('href');
     else if(chef)hash='#chef/'+chef.dataset.openChef;
     else if(mode){hash='#'+mode.dataset.mode;options.anchor='archive';}
     else if(view)hash='#'+view.dataset.view;
@@ -459,6 +460,7 @@
     else if(target.closest('#aboutButton'))hash='#about';
     else if(link&&/^#(?:home|wiki|dishes|chefs|dish\/|chef\/|rounds(?:\/|$)|games|behind|about)/.test(link.getAttribute('href')||'')){
       hash=link.getAttribute('href');if((hash==='#dishes'||hash==='#chefs')&&!target.closest('#enterWiki'))options.anchor='archive';
+      if(link.closest('.profile-season-links'))options.anchor='chef-record';
     }
     if(hash){e.preventDefault();e.stopImmediatePropagation();go(hash,options);}
   },true);

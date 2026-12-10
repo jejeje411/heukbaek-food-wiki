@@ -29,6 +29,13 @@
 .chef-card .chef-card-real{font-size:13px;line-height:1.4;opacity:.73;margin:4px 0 8px;font-weight:550}
 .profile-banner h1 .profile-nickname{display:inline-block;max-width:100%;margin:0 0 0 12px;font-size:clamp(15px,1.7vw,20px);font-weight:540;line-height:1.4;letter-spacing:-.02em;opacity:.8;overflow-wrap:anywhere}
 @media(max-width:700px){.profile-banner h1 .profile-nickname{display:block;margin:4px 0 0}}
+.detail-page .profile-seasons .detail-topline:not(:last-child){margin-bottom:4px}
+.profile-banner .profile-final + .profile-final{margin-top:4px}
+.profile-record-heading{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:18px}
+#chefRecordTitle{scroll-margin-top:110px}
+.profile-season-links{display:flex;align-items:baseline;gap:12px;font-size:13px;white-space:nowrap}
+.profile-season-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.profile-season-links [aria-current]{font-weight:750}
 /* Season comparison, sources and interpreted effects are visually separated. */
 #seasonContrastTitle{scroll-margin-top:110px}
 .season-contrast-intro{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
