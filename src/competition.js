@@ -13,7 +13,7 @@
   const black2=[
     ['술 빚는 윤주모','윤나라'],['서울 엄마','우정욱'],['뉴욕에 간 돼지곰탕','옥동식'],['4평 외톨이','김상훈'],['쓰리스타 킬러','안진호'],['아기 맹수','김시현'],['요리괴물','이하성'],['프렌치 파파','타미 리 (이동준)'],['중식 마녀','이문정'],['삐딱한 천재','이찬양'],['바베큐연구소장','유용욱'],['키친 보스','김호윤'],['반찬술사','김시연'],['칼마카세','신현도'],['무쇠팔','박주성'],['유행왕','김훈'],['안녕 봉주르','고효일 (마티유 몰스)'],['천생연분','박가람'],['부채도사','김태우']
   ];
-  const labels={1:[['1','1R 흑수저 결정전'],['2','2R 흑백 대전'],['3','3R 팀전'],['revival','패자부활전'],['4a','4R 레스토랑'],['5a','5-1R 인생을 요리하라'],['5b','5-2R 요리 지옥'],['6','결승']],2:[['1','1R 결정전'],['2','2R 흑백 대전'],['3','3R 팀전'],['revival','패자부활전'],['4a','4-1R 연합전'],['4b','4-2R 사생전'],['5a','5R 요리 천국'],['5b','5R 요리 지옥'],['6','결승']]};
+  const labels={1:[['1','1R 흑수저 결정전'],['2','2R 흑백 대전'],['3','3R 팀전'],['revival','패자부활전'],['4a','4R 레스토랑'],['5a','5-1R 인생을 요리하라'],['5b','5-2R 요리 지옥'],['6','결승']],2:[['1','1R 결정전'],['2','2R 흑백 대전'],['3','3R 팀전'],['revival','패자부활전'],['4a','4-1R 연합전'],['4b','4-2R 사생전'],['5a','5-1R 요리 천국'],['5b','5-2R 요리 지옥'],['6','결승']]};
   const unique=xs=>[...new Map(xs.map(x=>[x.season+'|'+x.id,x])).values()];
   const list=unique(data.dishes);
   const source=(url,label='출처')=>url&&!/notion\.(?:com|so)/i.test(url)?'<a class="inline-source" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':'';
@@ -31,13 +31,31 @@
     return names;
   };
   function records(c){return unique(data.dishes.filter(d=>d.season===c.season&&(c.dishes?.includes(d.id)||nameList(d).some(n=>matches(c,n)))));}
-  function lastRecord(c){return records(c).sort((a,b)=>labels[c.season].findIndex(x=>x[0]===a.roundKey)-labels[c.season].findIndex(x=>x[0]===b.roundKey)).at(-1);}
+  function lastRecord(c,dishes){return [...dishes].sort((a,b)=>labels[c.season].findIndex(x=>x[0]===a.roundKey)-labels[c.season].findIndex(x=>x[0]===b.roundKey)).at(-1);}
   const restaurantEliminations=new Set(['이미영','송하슬람','조광효','임태훈','이영숙','남정석','안유성']);
   function eliminated(c,k,ds){
     if(c.season===1&&k==='4a')return restaurantEliminations.has(c.name);
     if(!['1','2','revival','4b','5b','6'].includes(k))return false;
     const last=ds.at(-1);
     return !!last&&/탈락/.test(last.result||'')&&!/추가 생존|추가생존|슈퍼패스|패자부활전 진출/.test(last.result||'');
+  }
+  function finalLabel(c,last,dishes){
+    const recorded=c.final||'경연 기록 준비 중';
+    if(!last)return recorded;
+    const key=last.roundKey;
+    if(key==='6'){
+      const placing=(last.result||recorded).match(/준우승|우승/);
+      if(placing)return placing[0];
+    }
+    if(!/탈락/.test(recorded)&&!eliminated(c,key,[last]))return recorded;
+    if(key==='5b'){
+      const numbered=(recorded+' '+(last.result||'')).match(/(\d+)\s*차/);
+      // 차수가 생략된 5-2R 결과는 이 셰프의 차수별 요리 기록으로 확인한다.
+      const attempt=numbered?.[1]||dishes.filter(d=>d.roundKey==='5b').length;
+      return '5-2R 요리 지옥 '+attempt+'차전 탈락';
+    }
+    const round=labels[c.season].find(([roundKey])=>roundKey===key)?.[1];
+    return round?round+' 탈락':recorded;
   }
   for(const [season,rosterRows] of [[1,black1],[2,black2]]){
     rosterRows.forEach(([nickname,name,...extra],i)=>{
@@ -54,8 +72,16 @@
     data.chefs.push({id:'s1-white-'+d.id,name,season:1,team:'white',hidden:false,html:'',dishes:[],generated:true,url:d.url});
   }
   for(const c of data.chefs){
-    c.dishes=records(c).map(d=>d.id);
-    if(c.generated){const d=lastRecord(c);c.finalRound=labels[c.season].find(x=>x[0]===d?.roundKey)?.[1]||'';c.final=d?('마지막 확인: '+c.finalRound):'경연 기록 준비 중';if(d&&['2','revival','5b','6'].includes(d.roundKey)&&/탈락|우승/.test(d.result||''))c.final=c.finalRound+' / '+d.result;if(d&&c.season===1&&d.roundKey==='4a'&&restaurantEliminations.has(c.name))c.final='4R 레스토랑 미션 탈락';}
+    const dishes=records(c);
+    const d=lastRecord(c,dishes);
+    c.dishes=dishes.map(dish=>dish.id);
+    if(c.generated){
+      c.finalRound=labels[c.season].find(x=>x[0]===d?.roundKey)?.[1]||'';
+      c.final=d?('마지막 확인: '+c.finalRound):'경연 기록 준비 중';
+      if(d&&['2','revival','5b','6'].includes(d.roundKey)&&/탈락|우승/.test(d.result||''))c.final=c.finalRound+' / '+d.result;
+      if(d&&c.season===1&&d.roundKey==='4a'&&restaurantEliminations.has(c.name))c.final='4R 레스토랑 미션 탈락';
+    }
+    c.finalLabel=finalLabel(c,d,dishes);
   }
   const display=c=>c.nickname||c.name;
   const realName=c=>c.team==='black'&&c.nickname&&c.nickname!==c.name?c.name:'';
