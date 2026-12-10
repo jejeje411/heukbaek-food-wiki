@@ -474,3 +474,33 @@
   renderRoute();
   new MutationObserver(()=>window.WikiCompetition.stripNotion()).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
 })();
+
+/* 분석 페이지: 문단 끝에 붙은 출처 링크를 다음 줄의 작은 'Source:' 줄로 분리 */
+(()=>{
+  const root=document.getElementById('aboutDialog');
+  if(!root)return;
+  const isSep=n=>n.nodeType===3&&/^[\s,]*$/.test(n.textContent);
+  const endsSentence=s=>/[.?!다음함임)」”"]\s*$/.test(s);
+  function split(el){
+    if(el.dataset.srcDone||el.closest('.source-line,nav,.analysis-hub-grid,.winner-path,table'))return;
+    const nodes=[...el.childNodes];let i=nodes.length-1;const tail=[];
+    while(i>=0&&(isSep(nodes[i])||nodes[i].nodeName==='A')){tail.unshift(nodes[i]);i--;}
+    const links=tail.filter(n=>n.nodeName==='A');
+    if(!links.length||i<0)return;
+    const before=nodes.slice(0,i+1).map(n=>n.textContent).join('').trim();
+    if(before.length<12||!endsSentence(before))return;
+    const last=nodes[i];
+    if(last.nodeType===3)last.textContent=last.textContent.replace(/\s+$/,'');
+    const line=document.createElement('span');
+    line.className='source-line';
+    const internal=links.every(a=>(a.getAttribute('href')||'').startsWith('#about'));
+    line.append(internal?'관련: ':'Source: ');
+    links.forEach((a,k)=>{if(k)line.append(', ');line.append(a);});
+    tail.forEach(n=>{if(n.parentNode===el)n.remove();});
+    el.append(line);el.dataset.srcDone='1';
+  }
+  const run=()=>root.querySelectorAll('p,dd,li span,li').forEach(split);
+  let queued=false;
+  new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;run();});}).observe(root,{childList:true,subtree:true});
+  run();
+})();

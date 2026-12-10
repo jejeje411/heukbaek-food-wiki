@@ -240,3 +240,7 @@
   .season3-watch{padding:22px 18px}
 }
 @media(max-width:560px){.analysis-season-strip{grid-template-columns:minmax(0,1fr)}}
+
+/* 문단 끝 출처를 다음 줄의 작은 Source 줄로 */
+#aboutDialog .source-line{display:block;margin-top:6px;font-size:12px;line-height:1.6;font-weight:400;letter-spacing:0;color:var(--editorial-muted)}
+#aboutDialog .source-line a{font-size:inherit;font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px}
