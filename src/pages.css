@@ -215,3 +215,18 @@ body.chef-mode #archive .saved-filter{display:none}
 .detail-page .detail-photo,.trending-note,.detail-pending{border-radius:var(--wiki-radius-card)}
 #archive .search-box{border:1px solid #c8c8c8;border-radius:var(--wiki-radius-control);padding:10px 12px}
 #archive .search-box:focus-within{outline:2px solid #555;outline-offset:2px}
+
+.detail-page .profile-contacts{width:min(100%,560px);margin:19px 0 17px}
+.detail-page .profile-contact-links{display:flex;flex-wrap:wrap;gap:8px}
+.detail-page .profile-contact-links a{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:100%;padding:7px 11px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);color:inherit;text-decoration:none;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.detail-page .profile-contact-links a:hover{background:color-mix(in srgb,currentColor 7%,transparent);border-color:currentColor}
+.detail-page .profile-contact-links a span[aria-hidden]{flex:none}
+.detail-page .profile-restaurant{border-block:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.detail-page .profile-contact-links+.profile-restaurant{margin-top:15px}
+.detail-page .profile-restaurant summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-size:14px;font-weight:700}
+.detail-page .profile-restaurant summary::-webkit-details-marker{display:none}
+.detail-page .profile-restaurant summary::after{content:"";width:7px;height:7px;margin-right:5px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.detail-page .profile-restaurant[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.detail-page .profile-restaurant-body{padding:2px 0 13px}
+.detail-page .profile-restaurant-names{margin:0 0 8px;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.detail-page .profile-restaurant-names:last-child{margin-bottom:0}

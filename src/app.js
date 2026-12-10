@@ -2,6 +2,7 @@
   'use strict';
   const DATA=window.WIKI_DATA, competition=window.WikiCompetition;
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const chefResources=JSON.parse($('#chef-resource-data')?.textContent||'{}');
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>';
   const bookmark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
@@ -79,11 +80,30 @@
     $('#dialogBody').innerHTML=`<div class="detail-topline">SEASON 0${d.season}<i></i>${teamName(d.team)}<i></i>${esc(shortRound(d))}</div><h1 id="detailTitle" tabindex="-1">${esc(d.title)}</h1>${trending}${d.photo?`<img class="detail-photo" src="${esc(d.photo)}" alt="${esc(d.title)}"><p class="photo-credit">${esc(d.photoCredit||'노션에 등록된 방송 사진')} / <a href="${esc(d.photoSource||d.url)}" target="_blank" rel="noopener noreferrer">사진 출처 ↗</a></p>`:''}${facts}${window.WikiRatings.section(d)}${prose}${experienceHTML(d)}<div class="detail-actions"><a class="primary" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">노션 상세 기록 ${arrow}</a><button id="detailSave" data-save="${id}" aria-pressed="${saved.has(id)}">${bookmark}${saved.has(id)?'저장한 요리':'이 요리 저장'}</button></div>`;
     showDetail();
   }
+  function chefContactLink({label,href,name}){
+    return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">
+      <span>${esc(label)}${name?' ('+esc(name)+')':''}</span><span aria-hidden="true">↗</span>
+    </a>`;
+  }
+  function chefContacts(id){
+    const resources=chefResources[id];
+    if(!resources)return '';
+    const {profile,restaurant}=resources;
+    const personal=profile?`<nav class="profile-contact-links" aria-label="셰프 외부 링크">${profile.map(chefContactLink).join('')}</nav>`:'';
+    const dining=restaurant?`<details class="profile-restaurant">
+      <summary>식당 정보</summary>
+      <div class="profile-restaurant-body">
+        ${restaurant.names.length?`<p class="profile-restaurant-names">${restaurant.names.map(esc).join(', ')}</p>`:''}
+        ${restaurant.links.length?`<nav class="profile-contact-links" aria-label="식당 외부 링크">${restaurant.links.map(chefContactLink).join('')}</nav>`:''}
+      </div>
+    </details>`:'';
+    return `<div class="profile-contacts">${personal}${dining}</div>`;
+  }
   function openChef(id){
     const c=chefsById.get(id)||DATA.chefs.find(c=>c.name===id&&c.season===state.season);if(!c)return;
     $('#detailDialog').dataset.team=c.team;delete $('#dialogBody').dataset.dishId;
     $('#dialogContext').textContent=`SEASON 0${c.season} / ${c.hidden?'히든 백수저':teamName(c.team)} / 셰프 노트`;
-    $('#dialogBody').innerHTML=`<div class="profile-banner"><div class="detail-topline">SEASON 0${c.season}<i></i>${c.hidden?'히든 백수저':teamName(c.team)}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}</h1>${c.team==='black'&&c.nickname&&c.nickname!==c.name?`<p class="profile-nickname">본명 ${esc(c.name)}</p>`: ''}<p class="profile-final">${esc(c.final)}</p>${c.nameSource?`<a class="profile-source" href="${esc(c.nameSource)}" target="_blank" rel="noopener noreferrer">이름 출처</a>`:c.nickname?'<span class="profile-source">이름 출처: 팀 수집 자료</span>':''}</div>${competition.profile(c)}<div class="chef-profile">${c.html}</div>`;
+    $('#dialogBody').innerHTML=`<div class="profile-banner"><div class="detail-topline">SEASON 0${c.season}<i></i>${c.hidden?'히든 백수저':teamName(c.team)}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}</h1>${c.team==='black'&&c.nickname&&c.nickname!==c.name?`<p class="profile-nickname">본명 ${esc(c.name)}</p>`: ''}${chefContacts(c.id)}<p class="profile-final">${esc(c.final)}</p>${c.nameSource?`<a class="profile-source" href="${esc(c.nameSource)}" target="_blank" rel="noopener noreferrer">이름 출처</a>`:c.nickname?'<span class="profile-source">이름 출처: 팀 수집 자료</span>':''}</div>${competition.profile(c)}<div class="chef-profile">${c.html}</div>`;
     const tables=$$('#dialogBody .chef-profile table');if(tables[1])tables[1].classList.add('round-table');
     $$('#dialogBody a').forEach(a=>{const id=idFromUrl(a.href);if(a.getAttribute('href')?.startsWith('#'))return;if(dishesById.has(id)){a.dataset.openDish=id;a.href='#dish/'+id+'/'+c.team;a.removeAttribute('target');a.removeAttribute('rel');a.title='요리 페이지로 이동';}else{a.target='_blank';a.rel='noopener noreferrer';}});showDetail();
   }
