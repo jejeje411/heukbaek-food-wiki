@@ -144,7 +144,7 @@
       const out=entries.length&&eliminated(c,k,entries);
       const restaurant=c.season===1&&k==='4a';
       const dishes=entries.map(d=>{
-        const result=(d.result||'결과 확인 필요').replace(' → 에드워드 리 파이널 진출','');
+        const result=(d.result||'').replace(' → 에드워드 리 파이널 진출','');
         return '<div class="round-profile-entry">'+dishLink(d)+(restaurant?'':'<small>'+esc(result)+'</small>')+'</div>';
       }).join('');
       const teamResults=restaurant?[...new Set(entries.map(d=>d.result).filter(Boolean))]:[];
@@ -189,7 +189,7 @@
         break;
     }
     const episode=d.firstEpisode?d.firstEpisode+'화':d.episode;
-    return '시즌 '+d.season+' '+(episode||'회차 확인 필요')+' / '+name;
+    return '시즌 '+d.season+' '+(episode||'')+' / '+name;
   }
   function dishSections(d,roundLabel){
     const prose=(d.sections||[]).filter(s=>!s.title.includes('한 줄')&&!/실제 요리|레시피/.test(s.title));
@@ -205,10 +205,10 @@
     const roundNotes=d.round.match(/(?:주재료|주제 식재료):\s*[^)]+(?=\)$)|(?:주재료|주제 식재료):[^.]+|메뉴 가격 [\d,]+원|제한시간 \d+분|\d+인분/g)||[];
     const mission=[criteria(d.season,d.roundKey),...roundNotes].join(' / ');
     return section('미션과 평가 방식','<p>'+esc(roundLabel)+'</p><p>'+esc(mission)+' '+source(d.roundSource||d.url)+'</p><a class="round-stage-link" href="'+roundHref(d.season,d.roundKey)+'">이 라운드 전체 대진과 결과 보기</a>')+
-      section('설명과 재료',paras(description)||'<p>'+esc(d.ingredients||'상세 재료 확인 필요')+'</p>')+
-      section('요리에 담긴 서사와 방송 장면',paras(story)||'<p class="round-empty">별도로 확인된 서사 기록이 아직 없어요.</p>')+
-      section('심사위원 반응과 평가',judgeComparison?(judgeComparison+(reaction.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reaction)+'</details>':'')):(paras(reaction)||'<p class="round-empty">구체적인 심사평은 현재 수집 자료에서 확인되지 않았어요.</p>'))+
-      (rival?'<aside class="detail-section related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'결과 확인 필요')+'</small></aside>':'');
+      ((paras(description)||d.ingredients)?section('설명과 재료',paras(description)||'<p>'+esc(d.ingredients)+'</p>'):'')+
+      (story.length?section('요리에 담긴 서사와 방송 장면',paras(story)):'')+
+      ((judgeComparison||reaction.length)?section('심사위원 반응과 평가',judgeComparison?(judgeComparison+(reaction.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reaction)+'</details>':'')):paras(reaction)):'')+
+      (rival?'<aside class="detail-section related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'')+'</small></aside>':'');
   }
   // 대진 카드: 시즌과 회차는 라운드 머리말에 한 번만 표시하고, 결과는 배지 하나로만 보여준다. 상세 결과 문구는 요리 상세 화면에서 본다.
   function matchCard(d,look){const shared=isSharedDish(d),visual=window.WikiRoundVisual,out=visual.outcome(d),score=visual.score(d),chefs=[...new Set(nameList(d).map(n=>chefFor(n,d.season)).filter(Boolean))];return '<article class="match-card" data-team="'+(shared?themeTeam():look||d.team)+'"'+(shared?' data-auto-team':'')+' data-match-outcome="'+out.type+'"'+(score!==null?' data-match-score="'+score+'"':'')+'>'+(d.photo?'<a class="match-photo" href="'+dishHref(d)+'"><img loading="lazy" src="'+esc(d.photo)+'" alt="'+esc(d.title)+'"></a>':'')+'<div class="match-info"><div class="match-result-line'+(score!==null?' has-score':'')+'">'+(score!==null?'<span class="match-score">'+score+'<small>점</small></span>'+badge(out):badge(out))+'</div>'+dishLink(d)+'<p class="match-chefs">'+chefs.map(c=>chefLink(c.name,c.season)).join(', ')+'</p>'+'</div></article>';}

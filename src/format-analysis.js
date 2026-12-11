@@ -36,7 +36,7 @@
       'revival':['패자부활전','기지와 제약 대응','탈락한 셰프들이 편의점 식재료를 활용해 재도전한다.','Top Chef의 Last Chance Kitchen은 탈락자에게 복귀 기회를 준다. 마스터셰프의 미스터리 박스는 제한된 재료에 대응하는 미션이다.','재도전 기회에 익숙한 재료의 변신이 더해진다. 시청자는 자주 보던 재료로 셰프의 기술을 확인할 수 있다.',['lastChance','box'],netflix],
       '4a':['레스토랑 미션','외식업 실전','팀별로 메뉴를 설계하고 손님에게 판매한 뒤 매출을 기준으로 경쟁한다.','Top Chef의 Restaurant Wars는 2006년부터 팀별 레스토랑 콘셉트와 운영을 겨루었다. 헬스키친도 주방 서비스 역량을 평가한다.','평가 기준이 심사위원의 시식에서 손님의 선택과 매출로 바뀐다. 맛 말고도 메뉴 구성, 가격, 수요를 읽는 감각이 생존을 가른다.',['restaurant','hell'],netflix],
       '5a':['인생을 요리하라','정체성과 완성도','각자의 삶을 담은 요리를 만들고 두 심사위원의 점수를 합산한다.','Top Chef 시즌 8에서는 과거와 가족의 기억을 담은 요리를 요구했다.','요리사의 경력과 이야기를 한 접시에 모으고, 심사위원마다 다른 점수로 해석 차이를 보여준다.',['life'],'https://www.youtube.com/watch?v=SpricsaNsz0'],
-      '5b':['무한 요리 지옥','창의성과 지속력','두부라는 하나의 재료로 여러 차례 다른 요리를 만들어 생존을 겨룬다.','Top Chef 시즌 18의 2021년 두부 토너먼트 역시 여러 차례의 두부 대결로 탈락자를 결정했다. 당시 에드워드 리가 미션을 소개했다.','같은 재료를 반복해 써야 하니 아이디어의 폭과 체력, 시간 관리까지 드러난다. 소재는 비슷하지만 제작진이 직접 가져왔는지는 확인되지 않았다.',['tofu'],'https://www.youtube.com/watch?v=3ZUL9il_beI'],
+      '5b':['무한 요리 지옥','창의성과 지속력','두부라는 하나의 재료로 여러 차례 다른 요리를 만들어 생존을 겨룬다.','Top Chef 시즌 18의 2021년 두부 토너먼트 역시 여러 차례의 두부 대결로 탈락자를 결정했다. 당시 에드워드 리가 미션을 소개했다.','같은 재료를 반복해 써야 하니 아이디어의 폭과 체력, 시간 관리까지 드러난다.',['tofu'],'https://www.youtube.com/watch?v=3ZUL9il_beI'],
       '6':['이름을 건 요리','자기 표현','마지막 두 셰프가 자신의 이름을 건 요리로 결승을 치른다.','Top Chef Masters 시즌 5 결승도 셰프의 과거와 현재, 경력을 요리로 표현하게 했다.','닉네임으로 시작한 경연이 자기 이름과 요리 철학으로 끝난다. 요리사 개인의 이야기가 마지막 평가의 배경이 된다.',['finale'],netflix]
     },
     2:{
@@ -102,7 +102,7 @@
       content=scoreSide('백종원',score.paik,score.paikNote)+scoreSide('안성재',score.ahn,score.ahnNote);
       reading=`<div class="judge-result"><strong>점수 차이 ${gap}점</strong><span>합계 ${score.paik+score.ahn}점 / 200점</span></div>`;
       if(d.id==='ca9ff0567df883ccb9c101041ecf0742')reading+='<p class="judge-reading">우리의 해석: 점수 차이와 안성재의 발언을 함께 보면, 완성된 맛에 대한 평가와 요리의 이름 및 의도에 대한 해석이 달라질 수 있음을 보여준다. 백종원의 구체적 평가 이유는 확인 전이다.</p>';
-      else if(d.id==='408ff0567df8804193b5d74809d62808')reading+='<p class="judge-reading">같은 셰프가 만든 두 번째 요리인 '+dishLink(byId.get('408ff0567df880bd83e6f7ea74ca88ff'))+'에서는 점수 차이가 2점으로 줄었다. 원인을 알려면 원방송 심사평을 추가로 확인해야 한다.</p>';
+      else if(d.id==='408ff0567df8804193b5d74809d62808')reading+='<p class="judge-reading">같은 셰프가 만든 두 번째 요리인 '+dishLink(byId.get('408ff0567df880bd83e6f7ea74ca88ff'))+'에서는 점수 차이가 2점으로 줄었다.</p>';
     }else if(vote){
       title='첫 투표 1:1, 서로 다른 선택';
       content=voteSide('백종원',vote.paikId,vote.paikNote)+voteSide('안성재',vote.ahnId,vote.ahnNote);
@@ -110,11 +110,11 @@
     }else if(isSplit){
       title='첫 투표에서 의견이 갈렸다';
       content=voteSide('백종원')+voteSide('안성재');
-      reading=`<p class="judge-reading">1:1 동점이 확인되지만 어느 심사위원이 어느 요리를 선택했는지는 현재 자료에서 확인되지 않았다. <strong>최종 결과:</strong> ${esc(d.result)}</p>`;
+      reading=`<p class="judge-reading">첫 투표는 1:1 동점이었다. <strong>최종 결과:</strong> ${esc(d.result)}</p>`;
     }else{
       title='심사위원의 의견이 일치했다';
       content='<article class="judge-side"><span class="judge-name">백종원</span><strong class="judge-choice">동일한 판정</strong></article><article class="judge-side"><span class="judge-name">안성재</span><strong class="judge-choice">동일한 판정</strong></article>';
-      reading=`<p class="judge-reading">2:0 또는 만장일치 판정이 기록되었다. <strong>이 요리의 결과:</strong> ${esc(d.result)}. 개별 판단의 구체적 이유는 추가 확인이 필요하다.</p>`;
+      reading=`<p class="judge-reading">2:0 또는 만장일치 판정이 기록되었다. <strong>이 요리의 결과:</strong> ${esc(d.result)}.</p>`;
     }
     return `<div class="judge-panel"><header><span class="format-kicker">TWO PERSPECTIVES / 방송 심사</span><h4>${title}</h4></header><div class="judge-columns">${content}</div>${reading}<p class="format-footnote">팀 아카이빙의 방송 기록을 요약했다. 개별 평가는 원문 직접 인용이 아니며, 육각형 팀 평가와 별개다. ${archiveSource(d)}</p></div>`;
   }
