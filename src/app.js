@@ -144,10 +144,13 @@
     const team = c.hidden ? '히든 백수저' : teamName(c.team);
     const portrait = window.WikiChefPortraits.card(c);
     return `<a href="#chef/${c.id}" class="chef-card" data-team="${c.team}" data-open-chef="${c.id}">
-      <div class="chef-card-heading">${portrait}<div class="chef-identity">
-        <h3>${name}</h3>${realName}<span class="sr-only">${team}</span>
-      </div></div>
-      <p class="chef-final${c.finalRank ? ' has-rank' : ''}">${esc(c.standingLabel)}</p>
+      <div class="chef-card-heading">
+        <div class="chef-identity">
+          <h3>${name}</h3>${realName}<span class="sr-only">${team}</span>
+          <p class="chef-final${c.finalRank ? ' has-rank' : ''}">${esc(c.standingLabel)}</p>
+        </div>
+        ${portrait}
+      </div>
       <div class="chef-mini-rounds" aria-hidden="true">${bars}</div>
       <div class="chef-bottom"><span>요리 기록 <strong>${dishCount}</strong></span>${arrow}</div>
     </a>`;

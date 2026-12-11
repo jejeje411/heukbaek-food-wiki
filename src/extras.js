@@ -768,7 +768,13 @@ const wikiResultShare = (() => {
       rankStatus.textContent = total ? heading + ' / 총 ' + total + '표' : heading + '에 집계된 투표가 없습니다.';
       for (const {item, votes} of ordered.slice(0, 10)) {
         const entry = document.createElement('li');
-        entry.textContent = labelFor(item, type) + ' / ' + votes + '표 (' + (100 * votes / total).toFixed(1) + '%)';
+        const label = labelFor(item, type) + ' / ' + votes + '표 (' + (100 * votes / total).toFixed(1) + '%)';
+        const portrait = type === 'chef' ? window.WikiChefPortraits.card(item) : '';
+        if (portrait) {
+          entry.innerHTML = `<span class="cup-ranked-chef"><span>${escape(label)}</span>${portrait}</span>`;
+        } else {
+          entry.textContent = label;
+        }
         ranks.append(entry);
       }
       ranks.hidden = !total;
@@ -887,6 +893,8 @@ const wikiResultShare = (() => {
       return `<div class="play-media"><img src="${escape(item.photo)}" alt="" decoding="async"></div>`;
     }
     if (cupType === 'dish') return '<div class="play-media play-placeholder" aria-hidden="true">사진 준비 중</div>';
+    const portrait = window.WikiChefPortraits.card(item);
+    if (portrait) return portrait;
     const team = item.team === 'black' ? '흑수저' : '백수저';
     return `<div class="play-media play-placeholder" data-cup-team="${escape(item.team)}" aria-hidden="true">${team}</div>`;
   }
@@ -902,7 +910,7 @@ const wikiResultShare = (() => {
         <p class="taste-kicker">${roundLabel} / ${offset / 2 + 1}번째 대결</p>
         <h1 id="cupMatch">${round.length === 2 ? '마지막 한 표를 골라주세요.' : '다음 라운드에 올릴 후보는?'}</h1>
       </div>
-      <div class="play-pair" role="group" aria-label="승자로 올릴 후보 선택">
+      <div class="play-pair" data-cup-type="${cupType}" role="group" aria-label="승자로 올릴 후보 선택">
         ${round.slice(offset, offset + 2).map(item => `<button type="button" class="play-card" data-cup-pick="${escape(item.id)}">
           ${cupMedia(item)}<span class="play-card-info"><span><strong>${escape(labelFor(item, cupType))}</strong>
             <small>시즌 ${escape(item.season)}</small></span><span aria-hidden="true">→</span></span>
@@ -949,7 +957,7 @@ const wikiResultShare = (() => {
             <button class="taste-link" id="cupVoteRetry" type="button"${sendVote || voted ? ' hidden' : ''}>이 우승자 투표하기</button>` : ''}
         </div>
       </header>
-      <section class="taste-result-recommendation" aria-label="우승자 상세 기록">
+      <section class="taste-result-recommendation" data-cup-type="${cupType}" aria-label="우승자 상세 기록">
         <div class="taste-result-photo play-winner">${cupMedia(winner)}</div>
         <div class="taste-result-info">
           <p class="taste-dish-season">시즌 ${escape(winner.season)} / ${winner.team === 'black' ? '흑수저' : '백수저'}</p>
@@ -964,7 +972,7 @@ const wikiResultShare = (() => {
     </div>`;
     wikiResultShare.mount(cupBox, {
       title: cupTitle, subtitle: conditions, label: '내 월드컵 우승자', result: name,
-      photo: cupType === 'dish' ? winner.photo : '',
+      photo: cupType === 'dish' ? winner.photo : window.WikiChefPortraits.photoUrl(winner),
       badge: cupType === 'dish' ? '나의 최애 요리' : winner.team === 'black' ? '흑수저' : '백수저',
       fileName: 'heukbaek-worldcup.png',
     });

@@ -108,9 +108,13 @@
       's1-white-bd0ff0567df882f2ac4f811ad267f58e', // 최현석
     ]);
 
+  function photoUrl(chef) {
+    return sources.has(chef?.id) ? 'assets/chef-portraits/' + encodeURIComponent(chef.id) + '.webp' : '';
+  }
+
   function image(chef, alt, lazy = false) {
     return `<span class="chef-portrait">
-      <img src="assets/chef-portraits/${encodeURIComponent(chef.id)}.webp" width="432" height="372" alt="${escape(alt)}" decoding="async"${lazy ? ' loading="lazy"' : ''}>
+      <img src="${photoUrl(chef)}" width="432" height="372" alt="${escape(alt)}" decoding="async"${lazy ? ' loading="lazy"' : ''}>
     </span>`;
   }
 
@@ -134,5 +138,5 @@
     </a>`;
   }
 
-  window.WikiChefPortraits = {card, profile, quiz};
+  window.WikiChefPortraits = {card, profile, quiz, photoUrl};
 })();

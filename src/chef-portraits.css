@@ -10,23 +10,19 @@
   width: 100%;
   height: auto;
 }
-.chef-card { container-type: inline-size; }
-.chef-card-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-.chef-card-heading .chef-portrait { flex: 0 0 clamp(88px, 40%, 124px); }
-.chef-identity { min-width: 0; }
-.chef-card .chef-identity h3 {
-  font-size: clamp(20px, 9cqi, 26px);
-  line-height: 1.22;
-  margin: 0;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+.chef-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
 }
-.chef-card .chef-identity .chef-card-real { margin: 5px 0 0; }
-.chef-card .chef-final { min-height: 0; font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
+.chef-card-heading .chef-portrait { flex: 0 0 clamp(88px, 36%, 124px); }
+.chef-identity { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
+.chef-card .chef-final { min-height: 0; font-size: 13px; line-height: 1.5; margin: 0; }
 .chef-card .chef-final.has-rank { color: inherit; font-weight: 700; }
-@container (max-width: 195px) {
-  .chef-card-heading { flex-direction: column; align-items: stretch; gap: 10px; }
-  .chef-card-heading .chef-portrait { flex: none; width: 100%; }
+@media (max-width: 590px) {
+  #contentGrid.chef-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .profile-banner.has-portrait {
   display: grid;
@@ -57,4 +53,32 @@
     grid-template-columns: minmax(0, 1fr) clamp(118px, 34vw, 172px);
     gap: 12px;
   }
+}
+
+#gamesPage .play-pair[data-cup-type="chef"] .play-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(90px, 36%, 156px);
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 22px);
+  padding: clamp(12px, 1.5vw, 20px);
+}
+#gamesPage .play-pair[data-cup-type="chef"] .play-card-info {
+  grid-area: 1 / 1;
+  padding: 0;
+  min-width: 0;
+  word-break: keep-all;
+}
+#gamesPage .play-pair[data-cup-type="chef"] .play-card > :first-child { grid-area: 1 / 2; }
+#gamesPage .taste-result-recommendation[data-cup-type="chef"] {
+  grid-template-columns: minmax(0, 1fr) clamp(100px, 35%, 220px);
+  gap: clamp(12px, 3vw, 36px);
+  padding: clamp(14px, 3vw, 32px);
+}
+#gamesPage [data-cup-type="chef"] .taste-result-info { grid-area: 1 / 1; padding: 0; min-width: 0; overflow-wrap: anywhere; }
+#gamesPage [data-cup-type="chef"] .play-winner { grid-area: 1 / 2; background: transparent; }
+#gamesPage [data-cup-type="chef"] .play-winner img { aspect-ratio: auto; display: block; }
+.cup-ranked-chef { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+.cup-ranked-chef .chef-portrait { flex: 0 0 48px; border-radius: 6px; }
+@media (max-width: 600px) {
+  #gamesPage .play-pair[data-cup-type="chef"] { grid-template-columns: minmax(0, 1fr); }
 }
