@@ -108,19 +108,22 @@
       's1-white-bd0ff0567df882f2ac4f811ad267f58e', // 최현석
     ]);
 
-  function image(chef, alt) {
+  function image(chef, alt, lazy = false) {
     return `<span class="chef-portrait">
-      <img src="assets/chef-portraits/${encodeURIComponent(chef.id)}.webp" width="432" height="372" alt="${escape(alt)}" decoding="async">
+      <img src="assets/chef-portraits/${encodeURIComponent(chef.id)}.webp" width="432" height="372" alt="${escape(alt)}" decoding="async"${lazy ? ' loading="lazy"' : ''}>
     </span>`;
+  }
+
+  function card(chef) {
+    return sources.has(chef?.id) ? image(chef, '', true) : '';
   }
 
   function profile(chef) {
     const source = sources.get(chef?.id);
     if (!source) return '';
-    return `<figure class="profile-portrait">
+    return `<figure class="profile-portrait" data-photo-source="${escape(source.url)}">
       ${image(chef, display(chef) + ' 셰프')}
-      <figcaption><a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer"
-        title="${escape(source.label)}" aria-label="사진 출처 ${escape(source.label)} (새 창)">사진 출처 ↗</a></figcaption>
+      <figcaption class="sr-only">사진 출처 ${escape(source.label)}</figcaption>
     </figure>`;
   }
 
@@ -131,5 +134,5 @@
     </a>`;
   }
 
-  window.WikiChefPortraits = {profile, quiz};
+  window.WikiChefPortraits = {card, profile, quiz};
 })();

@@ -90,10 +90,12 @@ export async function check() {
   for (const chef of data.chefs) {
     const filename = encodeURIComponent(chef.id) + '.webp';
     const file = directory + filename;
+    const card = portraits.card(chef);
     const profile = portraits.profile(chef);
     const quiz = portraits.quiz(chef);
-    if (!portraitFiles.has(filename) && !profile && !quiz) continue;
-    if (!profile.includes(`src="${file}"`) || !profile.includes('href="https://') ||
+    if (!portraitFiles.has(filename) && !card && !profile && !quiz) continue;
+    if (!card.includes(`src="${file}"`) || !profile.includes(`src="${file}"`) ||
+        !profile.includes('data-photo-source="https://') || profile.includes('<a ') ||
         !quiz.includes(`src="${file}"`) || !quiz.includes(`href="#chef/${encodeURIComponent(chef.id)}"`)) {
       throw new Error('셰프 사진과 퀴즈 연결을 확인하세요: ' + competition.display(chef));
     }

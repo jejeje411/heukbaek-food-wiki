@@ -10,21 +10,34 @@
   width: 100%;
   height: auto;
 }
+.chef-card { container-type: inline-size; }
+.chef-card-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.chef-card-heading .chef-portrait { flex: 0 0 clamp(88px, 40%, 124px); }
+.chef-identity { min-width: 0; }
+.chef-card .chef-identity h3 {
+  font-size: clamp(20px, 9cqi, 26px);
+  line-height: 1.22;
+  margin: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.chef-card .chef-identity .chef-card-real { margin: 5px 0 0; }
+.chef-card .chef-final { min-height: 0; font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
+.chef-card .chef-final.has-rank { color: inherit; font-weight: 700; }
+@container (max-width: 195px) {
+  .chef-card-heading { flex-direction: column; align-items: stretch; gap: 10px; }
+  .chef-card-heading .chef-portrait { flex: none; width: 100%; }
+}
 .profile-banner.has-portrait {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 144px;
+  grid-template-columns: minmax(0, 1fr) clamp(208px, 22vw, 260px);
   align-items: start;
-  gap: 18px;
+  gap: clamp(16px, 3vw, 36px);
 }
 .profile-banner.has-portrait > div { min-width: 0; }
 .profile-portrait { margin: 0; }
-.profile-portrait figcaption {
-  margin-top: 7px;
-  font-size: 11px;
-  line-height: 1.5;
-  text-align: right;
-}
-.profile-portrait a, .quiz-chef-portrait {
+.profile-elimination { margin-inline-start: .7em; font-weight: 400; }
+.quiz-chef-portrait {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -38,10 +51,10 @@
   font-size: 14px;
   font-weight: 650;
 }
-.quiz-chef-portrait .chef-portrait { width: 64px; flex: 0 0 64px; }
+.quiz-chef-portrait .chef-portrait { width: 80px; flex: 0 0 80px; }
 @media (max-width: 560px) {
   .profile-banner.has-portrait {
-    grid-template-columns: minmax(0, 1fr) 96px;
+    grid-template-columns: minmax(0, 1fr) clamp(118px, 34vw, 172px);
     gap: 12px;
   }
 }

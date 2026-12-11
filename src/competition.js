@@ -98,6 +98,13 @@
     const name=d.chefs[0]; if(chefFor(name,1))continue;
     data.chefs.push({id:'s1-white-'+d.id,name,season:1,team:'white',hidden:false,html:'',dishes:[],generated:true,url:d.url});
   }
+  // 결승 결과와 한 명씩 탈락한 무한 요리 지옥의 역순으로 확정되는 개인 성적.
+  // https://m.namu.moe/w/흑백요리사:%20요리%20계급%20전쟁(시즌%201)/진행%20결과
+  // https://m.namu.moe/w/흑백요리사:%20요리%20계급%20전쟁(시즌%202)/진행%20결과
+  const finalStandings = {
+    1: ['나폴리 맛피아', '에드워드 리', '트리플 스타', '요리하는 돌아이', '장호준', '이모카세 1호', '정지선', '최현석'],
+    2: ['최강록', '요리괴물', '후덕죽', '정호영', '술 빚는 윤주모', '선재스님', '임성근'],
+  };
   for(const c of data.chefs){
     const dishes=records(c);
     const d=lastRecord(c,dishes);
@@ -109,6 +116,10 @@
       if(d&&c.season===1&&d.roundKey==='4a'&&restaurantEliminations.has(c.name))c.final='4R 레스토랑 미션 탈락';
     }
     c.finalLabel=finalLabel(c,d,dishes);
+    const place = (finalStandings[c.season] || []).indexOf(c.nickname || c.name) + 1;
+    c.finalRank = place || null;
+    const distinction = place === 1 ? ' (우승)' : place === 2 ? ' (준우승)' : '';
+    c.standingLabel = place ? '최종 ' + place + '위' + distinction : c.finalLabel;
   }
   const display=c=>c.nickname||c.name;
   const realName=c=>c.team==='black'&&c.nickname&&c.nickname!==c.name?c.name:'';
