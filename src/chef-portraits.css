@@ -1,18 +1,13 @@
 .chef-portrait {
-  position: relative;
   display: block;
   overflow: hidden;
   aspect-ratio: 144 / 124;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #242424;
 }
 .chef-portrait img {
-  position: absolute;
-  top: var(--portrait-top);
-  left: var(--portrait-left);
   display: block;
-  width: var(--portrait-width);
-  max-width: none;
+  width: 100%;
   height: auto;
 }
 .profile-banner.has-portrait {
@@ -21,6 +16,7 @@
   align-items: start;
   gap: 18px;
 }
+.profile-banner.has-portrait > div { min-width: 0; }
 .profile-portrait { margin: 0; }
 .profile-portrait figcaption {
   margin-top: 7px;
@@ -42,7 +38,7 @@
   font-size: 14px;
   font-weight: 650;
 }
-.quiz-chef-portrait .chef-portrait { flex: 0 0 64px; }
+.quiz-chef-portrait .chef-portrait { width: 64px; flex: 0 0 64px; }
 @media (max-width: 560px) {
   .profile-banner.has-portrait {
     grid-template-columns: minmax(0, 1fr) 96px;
