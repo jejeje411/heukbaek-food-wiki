@@ -586,6 +586,15 @@ const wikiResultShare = (() => {
     quizQuestion();
   }
 
+  function quizPortrait(question) {
+    if (question.mode === 'chef') return window.WikiChefPortraits.quiz(question.answer);
+    const {dish} = question;
+    const [name] = dish.chefs;
+    if (dish.chefs.length !== 1 || /\(팀장|\(팀\)/.test(name) ||
+        dish.factRows?.some(fact => fact.label === '팀 구성')) return '';
+    return window.WikiChefPortraits.quiz(chefFor(name, dish.season));
+  }
+
   function quizQuestion(showFeedback = false) {
     const {questions, index, answers} = quiz;
     const question = questions[index];
@@ -621,6 +630,7 @@ const wikiResultShare = (() => {
             }).join('')}
           </div>
           ${answered ? `<p id="quizFeedback" class="play-feedback" role="status">${correct ? '정답이에요.' : '정답은 ' + escape(labelFor(question.answer, question.mode)) + '입니다.'}</p>
+            ${quizPortrait(question)}
             <div class="play-actions">
               <a class="taste-link" href="${detailLink(question.dish)}">요리 기록 보기</a>
               <a class="taste-link" href="${escape(question.source)}" target="_blank" rel="noopener noreferrer">문제 출처</a>

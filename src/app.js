@@ -217,11 +217,13 @@
     const results=seasons.map(chef=>`<p class="profile-final">${esc(chef.finalLabel)}${seasons.length>1?` (시즌 ${chef.season})`:''}</p>`).join('');
     const contacts=seasons.find(chef=>chefResources[chef.id])?.id;
     const realName=c.team==='black'&&c.name&&c.nickname&&c.nickname!==c.name?` <small class="profile-nickname">${esc(c.name)}</small>`:'';
+    const portrait=window.WikiChefPortraits.profile(c);
+    const profileHeading=`<div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${chefContacts(contacts)}${results}`;
     $('#detailDialog').removeAttribute('data-auto-team');
     $('#detailDialog').removeAttribute('data-white-alliance');
     $('#detailDialog').dataset.team=c.team;delete $('#dialogBody').dataset.dishId;
     $('#dialogContext').textContent=`SEASON 0${c.season} / ${c.hidden?'히든 백수저':teamName(c.team)} / 셰프 노트`;
-    $('#dialogBody').innerHTML=`<div class="profile-banner"><div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${chefContacts(contacts)}${results}</div>${competition.profile(c,seasons)}`;
+    $('#dialogBody').innerHTML=`<div class="profile-banner${portrait?' has-portrait':''}">${portrait?`<div>${profileHeading}</div>${portrait}`:profileHeading}</div>${competition.profile(c,seasons)}`;
     showDetail();
   }
   function resetFilters(){state.query='';state.round='all';state.team='all';state.savedOnly=false;state.trendingOnly=false;state.limit=24;$('#search').value='';$('#savedOnly').checked=false;$('#trendingOnly').checked=false;render();}

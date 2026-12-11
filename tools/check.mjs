@@ -9,7 +9,7 @@ export const sourceRoot = path.join(projectRoot, 'src');
 export async function check() {
   const html = await readFile(path.join(sourceRoot, 'index.html'), 'utf8');
   const scriptNames = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1].split(/[?#]/,1)[0]);
-  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,round-visuals.js,format-analysis.js,format-stories.js,conclusion.js,app.js,extras.js,pages.js,theme.js') {
+  if (scriptNames.join(',') !== 'data.js,ratings.js,competition.js,chef-portraits.js,round-visuals.js,format-analysis.js,format-stories.js,conclusion.js,app.js,extras.js,pages.js,theme.js') {
     throw new Error('기존 화면에 필요한 스크립트와 로딩 순서를 확인하세요.');
   }
   for (const name of scriptNames) {

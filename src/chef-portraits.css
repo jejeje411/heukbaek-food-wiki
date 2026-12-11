@@ -1,0 +1,51 @@
+.chef-portrait {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 144 / 124;
+  border-radius: 10px;
+  background: #242424;
+}
+.chef-portrait img {
+  position: absolute;
+  top: var(--portrait-top);
+  left: var(--portrait-left);
+  display: block;
+  width: var(--portrait-width);
+  max-width: none;
+  height: auto;
+}
+.profile-banner.has-portrait {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 144px;
+  align-items: start;
+  gap: 18px;
+}
+.profile-portrait { margin: 0; }
+.profile-portrait figcaption {
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: right;
+}
+.profile-portrait a, .quiz-chef-portrait {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#gamesPage .quiz-chef-portrait {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.quiz-chef-portrait .chef-portrait { flex: 0 0 64px; }
+@media (max-width: 560px) {
+  .profile-banner.has-portrait {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 12px;
+  }
+}
