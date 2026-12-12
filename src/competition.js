@@ -123,7 +123,8 @@
   }
   const display=c=>c.nickname||c.name;
   const realName=c=>c.team==='black'&&c.nickname&&c.nickname!==c.name?c.name:'';
-  const displayFull=c=>display(c)+(realName(c)?' ('+realName(c)+')':'');
+  // 본명 안에 괄호가 또 있으면(타미 리 (이동준)) 괄호가 겹치지 않게 쉼표로 바꾼다.
+  const displayFull=c=>{const r=realName(c);return display(c)+(r?' ('+r.replace(/\s*\(([^()]+)\)\s*$/,', $1')+')':'');};
   const chefLink=(name,season)=>{const c=chefFor(name,season);return c?'<a class="round-chef-link" href="#chef/'+c.id+'">'+esc(display(c))+(realName(c)?'<small class="round-chef-real"> '+esc(realName(c))+'</small>':'')+'</a>':esc(clean(name));};
   const dishLink=d=>'<a class="round-dish-link" href="'+dishHref(d)+'">'+esc(d.title)+'</a>';
   const roundHref=(s,k)=>'#rounds/'+s+'/'+k;
