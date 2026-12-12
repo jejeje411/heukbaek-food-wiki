@@ -53,8 +53,11 @@
 }
 .compare-front{transform:rotateY(0deg)}
 /* Show only the title mark from the existing Netflix poster on the black reverse. */
-.compare-back{transform:rotateY(180deg);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:0;background:#000}
-.compare-logo{display:block;position:relative;width:min(72%,272px);aspect-ratio:504/98;overflow:hidden;
+.compare-back{transform:rotateY(180deg);padding:0;background:#000}
+.compare-brand{display:grid;grid-template-columns:minmax(0,1fr);place-items:end center;align-self:stretch;flex:1 0 105px;padding:20px 0 clamp(27px,5vw,76px);opacity:.72}
+.compare-back .compare-copy{padding-top:16px}
+
+.compare-logo{display:block;position:relative;width:min(58%,218px);aspect-ratio:504/98;overflow:hidden;
   clip-path:polygon(0 0,94% 0,94% 49%,100% 49%,100% 100%,0 100%);
 }
 .compare-logo img{
@@ -68,13 +71,13 @@
   position:relative;display:flex;flex-direction:column;padding:10px clamp(16px,1.75vw,25px) 17px;
   overflow-wrap:anywhere;
 }
-.compare-copy::before{
+.compare-front .compare-copy::before{
   content:"";position:absolute;inset:-100px 0 0;z-index:-1;
   background:linear-gradient(180deg,#10101000 0,#101010cf 100px,#101010f5 75%,#101010);
 }
 .compare-meta{font-size:10px;font-weight:660;letter-spacing:1px;line-height:1.5;color:#e8e8e8}
 .compare-name{margin:5px 0 10px;font-size:14px;font-weight:680;line-height:1.4;color:#f0f0f0}
-.compare-keyword{
+.compare-keyword,.compare-back-title{
   margin:0 0 10px;font-size:clamp(25px,2.5vw,38px);font-weight:800;letter-spacing:-.045em;
   line-height:1.14;word-break:keep-all;
 }
@@ -147,7 +150,7 @@
   .analysis-section-head{display:block;padding-bottom:15px;margin-bottom:17px}
   .analysis-section-head>p{text-align:left;margin:9px 0 0}
   .comparison-grid{grid-template-columns:minmax(0,430px);justify-content:center;gap:24px}
-  .compare-keyword{font-size:clamp(28px,7vw,38px)}
+  .compare-keyword,.compare-back-title{font-size:clamp(28px,7vw,38px)}
   .compare-description{font-size:14px}
   .analysis-method-note{margin-top:17px}
   .analysis-findings-grid{grid-template-columns:1fr}
