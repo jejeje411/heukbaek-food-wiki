@@ -53,8 +53,11 @@
 }
 .compare-front{transform:rotateY(0deg)}
 /* Show only the title mark from the existing Netflix poster on the black reverse. */
-.compare-back{transform:rotateY(180deg);padding:0;background:#000}
-.compare-brand{display:grid;grid-template-columns:minmax(0,1fr);place-items:end center;align-self:stretch;flex:1 0 105px;padding:20px 0 clamp(27px,5vw,76px);opacity:.72}
+.compare-back{transform:rotateY(180deg);padding:145px 0 0;background:#000}
+.compare-brand{
+  position:absolute;inset:clamp(54px,6.6vw,96px) 0 auto;
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;opacity:.72;
+}
 .compare-back .compare-copy{padding-top:16px}
 
 .compare-logo{display:block;position:relative;width:min(58%,218px);aspect-ratio:504/98;overflow:hidden;
@@ -65,7 +68,7 @@
   width:calc(720 / 504 * 100%);max-width:none;height:auto;
   filter:grayscale(1) brightness(.91) contrast(8);
 }
-.compare-poster{position:absolute;inset:0;z-index:-2}
+.compare-poster{position:absolute;inset:36px 0 0;z-index:-2}
 .compare-poster img{display:block;width:100%;height:100%;object-fit:contain;object-position:center top}
 .compare-copy{
   position:relative;display:flex;flex-direction:column;padding:10px clamp(16px,1.75vw,25px) 17px;
@@ -89,6 +92,10 @@
 }
 .compare-action{font-size:12px;color:#fff;font-weight:720;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .compare-action>span{font-size:20px;line-height:1}
+.compare-front-action{
+  position:absolute;top:0;right:0;z-index:1;min-height:36px;padding-inline:12px;
+}
+.compare-front-action>span{font-size:16px}
 .compare-flip:hover .compare-action{text-decoration:underline;text-underline-offset:3px}
 .compare-poster-credit{font-size:12px;color:var(--editorial-muted);margin:0 0 12px}
 .compare-details{border-bottom:1px solid var(--editorial-line);margin-top:5px;padding:0 0 0}
@@ -251,6 +258,29 @@
 /* 섹션별 리드 메시지: 장표 헤드라인처럼 핵심 주장을 먼저 보여준다 */
 .analysis-lead{max-width:1040px;margin:-6px 0 36px;padding:4px 0 4px 20px;border-left:4px solid var(--editorial-ink);font-size:clamp(19px,1.75vw,25px);font-weight:720;line-height:1.5;letter-spacing:-.45px;word-break:keep-all;color:var(--editorial-ink)}
 .analysis-findings .analysis-lead{margin-top:4px}
+
+@media (min-width: 1000px) {
+  #aboutDialog .analysis-wrap:has(> .analysis-compare:not([hidden])) { padding-top: 16px; }
+  #aboutDialog .analysis-wrap:has(> .analysis-compare:not([hidden])) .analysis-chapter-header {
+    max-width: 1020px;
+    padding: 12px 0;
+    margin: 0 auto 14px;
+  }
+  #aboutDialog .analysis-wrap:has(> .analysis-compare:not([hidden])) .analysis-chapter-header h1 {
+    font-size: clamp(42px,3.8vw,56px);
+    margin-top: 4px;
+  }
+  #aboutDialog .analysis-wrap:has(> .analysis-compare:not([hidden])) #analysisChapterNumber { margin: 0; }
+  .analysis-compare { max-width: 1020px; margin-inline: auto; }
+  .analysis-compare .analysis-section-head { padding-bottom: 6px; margin-bottom: 8px; }
+  .analysis-compare .analysis-section-head .eyebrow { display: none; }
+  .analysis-compare .analysis-section-head h2 { font-size: clamp(26px,2.35vw,34px); }
+  .analysis-compare .analysis-lead {
+    margin: 0 0 14px; padding: 2px 0 2px 12px; border-left-width: 3px;
+    font-size: 17px; font-weight: 650;
+  }
+  .analysis-compare .compare-keyword, .analysis-compare .compare-back-title { font-size: clamp(26px,2.2vw,32px); }
+}
 @media(max-width:680px){.analysis-lead{font-size:18px;padding-left:14px;border-left-width:3px;margin-bottom:26px}}
 
 /* 개발자 비하인드: 네 페이지 기획 카드 */
