@@ -462,6 +462,8 @@ const wikiResultShare = (() => {
     if (normalize(clue).includes(title)) return [];
     return [{mode: 'dish', dish, clue, answer: dish, source: sourceUrl(dish.ingredientsSource || dish.url)}];
   });
+  // Before the answer, show only photos checked for visible chef names.
+  const chefQuizPhotoIds = new Set(['408ff0567df8801f93c5e786b9872fe2']);
   const chefQuestions = [...records.values()].flatMap(group => {
     if (group.some(dish => dish.chefs.length !== 1 ||
       /\(팀장|\(팀\)/.test(dish.chefs[0]) ||
@@ -603,6 +605,8 @@ const wikiResultShare = (() => {
     const answered = chosen !== undefined;
     const buttonLabel = index === questionCount - 1 ? '결과 보기' : '다음 문제';
     const heading = question.mode === 'dish' ? '이 재료로 만든 요리의 이름은?' : '이 요리를 만든 셰프는 누구일까요?';
+    const {dish} = question;
+    const cluePhoto = question.mode === 'chef' && chefQuizPhotoIds.has(dish.id) && dish.photo;
     quizBox.innerHTML = `<div class="taste-test taste-stage">
       <div class="taste-test-top"><p class="taste-kicker">${quizTitle} / ${scopeLabels[quizScope]}</p>
         <span>문제 <b>${index + 1}</b> / ${questionCount}</span></div>
@@ -615,6 +619,8 @@ const wikiResultShare = (() => {
           <p class="taste-kicker">시즌 ${escape(question.dish.season)} / ${escape(question.dish.round)}</p>
           <h1 id="quizQuestion">${heading}</h1>
           <p class="play-clue">${escape(question.clue)}</p>
+          ${cluePhoto ? `<img class="quiz-clue-photo" src="${escape(cluePhoto)}"
+            alt="${escape(dish.title)} 사진" decoding="async">` : ''}
         </div>
         <div>
           <div class="taste-choices" role="group" aria-label="답안 선택">

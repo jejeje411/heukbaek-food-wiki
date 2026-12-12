@@ -32,7 +32,8 @@
 #gamesPage .taste-question-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:54px;align-items:start;padding-bottom:36px}
 #gamesPage .taste-question-copy{padding-top:14px}
 #gamesPage .taste-question-copy h1{font-size:clamp(32px,3.9vw,52px);line-height:1.23;letter-spacing:-.055em}
-#gamesPage .taste-question-copy>p:last-child{font-size:15px;color:var(--editorial-muted);margin:23px 0 0;line-height:1.65;word-break:keep-all}
+#gamesPage .taste-question-copy>p:is(:last-child,.play-clue){font-size:15px;color:var(--editorial-muted);margin:23px 0 0;line-height:1.65;word-break:keep-all}
+#gamesPage .quiz-clue-photo{display:block;width:100%;height:auto;margin-top:18px;border-radius:10px}
 #gamesPage .taste-choices{border-top:1px solid var(--editorial-line)}
 #gamesPage .taste-choice{display:grid;grid-template-columns:36px minmax(0,1fr) 23px;align-items:center;gap:12px;text-align:left;width:100%;min-height:85px;border-bottom:1px solid var(--editorial-line);padding:16px 15px;background:transparent;color:var(--editorial-ink);transition:background .22s,color .22s}
 #gamesPage .taste-choice-letter{font-size:16px;font-weight:650;color:var(--editorial-muted);letter-spacing:-.03em}
@@ -89,7 +90,7 @@
   #gamesPage .taste-progress{margin-bottom:22px}
   #gamesPage .taste-question-copy{padding-top:0}
   #gamesPage .taste-question-copy h1{font-size:32px}
-  #gamesPage .taste-question-copy>p:last-child{font-size:13px;margin-top:13px}
+  #gamesPage .taste-question-copy>p:is(:last-child,.play-clue){font-size:13px;margin-top:13px}
   #gamesPage .taste-question-layout{gap:22px;padding-bottom:20px}
   #gamesPage .taste-choice{min-height:68px;padding:12px 10px;grid-template-columns:23px minmax(0,1fr) 19px}
   #gamesPage .taste-choice-text{font-size:15px}
