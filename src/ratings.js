@@ -63,13 +63,20 @@
     if(!r) return '';
     const total = r.scores?.reduce((sum,n)=>sum+n,0);
     return `<section class="detail-section dish-rating" aria-labelledby="dishRatingTitle">
-      <div class="rating-heading"><div><span class="rating-kicker">THE SIX FACTORS / 팀 평가</span><h3 id="dishRatingTitle">화제의 요리 선정 평가</h3><p>요리 자체와 방송 요소, 여섯 가지 인기 요인별 5점 척도</p></div>
+      <div class="rating-heading"><div><span class="rating-kicker">THE SIX FACTORS / 팀 평가</span><h3 id="dishRatingTitle">화제의 요리 선정 평가</h3></div>
       <div class="rating-total">${r.scores?`<strong>${total}</strong><span> / 30점</span><small>평균 ${(total/6).toFixed(2)} / 5</small>`:'<strong class="rating-awaiting">평가 예정</strong><small>시즌 2 선정 완료</small>'}</div></div>
-      <div class="rating-body"><div class="rating-chart-wrap">${chart(r.scores)}</div>
-      <div class="rating-factors">${['요리 자체','방송 요소'].map((group,g)=>`<div class="rating-group"><h4>${group}</h4>${criteria.slice(g*3,g*3+3).map(([label,definition],j)=>`<div class="rating-factor"><div><strong>${label}</strong><small>${definition}</small></div><span>${r.scores?r.scores[g*3+j]+' / 5':'미평가'}</span></div>`).join('')}</div>`).join('')}</div></div>
-      <div class="rating-evidence"><div><h4>선정 근거</h4><p>${esc(r.reason)}</p>${r.note?`<p class="rating-caveat">${esc(r.note)}</p>`:''}</div>
-      <div><h4>관련 뉴스 기사 수</h4>${r.articles!==null?`<strong class="rating-article-count">${r.articles}건</strong><p>빅카인즈 검색 결과 (${r.season===1?'2024.09.17~12.31':'2025.12.16~2026.03.31'})${r.season===2?' / 평가 참고용':''}</p>`:'<p>기사 수 미확인</p>'}</div></div>
-      <p class="rating-source">자료: 프로젝트 팀의 화제의 요리 선정 기준 평가 시즌 1, 2 최종본. 시청자 투표나 심사위원의 맛 점수가 아닙니다. <a href="#about" class="rating-method-link">선정 기준 및 조사 방법 보기 ↗</a></p>
+      <details class="rating-details">
+        <summary class="rating-toggle">
+          <span class="rating-toggle-label"><span class="rating-toggle-closed">세부 평가 펼치기</span><span class="rating-toggle-open">세부 평가 접기</span></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p class="rating-description">요리 자체와 방송 요소, 여섯 가지 인기 요인별 5점 척도</p>
+        <div class="rating-body"><div class="rating-chart-wrap">${chart(r.scores)}</div>
+        <div class="rating-factors">${['요리 자체','방송 요소'].map((group,g)=>`<div class="rating-group"><h4>${group}</h4>${criteria.slice(g*3,g*3+3).map(([label,definition],j)=>`<div class="rating-factor"><div><strong>${label}</strong><small>${definition}</small></div><span>${r.scores?r.scores[g*3+j]+' / 5':'미평가'}</span></div>`).join('')}</div>`).join('')}</div></div>
+        <div class="rating-evidence"><div><h4>선정 근거</h4><p>${esc(r.reason)}</p>${r.note?`<p class="rating-caveat">${esc(r.note)}</p>`:''}</div>
+        <div><h4>관련 뉴스 기사 수</h4>${r.articles!==null?`<strong class="rating-article-count">${r.articles}건</strong><p>빅카인즈 검색 결과 (${r.season===1?'2024.09.17~12.31':'2025.12.16~2026.03.31'})${r.season===2?' / 평가 참고용':''}</p>`:'<p>기사 수 미확인</p>'}</div></div>
+        <p class="rating-source">자료: 프로젝트 팀의 화제의 요리 선정 기준 평가 시즌 1, 2 최종본. 시청자 투표나 심사위원의 맛 점수가 아닙니다. <a href="#about" class="rating-method-link">선정 기준 및 조사 방법 보기 ↗</a></p>
+      </details>
     </section>`;
   }
   window.WikiRatings = {criteria,entries,section,chart};

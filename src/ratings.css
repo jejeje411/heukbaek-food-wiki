@@ -7,10 +7,46 @@
   padding:clamp(20px,3vw,38px);
   margin:34px 0;
 }
-.rating-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-bottom:1px solid var(--rating-line);padding-bottom:20px}
+.rating-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .rating-kicker{font-size:10px;font-weight:700;letter-spacing:.14em;opacity:.7}
 .dish-rating .rating-heading h3{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.04em;margin:10px 0 5px;line-height:1.2}
-.dish-rating .rating-heading p{font-size:13px;line-height:1.6;margin:5px 0;opacity:.76}
+.rating-details{margin-top:14px;border-top:1px solid var(--rating-line)}
+.rating-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:44px;
+  padding:8px 0 0;
+  color:inherit;
+  cursor:pointer;
+  list-style:none;
+  font-size:14px;
+  font-weight:650;
+}
+.rating-toggle::-webkit-details-marker{display:none}
+.rating-toggle:hover .rating-toggle-label{text-decoration:underline;text-underline-offset:4px}
+.rating-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
+.rating-toggle-open,.rating-details[open] .rating-toggle-closed{display:none}
+.rating-details[open] .rating-toggle-open{display:inline}
+.rating-toggle svg{flex:none;transition:transform .22s ease}
+.rating-details[open] .rating-toggle svg{transform:rotate(180deg)}
+.detail-page .dish-rating .rating-description{font-size:13px;line-height:1.6;margin:14px 0 0;opacity:.76}
+@supports (interpolate-size:allow-keywords) and selector(::details-content){
+  .rating-details::details-content{
+    block-size:0;
+    overflow:clip;
+    interpolate-size:allow-keywords;
+    transition:block-size .26s ease,content-visibility .26s allow-discrete;
+  }
+  .rating-details[open]::details-content{block-size:auto}
+  @media(prefers-reduced-motion:reduce){
+    .rating-details::details-content{transition:none}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .rating-toggle svg{transition:none}
+}
 .rating-total{text-align:right;white-space:nowrap}
 .rating-total strong{font-size:42px;font-weight:800;letter-spacing:-.05em;line-height:1.1;font-variant-numeric:tabular-nums}
 .rating-total span{font-size:14px;opacity:.75}
