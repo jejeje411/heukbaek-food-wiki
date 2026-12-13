@@ -29,8 +29,8 @@
 .chef-card .chef-card-real{font-size:13px;line-height:1.4;opacity:.73;margin:4px 0 8px;font-weight:550}
 .profile-banner h1 .profile-nickname{display:inline-block;max-width:100%;margin:0 0 0 12px;font-size:clamp(15px,1.7vw,20px);font-weight:540;line-height:1.4;letter-spacing:-.02em;opacity:.8;overflow-wrap:anywhere}
 @media(max-width:700px){.profile-banner h1 .profile-nickname{display:block;margin:4px 0 0}}
-.detail-page .profile-banner h1:has(+ .profile-english-name){margin-bottom:5px}
-.profile-banner .profile-english-name{margin:0 0 16px;font-size:clamp(14px,1.5vw,18px);font-weight:500;line-height:1.5;opacity:.78;overflow-wrap:anywhere}
+.detail-page .dialog-body h1:has(+ .detail-english-name){margin-bottom:5px}
+.detail-english-name{margin:0 0 16px;font-size:clamp(14px,1.5vw,18px);font-weight:500;line-height:1.5;opacity:.78;overflow-wrap:anywhere}
 .detail-page .profile-seasons .detail-topline:not(:last-child){margin-bottom:4px}
 .profile-banner .profile-final + .profile-final{margin-top:4px}
 .profile-record-heading{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:18px}

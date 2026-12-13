@@ -4,7 +4,9 @@
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const chefResources=JSON.parse($('#chef-resource-data')?.textContent||'{}');
   const chefEnglishNames=JSON.parse($('#chef-english-names')?.textContent||'{}');
+  const dishEnglishNames=JSON.parse($('#dish-english-names')?.textContent||'{}');
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const englishSubtitle=name=>name?`<p class="detail-english-name" lang="en">${esc(name)}</p>`:'';
   const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>';
   const bookmark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
   const chefsById=new Map(DATA.chefs.map(c=>[c.id,c]));const chefFor=competition.chefFor;
@@ -206,7 +208,7 @@
     }else facts=`<div class="detail-pending"><p>설명과 재료는 원본 노션에서 확인할 수 있어요.</p></div>`;
     const prose=competition.dishSections(d,roundLabel);
     const trending=d.trending?`<aside class="trending-note"><strong><span aria-hidden="true">★</span> 화제의 요리</strong><p>시즌 ${d.season} 선정 10선 / ${d.rating?.scores?'6가지 기준 평가 완료':'6가지 기준 평가 예정'}</p></aside>`:'';
-    $('#dialogBody').innerHTML=`<div class="detail-topline">${group}<i></i>${esc(roundLabel)}</div><h1 id="detailTitle" tabindex="-1">${esc(d.title)}</h1>${trending}${d.photo?`<img class="detail-photo" src="${esc(d.photo)}" alt="${esc(d.title)}"><p class="photo-credit">${esc(d.photoCredit||'방송 사진: Netflix')}${d.photoSource&&!/notion\.(?:so|com)/i.test(d.photoSource)?` / <a href="${esc(d.photoSource)}" target="_blank" rel="noopener noreferrer">사진 출처 ↗</a>`:''}</p>`:''}${facts}${window.WikiRatings.section(d)}${prose}${experienceHTML(d)}<div class="detail-actions"><a class="primary" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">노션 상세 기록 ${arrow}</a><button id="detailSave" data-save="${d.id}" aria-pressed="${saved.has(d.id)}">${bookmark}${saved.has(d.id)?'저장한 요리':'이 요리 저장'}</button></div>`;
+    $('#dialogBody').innerHTML=`<div class="detail-topline">${group}<i></i>${esc(roundLabel)}</div><h1 id="detailTitle" tabindex="-1">${esc(d.title)}</h1>${englishSubtitle(dishEnglishNames[d.id])}${trending}${d.photo?`<img class="detail-photo" src="${esc(d.photo)}" alt="${esc(d.title)}"><p class="photo-credit">${esc(d.photoCredit||'방송 사진: Netflix')}${d.photoSource&&!/notion\.(?:so|com)/i.test(d.photoSource)?` / <a href="${esc(d.photoSource)}" target="_blank" rel="noopener noreferrer">사진 출처 ↗</a>`:''}</p>`:''}${facts}${window.WikiRatings.section(d)}${prose}${experienceHTML(d)}<div class="detail-actions"><a class="primary" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">노션 상세 기록 ${arrow}</a><button id="detailSave" data-save="${d.id}" aria-pressed="${saved.has(d.id)}">${bookmark}${saved.has(d.id)?'저장한 요리':'이 요리 저장'}</button></div>`;
     showDetail();
   }
   function chefContactLink({label,href,name}){
@@ -262,9 +264,7 @@
     const contacts=seasons.find(chef=>chefResources[chef.id])?.id;
     const realName=c.team==='black'&&c.name&&c.nickname&&c.nickname!==c.name?` <small class="profile-nickname">${esc(c.name)}</small>`:'';
     const portrait=chefProfilePortrait(c,seasons,portraitId);
-    const englishName=chefEnglishNames[c.id];
-    const englishNameLine=englishName?`<p class="profile-english-name" lang="en">${esc(englishName)}</p>`:'';
-    const profileHeading=`<div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${englishNameLine}${chefContacts(contacts)}${results}`;
+    const profileHeading=`<div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${englishSubtitle(chefEnglishNames[c.id])}${chefContacts(contacts)}${results}`;
     $('#detailDialog').removeAttribute('data-auto-team');
     $('#detailDialog').removeAttribute('data-white-alliance');
     $('#detailDialog').dataset.team=c.team;delete $('#dialogBody').dataset.dishId;
