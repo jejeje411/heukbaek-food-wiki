@@ -5,11 +5,21 @@
   const chefResources=JSON.parse($('#chef-resource-data')?.textContent||'{}');
   const chefEnglishNames=JSON.parse($('#chef-english-names')?.textContent||'{}');
   const dishEnglishNames=JSON.parse($('#dish-english-names')?.textContent||'{}');
+  const chefEnglishName=chef=>chefEnglishNames[chef.id];
+  const dishEnglishName=dish=>dishEnglishNames[dish.id];
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const englishSubtitle=name=>name?`<p class="detail-english-name" lang="en">${esc(name)}</p>`:'';
   const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>';
   const bookmark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
   const chefsById=new Map(DATA.chefs.map(c=>[c.id,c]));const chefFor=competition.chefFor;
+  const archiveDishNames=dish=>dish.season===1&&dish.roundKey==='4a'?competition.nameList(dish):dish.chefs;
+  function dishParticipants(dish,names){
+    const participants=new Map(names.map(name=>{
+      const chef=chefFor(name,dish.season);
+      return [chef?.id||name,{name,chef}];
+    }));
+    return [...participants.values()];
+  }
   const kimDoyunSeason2Id='406ff0567df880ff8e99c79cf0b10815';
   const sharedChefSeasons=[
     ['s1-white-9aeff0567df8832b85f28161a01bf9e1','406ff0567df880efab5ed94b148dd2ff'],
@@ -22,9 +32,12 @@
   const attemptedViews=new Map();
   let viewsLoadedAt=0, viewsRetryAt=0, viewRequest=null;
   function pageViewKey(type,id){
-    const seasons=type==='chef'?sharedChefSeasons.find(ids=>ids.includes(id)):null;
+    if(type==='chef'&&sharedChefSeasons.some(ids=>ids.includes(id))){
+      // The original IDs in the sheet hold historical combined totals.
+      return 'chef/'+id+'-season-'+chefsById.get(id).season;
+    }
     const dish=type==='dish'?competition.dishRecord(id):null;
-    return type+'/'+(dish?.id||seasons?.[0]||id);
+    return type+'/'+(dish?.id||id);
   }
   function trackPageView(type,id){
     // Loosely coupled to rendering so a failed request cannot prevent navigation.
@@ -76,7 +89,8 @@
         for(const [page,count] of Object.entries(payload.counts)){
           if(!Number.isSafeInteger(count)||count<0)continue;
           const [type,id]=page.split('/');
-          const key=pageViewKey(type,id);
+          if(!id||(type!=='chef'&&type!=='dish'))continue;
+          const key=type==='dish'?pageViewKey(type,id):page;
           viewCounts.set(key,(viewCounts.get(key)||0)+count);
         }
         viewsLoadedAt=Date.now();
@@ -136,23 +150,24 @@
     if(state.sort==='name')return a.title.localeCompare(b.title,'ko');
     return orders[a.roundKey]-orders[b.roundKey]||Number(b.rich)-Number(a.rich)||DATA.dishes.indexOf(a)-DATA.dishes.indexOf(b);
   }
-  const englishSearchKey=value=>String(value??'').toLocaleLowerCase('ko-KR')
-    .normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'');
+  const nameSearchKey=value=>String(value??'').toLocaleLowerCase('ko-KR')
+    .normalize('NFKD').replace(/\p{M}/gu,'').normalize('NFC').replace(/[^\p{L}\p{N}]/gu,'');
   function matchesArchiveSearch(item,query,englishQuery,chefMode){
     if(!query)return true;
-    const chefs=chefMode?[item]:item.chefs.map(name=>chefFor(name,item.season)).filter(Boolean);
+    const names=chefMode?[]:archiveDishNames(item);
+    const chefs=chefMode?[item]:names.map(name=>chefFor(name,item.season)).filter(Boolean);
     const fields=chefMode
       ?[item.name,item.nickname,...(item.aliases||[]),item.final,item.finalLabel,item.standingLabel]
-      :[item.title,...item.chefs,...chefs.map(chef=>chef.name),item.ingredients||''];
+      :[item.title,...names,...chefs.map(chef=>chef.name),item.ingredients||''];
     if(fields.join(' ').toLocaleLowerCase('ko-KR').includes(query))return true;
     if(!englishQuery)return false;
-    const englishNames=chefs.map(chef=>chefEnglishNames[chef.id]);
-    if(!chefMode)englishNames.push(dishEnglishNames[item.id]);
-    return englishNames.some(name=>englishSearchKey(name).includes(englishQuery));
+    const englishNames=chefs.map(chefEnglishName);
+    if(!chefMode)englishNames.push(dishEnglishName(item));
+    return englishNames.some(name=>nameSearchKey(name).includes(englishQuery));
   }
   function getItems(){
     const query=state.query.trim().toLocaleLowerCase('ko-KR');
-    const englishQuery=englishSearchKey(query);
+    const englishQuery=nameSearchKey(query);
     const chefMode=state.mode==='chefs';
     const items=baseItems().filter(item=>
       inTeam(item,state.team)
@@ -166,7 +181,7 @@
       :items;
   }
   function renderRounds(){const labels=roundLabels(state.season),available=new Set(baseItems().filter(d=>inTeam(d,state.team)).map(d=>d.roundKey));const keys=['all',...Object.keys(labels).filter(k=>available.has(k)).sort((a,b)=>orders[a]-orders[b])];$('#roundFilters').innerHTML=keys.map(k=>`<button class="round-chip ${state.round===k?'active':''}" data-round="${k}" aria-pressed="${state.round===k}">${k==='all'?'모든 라운드':esc(labels[k])}</button>`).join('');}
-  function dishCard(d,i){const shared=competition.isSharedDish(d),team=state.team==='all'?undefined:state.team,cardTeam=competition.dishTeam(d,team);const photo=d.photo?`<img src="${esc(d.photo)}" alt="${esc(d.title)}" loading="lazy" decoding="async">`:`<span class="note-number">${String(i+1).padStart(2,'0')}</span><span class="record-label">A DISH TO REMEMBER</span>`;const desc=d.chefs.length?d.chefs.map(n=>{const c=chefFor(n,d.season);return c?competition.displayFull(c):n}).join(', '):'노션의 요리 기록으로 이어집니다';return `<article class="dish-card" data-team="${cardTeam}"${shared&&!team?' data-auto-team':''}><a class="dish-open" href="${competition.dishHref(d,team)}" data-open-dish="${d.id}" aria-label="${esc(d.title)} 상세 보기"><span class="dish-media ${d.photo?'':`no-photo ${d.team==='black'?'black-note':''}`}">${photo}${d.trending?'<span class="trending-badge"><span aria-hidden="true">★</span> 화제의 요리</span>':''}<span class="card-badge">${esc(shortRound(d))}</span></span><div class="card-copy"><div class="card-meta">SEASON 0${d.season}<i></i>${shared?'흑백 혼합팀':teamName(d.team)}${d.episode?`<i></i>${esc(d.episode)}`:''}</div><h3>${esc(d.title)}</h3><p class="card-desc">${esc(desc)}</p><div class="card-end"><span>${d.rich?'한 접시의 이야기':'요리 노트 열기'}</span>${arrow}</div></div></a><button class="card-save" data-save="${d.id}" aria-label="${esc(d.title)} ${saved.has(d.id)?'저장 취소':'저장'}" aria-pressed="${saved.has(d.id)}">${bookmark}</button></article>`;}
+  function dishCard(d,i){const shared=competition.isSharedDish(d),team=state.team==='all'?undefined:state.team,cardTeam=competition.dishTeam(d,team);const photo=d.photo?`<img src="${esc(d.photo)}" alt="${esc(d.title)}" loading="lazy" decoding="async">`:`<span class="note-number">${String(i+1).padStart(2,'0')}</span><span class="record-label">A DISH TO REMEMBER</span>`;const participants=dishParticipants(d,archiveDishNames(d));const desc=participants.map(({name,chef})=>chef?competition.displayFull(chef):name).join(', ')||'노션의 요리 기록으로 이어집니다';return `<article class="dish-card" data-team="${cardTeam}"${shared&&!team?' data-auto-team':''}><a class="dish-open" href="${competition.dishHref(d,team)}" data-open-dish="${d.id}" aria-label="${esc(d.title)} 상세 보기"><span class="dish-media ${d.photo?'':`no-photo ${d.team==='black'?'black-note':''}`}">${photo}${d.trending?'<span class="trending-badge"><span aria-hidden="true">★</span> 화제의 요리</span>':''}<span class="card-badge">${esc(shortRound(d))}</span></span><div class="card-copy"><div class="card-meta">SEASON 0${d.season}<i></i>${shared?'흑백 혼합팀':teamName(d.team)}${d.episode?`<i></i>${esc(d.episode)}`:''}</div><h3>${esc(d.title)}</h3><p class="card-desc">${esc(desc)}</p><div class="card-end"><span>${d.rich?'한 접시의 이야기':'요리 노트 열기'}</span>${arrow}</div></div></a><button class="card-save" data-save="${d.id}" aria-label="${esc(d.title)} ${saved.has(d.id)?'저장 취소':'저장'}" aria-pressed="${saved.has(d.id)}">${bookmark}</button></article>`;}
   function chefCard(c){
     const bars = competition.bars(c);
     const dishCount = new Set(c.dishes.map(id => competition.dishRecord(id)?.id || id)).size;
@@ -175,6 +190,7 @@
       ? `<p class="chef-card-real">${esc(c.name)}</p>` : '';
     const team = c.hidden ? '히든 백수저' : teamName(c.team);
     const portrait = window.WikiChefPortraits.card(c);
+    const views = state.sort==='views'?viewCounts.get(pageViewKey('chef',c.id)):undefined;
     return `<a href="#chef/${c.id}" class="chef-card" data-team="${c.team}" data-open-chef="${c.id}">
       <div class="chef-card-heading">
         <div class="chef-identity">
@@ -184,7 +200,7 @@
         ${portrait}
       </div>
       <div class="chef-mini-rounds" aria-hidden="true">${bars}</div>
-      <div class="chef-bottom"><span>요리 기록 <strong>${dishCount}</strong></span>${arrow}</div>
+      <div class="chef-bottom"><span>요리 기록 <strong>${dishCount}</strong>${views===undefined?'':` / 조회수 <strong>${views.toLocaleString('ko-KR')}</strong>`}</span>${arrow}</div>
     </a>`;
   }
   function emptyState(){const search=state.query||state.savedOnly||state.trendingOnly;const title=search?'찾는 기록이 아직 없어요.':state.mode==='chefs'?'셰프의 이야기를 모으는 중이에요.':'이곳의 기록은 준비 중이에요.';const desc=search?'다른 검색어로 찾아보거나 필터를 바꿔보세요.':state.season===1&&state.team==='black'?'이 필터에 해당하는 요리 기록이 없어요. 다른 라운드와 흑백 구분을 선택해보세요.':state.mode==='chefs'?'노션 참가자 목록에 등록된 셰프 노트를 옮겼어요. 시즌과 흑백 구분을 바꾸면 정리된 기록을 살펴볼 수 있어요.':'해당 구간의 요리 기록이 더해지면 이곳에서도 이어서 볼 수 있어요.';return `<div class="empty-state"><div class="empty-mark">To be continued.</div><h3>${title}</h3><p>${desc}</p><button data-empty-action="${search?'reset':'season2'}">${search?'필터 초기화':state.mode==='chefs'?'백수저 셰프 노트 보기':'시즌 2 요리 둘러보기'}</button><a href="${DATA.notionUrl}" target="_blank" rel="noopener noreferrer">노션 기록 보기 ↗</a></div>`;}
@@ -213,11 +229,7 @@
     $('#dialogContext').textContent=`SEASON 0${d.season} / ${group} / 요리 기록`;
     $('#dialogBody').dataset.dishId=d.id;
     const names=d.roundKey==='4a'?competition.nameList(d):d.chefs;
-    const participants=new Map(names.map(name=>{
-      const chef=chefFor(name,d.season);
-      return [chef?.id||name,{name,chef}];
-    }));
-    const pills=[...participants.values()].map(({name,chef:c})=>c?`<a class="chef-pill" href="#chef/${c.id}" data-open-chef="${c.id}">${esc(competition.display(c))}${c.team==='black'&&c.nickname&&c.nickname!==c.name?` <small class="chef-real-inline">${esc(c.name)}</small>`:''} ↗</a>`:`<span class="chef-pill plain">${esc(name)}</span>`).join('');
+    const pills=dishParticipants(d,names).map(({name,chef:c})=>c?`<a class="chef-pill" href="#chef/${c.id}" data-open-chef="${c.id}">${esc(competition.display(c))}${c.team==='black'&&c.nickname&&c.nickname!==c.name?` <small class="chef-real-inline">${esc(c.name)}</small>`:''} ↗</a>`:`<span class="chef-pill plain">${esc(name)}</span>`).join('');
     const roundLabel=competition.dishRoundLabel(d);
     let facts='';
     if(d.rich){
@@ -236,7 +248,7 @@
     }else facts=`<div class="detail-pending"><p>설명과 재료는 원본 노션에서 확인할 수 있어요.</p></div>`;
     const prose=competition.dishSections(d,roundLabel);
     const trending=d.trending?`<aside class="trending-note"><strong><span aria-hidden="true">★</span> 화제의 요리</strong><p>시즌 ${d.season} 선정 10선 / ${d.rating?.scores?'6가지 기준 평가 완료':'6가지 기준 평가 예정'}</p></aside>`:'';
-    $('#dialogBody').innerHTML=`<div class="detail-topline">${group}<i></i>${esc(roundLabel)}</div><h1 id="detailTitle" tabindex="-1">${esc(d.title)}</h1>${englishSubtitle(dishEnglishNames[d.id])}${trending}${d.photo?`<img class="detail-photo" src="${esc(d.photo)}" alt="${esc(d.title)}"><p class="photo-credit">${esc(d.photoCredit||'방송 사진: Netflix')}${d.photoSource&&!/notion\.(?:so|com)/i.test(d.photoSource)?` / <a href="${esc(d.photoSource)}" target="_blank" rel="noopener noreferrer">사진 출처 ↗</a>`:''}</p>`:''}${facts}${window.WikiRatings.section(d)}${prose}${experienceHTML(d)}<div class="detail-actions"><a class="primary" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">노션 상세 기록 ${arrow}</a><button id="detailSave" data-save="${d.id}" aria-pressed="${saved.has(d.id)}">${bookmark}${saved.has(d.id)?'저장한 요리':'이 요리 저장'}</button></div>`;
+    $('#dialogBody').innerHTML=`<div class="detail-topline">${group}<i></i>${esc(roundLabel)}</div><h1 id="detailTitle" tabindex="-1">${esc(d.title)}</h1>${englishSubtitle(dishEnglishName(d))}${trending}${d.photo?`<img class="detail-photo" src="${esc(d.photo)}" alt="${esc(d.title)}"><p class="photo-credit">${esc(d.photoCredit||'방송 사진: Netflix')}${d.photoSource&&!/notion\.(?:so|com)/i.test(d.photoSource)?` / <a href="${esc(d.photoSource)}" target="_blank" rel="noopener noreferrer">사진 출처 ↗</a>`:''}</p>`:''}${facts}${window.WikiRatings.section(d)}${prose}${experienceHTML(d)}<div class="detail-actions"><a class="primary" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">노션 상세 기록 ${arrow}</a><button id="detailSave" data-save="${d.id}" aria-pressed="${saved.has(d.id)}">${bookmark}${saved.has(d.id)?'저장한 요리':'이 요리 저장'}</button></div>`;
     showDetail();
   }
   function chefContactLink({label,href,name}){
@@ -292,7 +304,7 @@
     const contacts=seasons.find(chef=>chefResources[chef.id])?.id;
     const realName=c.team==='black'&&c.name&&c.nickname&&c.nickname!==c.name?` <small class="profile-nickname">${esc(c.name)}</small>`:'';
     const portrait=chefProfilePortrait(c,seasons,portraitId);
-    const profileHeading=`<div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${englishSubtitle(chefEnglishNames[c.id])}${chefContacts(contacts)}${results}`;
+    const profileHeading=`<div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${englishSubtitle(chefEnglishName(c))}${chefContacts(contacts)}${results}`;
     $('#detailDialog').removeAttribute('data-auto-team');
     $('#detailDialog').removeAttribute('data-white-alliance');
     $('#detailDialog').dataset.team=c.team;delete $('#dialogBody').dataset.dishId;
@@ -309,6 +321,6 @@
   window.WikiArchive={
     snapshot:()=>({...state}),
     apply(next){Object.assign(state,next);$('#search').value=state.query;$('#sort').value=state.sort;$('#savedOnly').checked=state.savedOnly;$('#trendingOnly').checked=state.trendingOnly;render();},
-    openDish,openChef,trackPageView
+    openDish,openChef,trackPageView,nameSearchKey,chefEnglishName,dishEnglishName,archiveDishNames
   };
 })();

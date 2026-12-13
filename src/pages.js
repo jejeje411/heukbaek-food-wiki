@@ -7,27 +7,35 @@
   const snapshots={dishes:{...archive.snapshot(),mode:'dishes'},chefs:{...archive.snapshot(),mode:'chefs',team:'all'}};
   const views=['welcomePage','wikiHome','archive','roundsPage','gamesPage','behindPage','detailDialog','aboutDialog'];
   const competition=window.WikiCompetition;
-  const normalized=v=>String(v??'').toLocaleLowerCase('ko-KR').replace(/\s+/g,'');
+  const {nameSearchKey,chefEnglishName,dishEnglishName,archiveDishNames}=archive;
   const uniqueDishes=[...new Map(competition.archiveDishes.map(d=>[d.season+'|'+d.title,d])).values()];
   const dishHref=d=>competition.dishHref(d);
   const chefHref=c=>'#chef/'+c.id;
-  const dishChefs=d=>d.chefs.map(name=>{const chef=competition.chefFor(name,d.season);return chef?competition.displayFull(chef):name;}).join(', ');
-  const searchableDish=d=>[d.title,...d.chefs,...d.chefs.map(n=>{const c=competition.chefFor(n,d.season);return c?[c.name,c.nickname,...(c.aliases||[])].filter(Boolean).join(' '):'';})];
-  const searchableChef=c=>[c.name,c.nickname,...(c.aliases||[])].filter(Boolean);
+  const dishChefs=(d,names=d.chefs)=>[...new Set(names.map(name=>{const chef=competition.chefFor(name,d.season);return chef?competition.displayFull(chef):name;}))].join(', ');
+  function searchableDish(d){
+    const names=archiveDishNames(d);
+    return [d.title,dishEnglishName(d),...names,...names.flatMap(name=>{
+      const chef=competition.chefFor(name,d.season);
+      if(!chef)return [];
+      return [[chef.name,chef.nickname,...(chef.aliases||[])].filter(Boolean).join(' '),chefEnglishName(chef)];
+    })];
+  }
+  const searchableChef=c=>[c.name,c.nickname,...(c.aliases||[]),chefEnglishName(c)];
   function searchMatches(items,fields,q){
-    return items.filter(x=>fields(x).some(v=>normalized(v).includes(q))).sort((a,b)=>{
-      const rank=x=>fields(x).some(v=>normalized(v)===q)?0:fields(x).some(v=>normalized(v).startsWith(q))?1:2;
-      return rank(a)-rank(b);
-    });
+    return items.map(item=>{
+      const keys=fields(item).map(nameSearchKey);
+      const rank=keys.includes(q)?0:keys.some(key=>key.startsWith(q))?1:keys.some(key=>key.includes(q))?2:3;
+      return {item,rank};
+    }).filter(result=>result.rank<3).sort((a,b)=>a.rank-b.rank).map(result=>result.item);
   }
   let homeSearchExpanded=false;
   function renderHomeSearch(){
-    const q=normalized($('#wikiSearch').value),box=$('#wikiSearchResults');
+    const q=nameSearchKey($('#wikiSearch').value),box=$('#wikiSearchResults');
     if(!q){box.hidden=true;box.innerHTML='';return;}
     const dishResults=searchMatches(uniqueDishes,searchableDish,q),chefResults=searchMatches(DATA.chefs,searchableChef,q);
     const limit=homeSearchExpanded?Infinity:6;
     const group=(title,results,url,titleText,meta)=>'<section><h3>'+title+' <small>'+results.length+'</small></h3>'+(results.length?'<ul>'+results.slice(0,limit).map(x=>'<li><a href="'+url(x)+'"><strong>'+esc(titleText(x))+'</strong><span>'+esc(meta(x))+'</span></a></li>').join('')+'</ul>':'<p>일치하는 기록이 없어요.</p>')+'</section>';
-    box.innerHTML='<div class="wiki-search-result-head"><h2 id="wikiSearchHeading" tabindex="-1">검색 결과 <small>'+(dishResults.length+chefResults.length)+'</small></h2><button type="button" id="wikiClearSearch">닫기</button></div><div class="wiki-search-result-grid">'+group('요리',dishResults,dishHref,d=>d.title,d=>'시즌 '+d.season+' / '+dishChefs(d))+group('셰프',chefResults,chefHref,c=>competition.display(c),c=>'시즌 '+c.season+(c.nickname?' / '+c.name:''))+'</div>'+(!homeSearchExpanded&&Math.max(dishResults.length,chefResults.length)>6?'<button type="button" id="wikiMoreSearch">검색 결과 더 보기</button>':'');
+    box.innerHTML='<div class="wiki-search-result-head"><h2 id="wikiSearchHeading" tabindex="-1">검색 결과 <small>'+(dishResults.length+chefResults.length)+'</small></h2><button type="button" id="wikiClearSearch">닫기</button></div><div class="wiki-search-result-grid">'+group('요리',dishResults,dishHref,d=>d.title,d=>'시즌 '+d.season+' / '+dishChefs(d,archiveDishNames(d)))+group('셰프',chefResults,chefHref,c=>competition.display(c),c=>'시즌 '+c.season+(c.nickname?' / '+c.name:''))+'</div>'+(!homeSearchExpanded&&Math.max(dishResults.length,chefResults.length)>6?'<button type="button" id="wikiMoreSearch">검색 결과 더 보기</button>':'');
     box.hidden=false;
   }
   function initDishMosaic(){
