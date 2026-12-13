@@ -190,7 +190,6 @@
       ? `<p class="chef-card-real">${esc(c.name)}</p>` : '';
     const team = c.hidden ? '히든 백수저' : teamName(c.team);
     const portrait = window.WikiChefPortraits.card(c);
-    const views = state.sort==='views'?viewCounts.get(pageViewKey('chef',c.id)):undefined;
     return `<a href="#chef/${c.id}" class="chef-card" data-team="${c.team}" data-open-chef="${c.id}">
       <div class="chef-card-heading">
         <div class="chef-identity">
@@ -200,7 +199,7 @@
         ${portrait}
       </div>
       <div class="chef-mini-rounds" aria-hidden="true">${bars}</div>
-      <div class="chef-bottom"><span>요리 기록 <strong>${dishCount}</strong>${views===undefined?'':` / 조회수 <strong>${views.toLocaleString('ko-KR')}</strong>`}</span>${arrow}</div>
+      <div class="chef-bottom"><span>요리 기록 <strong>${dishCount}</strong></span>${arrow}</div>
     </a>`;
   }
   function emptyState(){const search=state.query||state.savedOnly||state.trendingOnly;const title=search?'찾는 기록이 아직 없어요.':state.mode==='chefs'?'셰프의 이야기를 모으는 중이에요.':'이곳의 기록은 준비 중이에요.';const desc=search?'다른 검색어로 찾아보거나 필터를 바꿔보세요.':state.season===1&&state.team==='black'?'이 필터에 해당하는 요리 기록이 없어요. 다른 라운드와 흑백 구분을 선택해보세요.':state.mode==='chefs'?'노션 참가자 목록에 등록된 셰프 노트를 옮겼어요. 시즌과 흑백 구분을 바꾸면 정리된 기록을 살펴볼 수 있어요.':'해당 구간의 요리 기록이 더해지면 이곳에서도 이어서 볼 수 있어요.';return `<div class="empty-state"><div class="empty-mark">To be continued.</div><h3>${title}</h3><p>${desc}</p><button data-empty-action="${search?'reset':'season2'}">${search?'필터 초기화':state.mode==='chefs'?'백수저 셰프 노트 보기':'시즌 2 요리 둘러보기'}</button><a href="${DATA.notionUrl}" target="_blank" rel="noopener noreferrer">노션 기록 보기 ↗</a></div>`;}
