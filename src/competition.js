@@ -24,7 +24,7 @@
     // The archived team-composition field explicitly lists the participants.
     const group=row(d,'팀 구성')?.text?.split(/\/\s*상대/)[0]||'';
     if(group&&!/\d인 팀/.test(group)){
-      const members=group.replace(/^[^:：]*[:：]\s*/,'').replace(/백수저|흑수저|의 연합/g,'').replace(/\s*\(최현석 팀에서 방출된 3인\)/g,'');
+      const members=group.replace(/^[^:：]*[:：]\s*/,'').replace(/백수저|흑수저|의 연합/g,'');
       names.push(...members.split(/,|과\s+|와\s+/).map(clean));
     }
     return names;
@@ -195,7 +195,9 @@
     const reviewTitle='심사위원 반응과 평가';
     const reviews=prose.filter(s=>s.title===reviewTitle).flatMap(s=>s.paragraphs);
     const audience=prose.filter(s=>s.title==='시식단 반응').flatMap(s=>s.paragraphs);
-    const story=prose.filter(s=>s.title!==reviewTitle&&s.title!=='시식단 반응'&&!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
+    const specialTitle='특별 심사단 반응';
+    const specialPanel=prose.filter(s=>s.title===specialTitle).flatMap(s=>s.paragraphs);
+    const story=prose.filter(s=>![reviewTitle,specialTitle,'시식단 반응'].includes(s.title)&&!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
     const section=(title,body)=>'<section class="detail-section"><h3>'+title+'</h3>'+body+'</section>';
     const paras=a=>a.map(p=>'<p>'+p.html+'</p>').join('');
     const rival=matchMap.get(d.id);
@@ -206,6 +208,7 @@
       ((paras(description)||d.ingredients)?section('설명과 재료',paras(description)||'<p>'+esc(d.ingredients)+'</p>'):'')+
       (story.length?section('요리에 담긴 서사와 방송 장면',paras(story)):'')+
       ((judgeComparison||reviews.length)?section(reviewTitle,judgeComparison?(judgeComparison+(reviews.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reviews)+'</details>':'')):paras(reviews)):'')+
+      (specialPanel.length?section(specialTitle,paras(specialPanel)):'')+
       (audience.length?section('시식단 반응',paras(audience)):'')+
       (rival?'<aside class="detail-section related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'')+'</small></aside>':'');
   }
