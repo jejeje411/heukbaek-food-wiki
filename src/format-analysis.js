@@ -70,11 +70,27 @@
     ['408ff0567df880cc80a6ca358655f4b3',96,84],
     ['408ff0567df8804193b5d74809d62808',93,65],
     ['408ff0567df880bd83e6f7ea74ca88ff',90,88],
-    ['408ff0567df8802bbdd7f232b2ca6dd8',92,82]
+    ['408ff0567df8802bbdd7f232b2ca6dd8',92,82],
+    ['406ff0567df88076ad5ec075972a9ad3',82,83],
+    ['406ff0567df880da8b89e57fdd04c2b5',87,80],
+    ['406ff0567df880ad9cc7ddbff84ee941',81,78],
+    ['406ff0567df88098bd5eecd0a82f76dc',87,84],
+    ['406ff0567df8803ca8a5c2017a985f64',89,85],
+    ['406ff0567df8806699abefe032bdf30c',87,79],
+    ['406ff0567df8805fbd4bee164501a3fd',83,70],
+    ['406ff0567df88009a752fa94f52930ab',91,82],
+    ['406ff0567df8807da0eccbe329afece9',88,83],
+    ['406ff0567df880d9b395fdc56c37d86a',89,84],
+    ['406ff0567df880e6a1f8e34fcf2b5916',91,80],
+    ['406ff0567df880e88dc5efb3b14b423d',89,82],
+    ['406ff0567df8806aacd3ca3ac9c198fe',93,79],
+    ['406ff0567df8802793fed5fdb9526b6a',92,83],
+    ['406ff0567df880eb8a9ccf2f46f4df1e',95,90]
   ];
   const scores=new Map(scoreRows.map(([id,paik,ahn,paikNote,ahnNote])=>[id,{paik,ahn,paikNote,ahnNote}]));
   // First vote, not the subsequent negotiated decision, with individual selections explicitly recorded.
   const knownVotes=[
+    ['408ff0567df8801298e0ce1e4d51df97','406ff0567df88073bae9ff69ef26d6f9','재투표에서는 정호영의 요리를 선택했다.','재투표에서는 서울 엄마의 요리를 선택했다.'],
     ['409ff0567df880a6b02ce0f1ff5dfa56','06eff0567df882d3b1ac813c2f5c3afa','시래기의 새콤한 향을 느끼고 중국식 절임채소의 역할을 한 점을 짚었다.',null],
     ['409ff0567df880f4b8e9f54d00f4a2c5','435ff0567df8839f9d430138e083761b',null,null],
     ['409ff0567df88048bb2ffdf4f4d2348a','accff0567df8825690ad01cb9f4fc0c0',null,null],
@@ -116,7 +132,7 @@
       content='<article class="judge-side"><span class="judge-name">백종원</span><strong class="judge-choice">동일한 판정</strong></article><article class="judge-side"><span class="judge-name">안성재</span><strong class="judge-choice">동일한 판정</strong></article>';
       reading=`<p class="judge-reading">2:0 또는 만장일치 판정이 기록되었다. <strong>이 요리의 결과:</strong> ${esc(d.result)}.</p>`;
     }
-    return `<div class="judge-panel"><header><span class="format-kicker">TWO PERSPECTIVES / 방송 심사</span><h4>${title}</h4></header><div class="judge-columns">${content}</div>${reading}<p class="format-footnote">팀 아카이빙의 방송 기록을 요약했다. 개별 평가는 원문 직접 인용이 아니며, 육각형 팀 평가와 별개다. ${archiveSource(d)}</p></div>`;
+    return `<div class="judge-panel"><header><span class="format-kicker">TWO PERSPECTIVES / 방송 심사</span><h4>${title}</h4></header><div class="judge-columns">${content}</div>${reading}<p class="format-footnote">팀 아카이빙의 방송 기록을 요약했다. 개별 평가는 원문 직접 인용이 아니며, 육각형 팀 평가와 별개다. ${archiveSource(d)}${score&&d.season===2?' '+link("https://srhn2020.tistory.com/6036",'11화 방송 화면')+' '+link("https://namu.moe/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%A7%84%ED%96%89%20%EA%B2%B0%EA%B3%BC#s-8.2",'심사위원별 점수표'):''}${vote?.paikId==='408ff0567df8801298e0ce1e4d51df97'?' '+link("https://www.etoday.co.kr/news/view/2539287",'아귀 대결 심사 보도'):''}</p></div>`;
   }
   function scoreTable(season){
     const rows=scoreRows.map(([id,p,a])=>({d:byId.get(id),p,a,gap:Math.abs(p-a)})).filter(r=>r.d?.season===season).sort((a,b)=>b.gap-a.gap);

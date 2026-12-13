@@ -208,7 +208,8 @@
     const description=prose.filter(s=>/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
     const reviewTitle='심사위원 반응과 평가';
     const reviews=prose.filter(s=>s.title===reviewTitle).flatMap(s=>s.paragraphs);
-    const other=prose.filter(s=>s.title!==reviewTitle&&!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
+    const audience=prose.filter(s=>s.title==='시식단 반응').flatMap(s=>s.paragraphs);
+    const other=prose.filter(s=>s.title!==reviewTitle&&s.title!=='시식단 반응'&&!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
     // Only existing, explicitly attributed commentary is shown in the judge section.
     const recordedReaction=other.filter(p=>/(백종원|안성재|심사위원)/.test(p.text)&&/평가|극찬|칭찬|지적|아쉽|느꼈|느끼|맛이|맛을|식감|풍미|선택|점수|\d+\s*점|표를|투표|심사|판정/.test(p.text));
     const reaction=[...reviews,...recordedReaction];
@@ -223,6 +224,7 @@
       ((paras(description)||d.ingredients)?section('설명과 재료',paras(description)||'<p>'+esc(d.ingredients)+'</p>'):'')+
       (story.length?section('요리에 담긴 서사와 방송 장면',paras(story)):'')+
       ((judgeComparison||reaction.length)?section(reviewTitle,judgeComparison?(judgeComparison+(reaction.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reaction)+'</details>':'')):paras(reaction)):'')+
+      (audience.length?section('시식단 반응',paras(audience)):'')+
       (rival?'<aside class="detail-section related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'')+'</small></aside>':'');
   }
   // 대진 카드: 시즌과 회차는 라운드 머리말에 한 번만 표시하고, 결과는 배지 하나로만 보여준다. 상세 결과 문구는 요리 상세 화면에서 본다.
@@ -278,12 +280,12 @@
   function groupedRest(s,k,rest){
     if(!rest.length)return '';
     const V=window.WikiRoundVisual;
-    if(k==='5a')return '<div class="match-grid match-score-list">'+rest.map(matchCard).join('')+'</div>';
+    if(k==='5a')return '<div class="match-grid match-score-list">'+rest.map(d=>matchCard(d)).join('')+'</div>';
     if(k==='5b'){
       const by=new Map();for(const d of rest){const key=chefKey(d);if(!by.has(key))by.set(key,[]);by.get(key).push(d);}
       const rows=[...by.entries()].map(([key,dishes])=>{const c=data.chefs.find(x=>x.id===key);return {c,dishes,order:chefFinalOrder(c,dishes),name:c?display(c):chefName(dishes[0])};});
       rows.sort((a,b)=>{for(let i=0;i<a.order.length;i++){if(a.order[i]!==b.order[i])return a.order[i]-b.order[i];}return a.name.localeCompare(b.name,'ko');});
-      return rows.map(r=>'<section class="match-group match-chef-row" data-team="'+(r.c?.team||'')+'"><h3 class="match-group-title">'+(r.c?chefLink(r.c.name,s):esc(r.name))+' <small>요리 '+r.dishes.length+'개</small></h3><div class="match-grid match-row-grid">'+r.dishes.map(matchCard).join('')+'</div></section>').join('');
+      return rows.map(r=>'<section class="match-group match-chef-row" data-team="'+(r.c?.team||'')+'"><h3 class="match-group-title">'+(r.c?chefLink(r.c.name,s):esc(r.name))+' <small>요리 '+r.dishes.length+'개</small></h3><div class="match-grid match-row-grid">'+r.dishes.map(d=>matchCard(d)).join('')+'</div></section>').join('');
     }
     if(k==='4a'){
       const by=new Map();for(const d of rest){const o=V.outcome(d),t=o.label in shortLabel?shortLabel[o.label]||o.label:o.label;if(!by.has(t))by.set(t,{rank:typeRank[o.type]??5,items:[]});by.get(t).items.push(d);}
@@ -291,7 +293,7 @@
       return [...by.entries()].sort((a,b)=>a[1].rank-b[1].rank).map(([t,g])=>groupBlock(t,g.items,'white')).join('');
     }
     const live=rest.filter(d=>V.outcome(d).type!=='loss'),out=rest.filter(d=>V.outcome(d).type==='loss');
-    if(!live.length||!out.length)return '<div class="match-grid">'+teamFirst(rest).map(matchCard).join('')+'</div>';
+    if(!live.length||!out.length)return '<div class="match-grid">'+teamFirst(rest).map(d=>matchCard(d)).join('')+'</div>';
     return groupBlock('생존',live)+groupBlock('탈락',out);
   }
   // 라운드 설명: 프로그램 분석 페이지(format-stories.js, format-analysis.js)에 출처와 함께 정리된 규칙과 위키 기록만으로 썼다.
