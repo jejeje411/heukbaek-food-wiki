@@ -3,6 +3,7 @@
   const DATA=window.WIKI_DATA, competition=window.WikiCompetition;
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const chefResources=JSON.parse($('#chef-resource-data')?.textContent||'{}');
+  const chefEnglishNames=JSON.parse($('#chef-english-names')?.textContent||'{}');
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>';
   const bookmark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
@@ -261,7 +262,9 @@
     const contacts=seasons.find(chef=>chefResources[chef.id])?.id;
     const realName=c.team==='black'&&c.name&&c.nickname&&c.nickname!==c.name?` <small class="profile-nickname">${esc(c.name)}</small>`:'';
     const portrait=chefProfilePortrait(c,seasons,portraitId);
-    const profileHeading=`<div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${chefContacts(contacts)}${results}`;
+    const englishName=chefEnglishNames[c.id];
+    const englishNameLine=englishName?`<p class="profile-english-name" lang="en">${esc(englishName)}</p>`:'';
+    const profileHeading=`<div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${englishNameLine}${chefContacts(contacts)}${results}`;
     $('#detailDialog').removeAttribute('data-auto-team');
     $('#detailDialog').removeAttribute('data-white-alliance');
     $('#detailDialog').dataset.team=c.team;delete $('#dialogBody').dataset.dishId;
