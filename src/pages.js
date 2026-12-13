@@ -358,7 +358,8 @@
       }else notFound();focus=$('#detailTitle');
     }else if(route.type==='chef'){
       const c=chefs.get(route.id);$('#detailDialog').hidden=false;
-      if(c){archive.openChef(route.id);archive.trackPageView('chef',route.id);document.body.dataset.detailTeam=c.team;
+      const portraitId=anchor==='chef-record'?$('#dialogBody [data-portrait-choice][aria-pressed="true"]')?.dataset.portraitChoice:undefined;
+      if(c){archive.openChef(route.id,portraitId);archive.trackPageView('chef',route.id);document.body.dataset.detailTeam=c.team;
         $('#detailListLink').href='#chefs';$('#detailListLink').textContent='셰프 목록 보기 ↗';document.title=competition.display(c)+' 셰프 | 흑백요리사 요리 위키';
       }else notFound();focus=(anchor==='chef-record'&&$('#chefRecordTitle'))||$('#detailTitle');
     }else if(route.type==='rounds'){

@@ -7,9 +7,10 @@
   const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>';
   const bookmark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>';
   const chefsById=new Map(DATA.chefs.map(c=>[c.id,c]));const chefFor=competition.chefFor;
+  const kimDoyunSeason2Id='406ff0567df880ff8e99c79cf0b10815';
   const sharedChefSeasons=[
     ['s1-white-9aeff0567df8832b85f28161a01bf9e1','406ff0567df880efab5ed94b148dd2ff'],
-    ['s1-white-e65ff0567df88395b79b01748dae0bdb','406ff0567df880ff8e99c79cf0b10815']
+    ['s1-white-e65ff0567df88395b79b01748dae0bdb',kimDoyunSeason2Id]
   ];
   const viewsEndpoint=document.querySelector('meta[name="wiki-view-api"]')?.content.trim()||'';
   const viewCounts=new Map();
@@ -226,7 +227,32 @@
     </details>`:'';
     return `<div class="profile-contacts">${personal}${dining}</div>`;
   }
-  function openChef(id){
+  function chefProfilePortrait(chef,seasons,portraitId){
+    const portraits=window.WikiChefPortraits;
+    const available=seasons.filter(entry=>entry.id!==kimDoyunSeason2Id&&portraits.photoUrl(entry));
+    if(available.length<2)return available.length?portraits.profile(available[0]):'';
+
+    const selected=available.find(entry=>entry.id===portraitId)
+      ||available.find(entry=>entry.id===chef.id)||available[0];
+    const panels=available.map(entry=>`<div data-profile-portrait="${esc(entry.id)}"${entry===selected?'':' hidden'}>${portraits.profile(entry)}</div>`).join('');
+    const buttons=available.map(entry=>`<button type="button" data-portrait-choice="${esc(entry.id)}" aria-label="시즌 ${entry.season} 포스터" aria-pressed="${entry===selected}">0${entry.season}</button>`).join('');
+    return `<div class="profile-portrait-switcher">
+      ${panels}
+      <div class="profile-portrait-seasons" role="group" aria-label="포스터 시즌"><span aria-hidden="true">SEASON</span>${buttons}</div>
+    </div>`;
+  }
+  $('#dialogBody').addEventListener('click',event=>{
+    const choice=event.target.closest('[data-portrait-choice]');
+    if(!choice)return;
+    const switcher=choice.closest('.profile-portrait-switcher');
+    switcher.querySelectorAll('[data-profile-portrait]').forEach(panel=>{
+      panel.hidden=panel.dataset.profilePortrait!==choice.dataset.portraitChoice;
+    });
+    switcher.querySelectorAll('[data-portrait-choice]').forEach(button=>{
+      button.setAttribute('aria-pressed',String(button===choice));
+    });
+  });
+  function openChef(id,portraitId){
     const c=chefsById.get(id)||DATA.chefs.find(c=>c.name===id&&c.season===state.season);if(!c)return;
     const chefIds=sharedChefSeasons.find(seasons=>seasons.includes(c.id));
     const seasons=chefIds?chefIds.map(chefId=>chefsById.get(chefId)).filter(Boolean):[c];
@@ -234,7 +260,7 @@
     const results=seasons.map(chef=>`<p class="profile-final">${esc(chef.standingLabel)}${chef.finalRank > 2 ? `<span class="profile-elimination">${esc(chef.finalLabel)}</span>` : ''}${seasons.length>1?` (시즌 ${chef.season})`:''}</p>`).join('');
     const contacts=seasons.find(chef=>chefResources[chef.id])?.id;
     const realName=c.team==='black'&&c.name&&c.nickname&&c.nickname!==c.name?` <small class="profile-nickname">${esc(c.name)}</small>`:'';
-    const portrait=window.WikiChefPortraits.profile(c);
+    const portrait=chefProfilePortrait(c,seasons,portraitId);
     const profileHeading=`<div class="profile-seasons">${seasonTags}</div><h1 id="detailTitle" tabindex="-1">${esc(competition.display(c))}${realName}</h1>${chefContacts(contacts)}${results}`;
     $('#detailDialog').removeAttribute('data-auto-team');
     $('#detailDialog').removeAttribute('data-white-alliance');
