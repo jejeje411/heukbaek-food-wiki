@@ -4,7 +4,10 @@
   const escape = value => String(value).replace(/[&<>"']/g, character =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[character]);
 
-  // A returning chef has a separate photo and source for each season.
+  const portraitAliases = new Map([
+    ['406ff0567df880ff8e99c79cf0b10815', 's1-white-e65ff0567df88395b79b01748dae0bdb'], // 김도윤
+  ]);
+  const portraitId = chef => portraitAliases.get(chef?.id) || chef?.id;
   const sources = new Map();
   function credit(url, label, ids) {
     for (const id of ids) sources.set(id, {url, label});
@@ -30,7 +33,6 @@
       '406ff0567df8803b8ae5f00e3e8b26ce', // 김성운
       '406ff0567df8807e991ad7e98e5e078a', // 김건
       '406ff0567df880de969decb0fb6750f7', // 천상현
-      '406ff0567df880ff8e99c79cf0b10815', // 김도윤
     ]);
   credit('https://nahonjabonda.blogspot.com/2025/12/culinary-class-wars-season-2-white-spoon-chefs-information.html',
     '넷플릭스 코리아 / Nahonjabonda 백수저', [
@@ -109,7 +111,8 @@
     ]);
 
   function photoUrl(chef) {
-    return sources.has(chef?.id) ? 'assets/chef-portraits/' + encodeURIComponent(chef.id) + '.webp' : '';
+    const id = portraitId(chef);
+    return sources.has(id) ? 'assets/chef-portraits/' + encodeURIComponent(id) + '.webp' : '';
   }
 
   function image(chef, alt, lazy = false) {
@@ -119,11 +122,11 @@
   }
 
   function card(chef) {
-    return sources.has(chef?.id) ? image(chef, '', true) : '';
+    return sources.has(portraitId(chef)) ? image(chef, '', true) : '';
   }
 
   function profile(chef) {
-    const source = sources.get(chef?.id);
+    const source = sources.get(portraitId(chef));
     if (!source) return '';
     return `<figure class="profile-portrait" data-photo-source="${escape(source.url)}">
       ${image(chef, display(chef) + ' 셰프')}
@@ -132,7 +135,7 @@
   }
 
   function quiz(chef) {
-    if (!sources.has(chef?.id)) return '';
+    if (!sources.has(portraitId(chef))) return '';
     return `<a class="quiz-chef-portrait" href="#chef/${encodeURIComponent(chef.id)}">
       ${image(chef, '')}<span>${escape(display(chef))} 셰프 보기 ↗</span>
     </a>`;

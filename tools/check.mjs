@@ -86,25 +86,26 @@ export async function check() {
   const portraits = runtime.window.WikiChefPortraits;
   const directory = 'assets/chef-portraits/';
   const portraitFiles = new Set((await readdir(path.join(sourceRoot, directory))).filter(name => name.endsWith('.webp')));
-  let portraitCount = 0;
+  const usedPortraits = new Set();
   for (const chef of data.chefs) {
-    const filename = encodeURIComponent(chef.id) + '.webp';
-    const file = directory + filename;
+    const file = portraits.photoUrl(chef);
     const card = portraits.card(chef);
     const profile = portraits.profile(chef);
     const quiz = portraits.quiz(chef);
-    if (!portraitFiles.has(filename) && !card && !profile && !quiz) continue;
-    if (!card.includes(`src="${file}"`) || !profile.includes(`src="${file}"`) ||
+    if (!file && !card && !profile && !quiz) continue;
+    const filename = path.posix.basename(file);
+    if (file !== directory + filename || !portraitFiles.has(filename) ||
+        !card.includes(`src="${file}"`) || !profile.includes(`src="${file}"`) ||
         !profile.includes('data-photo-source="https://') || profile.includes('<a ') ||
         !quiz.includes(`src="${file}"`) || !quiz.includes(`href="#chef/${encodeURIComponent(chef.id)}"`)) {
       throw new Error('셰프 사진과 퀴즈 연결을 확인하세요: ' + competition.display(chef));
     }
     const asset = await stat(path.join(sourceRoot, file));
     if (!asset.isFile() || !asset.size) throw new Error('셰프 사진 없음: ' + file);
-    portraitFiles.delete(filename);
-    portraitCount++;
+    usedPortraits.add(filename);
   }
-  if (portraitFiles.size) throw new Error('셰프와 연결되지 않은 사진: ' + [...portraitFiles].join(', '));
+  const unusedPortraits = [...portraitFiles].filter(file => !usedPortraits.has(file));
+  if (unusedPortraits.length) throw new Error('셰프와 연결되지 않은 사진: ' + unusedPortraits.join(', '));
   const photos = new Set(data.dishes.map(d => d.photo).filter(Boolean));
   for (const photo of photos) {
     const file = path.resolve(sourceRoot, photo);
@@ -126,7 +127,7 @@ export async function check() {
   for(const id of ['seasonChangesTitle','proposalTitle','proposal-judges','proposal-balance','proposal-hidden']) if(!html.includes(`id="${id}"`)) throw new Error('분석 탐색 위치 누락: '+id);
   const pages=await readFile(path.join(sourceRoot,'pages.js'),'utf8');
   if(!pages.includes("'changes':'#seasonChangesTitle'")||!pages.includes("'proposals':'#proposalTitle'")) throw new Error('새 분석 구역 바로가기 확인 필요');
-  console.log(`확인 완료: 요리 기록 ${data.dishes.length}개, 셰프 ${data.chefs.length}명, 셰프 사진 ${portraitCount}개, 요리 사진 ${photos.size}개`);
+  console.log(`확인 완료: 요리 기록 ${data.dishes.length}개, 셰프 ${data.chefs.length}명, 셰프 사진 ${usedPortraits.size}개, 요리 사진 ${photos.size}개`);
   return data;
 }
 

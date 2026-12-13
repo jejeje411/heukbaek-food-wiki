@@ -14,8 +14,7 @@
     ['술 빚는 윤주모','윤나라'],['서울 엄마','우정욱'],['뉴욕에 간 돼지곰탕','옥동식'],['4평 외톨이','김상훈'],['쓰리스타 킬러','안진호'],['아기 맹수','김시현'],['요리괴물','이하성'],['프렌치 파파','타미 리 (이동준)'],['중식 마녀','이문정'],['삐딱한 천재','이찬양'],['바베큐연구소장','유용욱'],['키친 보스','김호윤'],['반찬술사','김시연'],['칼마카세','신현도'],['무쇠팔','박주성'],['유행왕','김훈'],['안녕 봉주르','고효일 (마티유 몰스)'],['천생연분','박가람'],['부채도사','김태우']
   ];
   const labels={1:[['1','1R 흑수저 결정전'],['2','2R 흑백 대전'],['3','3R 팀전'],['revival','패자부활전'],['4a','4R 레스토랑'],['5a','5-1R 인생을 요리하라'],['5b','5-2R 요리 지옥'],['6','결승']],2:[['1','1R 결정전'],['2','2R 흑백 대전'],['3','3R 팀전'],['revival','패자부활전'],['4a','4-1R 연합전'],['4b','4-2R 사생전'],['5a','5-1R 요리 천국'],['5b','5-2R 요리 지옥'],['6','결승']]};
-  const unique=xs=>[...new Map(xs.map(x=>[x.season+'|'+x.id,x])).values()];
-  const list=unique(data.dishes);
+  const list=data.dishes;
   const source=(url,label='출처')=>url&&!/notion\.(?:com|so)/i.test(url)?'<a class="inline-source" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':'';
   const row=(d,label)=>d.factRows?.find(f=>f.label===label);
   function matches(c,name){return [c.name,c.nickname,...(c.aliases||[])].filter(Boolean).some(a=>norm(a)===norm(clean(name)));}
@@ -30,34 +29,21 @@
     }
     return names;
   };
-  const dishById=new Map(data.dishes.map(d=>[d.id,d]));
-  const dishIdentity=d=>norm(d.title)+'|'+[...new Set(nameList(d).map(norm))].sort().join(',');
-  const allianceGroups=new Map();
-  for(const dish of data.dishes.filter(d=>d.roundKey==='4a')){
-    const key=dish.season+'|'+dishIdentity(dish);
-    const group=allianceGroups.get(key)||[];
-    group.push(dish);
-    allianceGroups.set(key,group);
+  const dishById=new Map(list.map(dish=>[dish.id,dish]));
+  for(const dish of list){
+    for(const id of dish.legacyIds||[])dishById.set(id,dish);
   }
-  const sharedDishById=new Map();
-  for(const group of allianceGroups.values()){
-    const white=group.find(d=>d.team==='white');
-    if(!white||!group.some(d=>d.team==='black'))continue;
-    for(const dish of group)sharedDishById.set(dish.id,white);
-  }
-  const isSharedDish=d=>sharedDishById.has(d.id);
+  const isSharedDish=d=>d.mixedTeam===true;
   const isWhiteAlliance=d=>d.season===2&&d.roundKey==='4a'&&d.team==='white'&&!isSharedDish(d);
-  const dishRecord=id=>sharedDishById.get(id)||dishById.get(id);
-  const singleDishCards=dishes=>[...new Set(dishes.map(d=>sharedDishById.get(d.id)||d))];
-  const archiveDishes=singleDishCards(data.dishes);
+  const dishRecord=id=>dishById.get(id);
+  const archiveDishes=list;
   const themeTeam=()=>document.documentElement.dataset.theme==='dark'?'black':'white';
   const dishTeam=(d,team)=>isWhiteAlliance(d)?'white':team||(isSharedDish(d)?themeTeam():d.team);
   const dishHref=(d,team)=>{
-    const shared=sharedDishById.get(d.id);
-    if(shared)return '#dish/'+shared.id+(team?'/'+team:'');
+    if(isSharedDish(d))return '#dish/'+d.id+(team?'/'+team:'');
     return '#dish/'+d.id+'/'+(team||d.team);
   };
-  function records(c){return unique(data.dishes.filter(d=>d.season===c.season&&(c.dishes?.includes(d.id)||nameList(d).some(n=>matches(c,n)))));}
+  function records(c){return list.filter(d=>d.season===c.season&&(c.dishes?.includes(d.id)||nameList(d).some(n=>matches(c,n))));}
   function lastRecord(c,dishes){return [...dishes].sort((a,b)=>labels[c.season].findIndex(x=>x[0]===a.roundKey)-labels[c.season].findIndex(x=>x[0]===b.roundKey)).at(-1);}
   const restaurantEliminations=new Set(['이미영','송하슬람','조광효','임태훈','이영숙','남정석','안유성']);
   function eliminated(c,k,ds){
@@ -152,7 +138,7 @@
       return chef.id===c.id?`<span aria-current="page">${text}</span>`:`<a href="#chef/${esc(chef.id)}">${text}</a>`;
     }).join('')}</nav>`:'';
     return '<section class="detail-section round-profile"><header class="profile-record-heading"><h3 id="chefRecordTitle">라운드별 요리와 생존 기록</h3>'+seasonLinks+'</header><p>확보된 요리 및 결과 기준으로 표시합니다. 팀 요리에는 해당 팀 참가 기록을 함께 표시합니다.</p><div class="round-profile-grid">'+labels[c.season].map(([k,label],i)=>{
-      const entries=singleDishCards(ds.filter(d=>d.roundKey===k));
+      const entries=ds.filter(d=>d.roundKey===k);
       const out=entries.length&&eliminated(c,k,entries);
       const restaurant=c.season===1&&k==='4a';
       const dishes=entries.map(d=>{
@@ -209,11 +195,7 @@
     const reviewTitle='심사위원 반응과 평가';
     const reviews=prose.filter(s=>s.title===reviewTitle).flatMap(s=>s.paragraphs);
     const audience=prose.filter(s=>s.title==='시식단 반응').flatMap(s=>s.paragraphs);
-    const other=prose.filter(s=>s.title!==reviewTitle&&s.title!=='시식단 반응'&&!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
-    // Only existing, explicitly attributed commentary is shown in the judge section.
-    const recordedReaction=other.filter(p=>/(백종원|안성재|심사위원)/.test(p.text)&&/평가|극찬|칭찬|지적|아쉽|느꼈|느끼|맛이|맛을|식감|풍미|선택|점수|\d+\s*점|표를|투표|심사|판정/.test(p.text));
-    const reaction=[...reviews,...recordedReaction];
-    const story=other.filter(p=>!recordedReaction.includes(p));
+    const story=prose.filter(s=>s.title!==reviewTitle&&s.title!=='시식단 반응'&&!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
     const section=(title,body)=>'<section class="detail-section"><h3>'+title+'</h3>'+body+'</section>';
     const paras=a=>a.map(p=>'<p>'+p.html+'</p>').join('');
     const rival=matchMap.get(d.id);
@@ -223,7 +205,7 @@
     return section('미션과 평가 방식','<p>'+esc(roundLabel)+'</p><p>'+esc(mission)+' '+source(d.roundSource||d.url)+'</p><a class="round-stage-link" href="'+roundHref(d.season,d.roundKey)+'">이 라운드 전체 대진과 결과 보기</a>')+
       ((paras(description)||d.ingredients)?section('설명과 재료',paras(description)||'<p>'+esc(d.ingredients)+'</p>'):'')+
       (story.length?section('요리에 담긴 서사와 방송 장면',paras(story)):'')+
-      ((judgeComparison||reaction.length)?section(reviewTitle,judgeComparison?(judgeComparison+(reaction.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reaction)+'</details>':'')):paras(reaction)):'')+
+      ((judgeComparison||reviews.length)?section(reviewTitle,judgeComparison?(judgeComparison+(reviews.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reviews)+'</details>':'')):paras(reviews)):'')+
       (audience.length?section('시식단 반응',paras(audience)):'')+
       (rival?'<aside class="detail-section related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'')+'</small></aside>':'');
   }
@@ -335,17 +317,11 @@
     nav.classList.toggle('is-stuck',window.scrollY>0&&nav.getBoundingClientRect().top<=top+1);
   }
   if(typeof window.addEventListener==='function'){window.addEventListener('scroll',placeRoundNav,{passive:true});window.addEventListener('resize',placeRoundNav);}
-  // 흑수저 목록과 백수저 목록에 같은 요리가 따로 적힌 경우(연합전 등) 대진 화면에서는 한 장으로 보여준다.
-  // 같은 라운드에서 요리 이름과 셰프 구성이 같으면 같은 요리로 본다. 데이터는 바꾸지 않는다.
-  function oneDish(records){
-    const seen=new Set();
-    return singleDishCards(records).filter(d=>{const key=dishIdentity(d);if(seen.has(key))return false;seen.add(key);return true;});
-  }
   const fold=(cls,title,body)=>body?'<details class="round-fold '+cls+'"><summary>'+title+'</summary><div class="round-fold-body">'+body+'</div></details>':'';
   function renderRounds(s,k){
     const order='score';
     s=Number(s)===1?1:2;k=labels[s].some(x=>x[0]===k)?k:'2';
-    const records=window.WikiRoundVisual.ordered(oneDish(list.filter(d=>d.season===s&&d.roundKey===k)),s,k,order),pairs=(pairGroups.get(s+'|'+k)||[]).map(sidePair),paired=new Set(pairs.flat().map(d=>d.id));
+    const records=window.WikiRoundVisual.ordered(list.filter(d=>d.season===s&&d.roundKey===k),s,k,order),pairs=(pairGroups.get(s+'|'+k)||[]).map(sidePair),paired=new Set(pairs.flat().map(d=>d.id));
     const label=labels[s].find(x=>x[0]===k)[1],eps=episodeRange(records),cross=pairs.length&&pairs.every(([a,b])=>a.team==='black'&&b.team==='white');
     const fmt=window.WikiAnalysis.formats?.[s]?.[k],judges=k==='5a'?window.WikiAnalysis.roundJudges(s,k):'',judgeTitle='심사위원별 점수 비교 보기';
     const rest=records.filter(d=>!paired.has(d.id));

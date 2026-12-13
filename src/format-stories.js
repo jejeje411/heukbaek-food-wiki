@@ -3,7 +3,7 @@
   const byId = new Map(window.WIKI_DATA.dishes.map(dish => [dish.id, dish]));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const round = (season, key, label) => [`#rounds/${season}/${key}`, label];
-  const dish = (id, label) => [`#dish/${id}/${byId.get(id).team}`, label || byId.get(id).title];
+  const dish = (id, label, team = byId.get(id).team) => [`${window.WikiCompetition.dishHref(byId.get(id), team)}`, label || byId.get(id).title];
   const cite = (href, label) => `<a href="${escape(href)}"${href.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(label)}</a>`;
   const producers = ['https://www.cineplay.co.kr/ko-kr/articles/25124', '제작진 인터뷰'];
   const finalist = ['https://www.yna.co.kr/view/AKR20260116094300005', '최강록 인터뷰'];
@@ -41,7 +41,7 @@
       before:'팀원 한 명을 방출하는 절차가 있었다. 이후 팀마다 식당을 열고 메뉴와 가격을 정해 매출을 겨뤘다.',
       after:'두 요리사가 한 조가 되어 요리를 만들었다. 연합전에서 바로 진출하지 못한 일부 참가자는 다시 1:1로 겨뤘다.',
       why:'제작진은 방출 규칙과 레스토랑 미션에 대한 반응을 보고, 이번에는 요리하는 모습에 더 집중하자고 했다.',
-      refs:[producers], evidence:[['시즌 1 매출 1위','477만 4,000원','최현석 팀의 영업 매출',round(1,'4a','레스토랑 미션')],['시즌 2 연합전 1위','박포갈비와 무생채 쌈','임성근과 술 빚는 윤주모가 함께 톱 7로 갔다.',dish('408ff0567df8807f9b00ecdcf8f43310','요리 기록'),'408ff0567df8807f9b00ecdcf8f43310']],
+      refs:[producers], evidence:[['시즌 1 매출 1위','477만 4,000원','최현석 팀의 영업 매출',round(1,'4a','레스토랑 미션')],['시즌 2 연합전 1위','박포갈비와 무생채 쌈','임성근과 술 빚는 윤주모가 함께 톱 7로 갔다.',dish('406ff0567df880048307ebbc88897252','요리 기록','black'),'406ff0567df880048307ebbc88897252']],
       gained:['한 접시에서 만난 두 사람의 방식','얼마에 팔지보다, 서로 다른 조리법과 아이디어가 한 요리에서 어우러지는지가 관심사가 됐다.'],
       cost:['손님과 매출로 보던 것의 공백','손님이 어떤 메뉴를 고르고, 요리사가 그 선택을 어떻게 읽는지까지는 연합전에서 보기 어렵다.'] },
     { key:'heaven', tab:'요리 천국', stage:'준결승 1차', title:'다섯 번의 도전보다 강했던 한 접시',

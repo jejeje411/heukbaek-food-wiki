@@ -91,6 +91,8 @@
   // First vote, not the subsequent negotiated decision, with individual selections explicitly recorded.
   const knownVotes=[
     ['408ff0567df8801298e0ce1e4d51df97','406ff0567df88073bae9ff69ef26d6f9','재투표에서는 정호영의 요리를 선택했다.','재투표에서는 서울 엄마의 요리를 선택했다.'],
+    ['408ff0567df880e8aa27c9d38ce09c58','406ff0567df880708d30e23a04622d65','카르파치오가 보섭살의 육향을 더 잘 살렸다고 평했다.',null],
+    ['406ff0567df880df9ab6cc390a5b180d','408ff0567df8806e9720fc6d5695dd4c',null,null],
     ['409ff0567df880a6b02ce0f1ff5dfa56','06eff0567df882d3b1ac813c2f5c3afa','시래기의 새콤한 향을 느끼고 중국식 절임채소의 역할을 한 점을 짚었다.',null],
     ['409ff0567df880f4b8e9f54d00f4a2c5','435ff0567df8839f9d430138e083761b',null,null],
     ['409ff0567df88048bb2ffdf4f4d2348a','accff0567df8825690ad01cb9f4fc0c0',null,null],

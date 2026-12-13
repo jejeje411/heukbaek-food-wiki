@@ -244,7 +244,7 @@ const wikiResultShare = (() => {
     ['409ff0567df88079850bedf0d79ca246','world','world sea fresh fine'],
     ['0fbff0567df88373b5b681a9e9290ae0','world','world sea casual classic fresh'],
     ['408ff0567df8809a9e39ec2010d48373','world','world sea comfort classic slow'],
-    ['408ff0567df88092badacbb54615adb7','world','world fresh casual fine'],
+    ['406ff0567df8806d933ad4efc3763fce','world','world fresh casual fine'],
     ['409ff0567df880e9ac8cc8adefd6f5f5','adventure','fusion korean world comfort classic'],
     ['409ff0567df8807da246c049df8089af','adventure','fusion korean world bold sea'],
     ['409ff0567df880f6b939c6d8f25d4a2c','adventure','fusion japanese fresh fine korean'],
