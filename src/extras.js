@@ -730,13 +730,14 @@ const wikiResultShare = (() => {
   const resultKey = () => cupType + '|' + cupScope;
   const allCandidates = type => type === 'dish' ? uniqueDishes : chefs;
   const candidates = () => allCandidates(cupType).filter(item => inScope(item, cupScope));
+  const rankBox = document.querySelector('#cupRank');
   const rankStatus = document.querySelector('#cupRankStatus');
   const ranks = document.querySelector('#cupRanks');
   const refreshRank = document.querySelector('#cupRefreshRank');
   refreshRank.hidden = !voteEndpoint;
 
   async function loadRanking() {
-    if (!voteEndpoint) return;
+    if (!voteEndpoint || rankBox.closest('[hidden]')) return;
     rankRequest?.abort();
     const request = new AbortController();
     rankRequest = request;
@@ -869,6 +870,8 @@ const wikiResultShare = (() => {
 
   function cupSetup() {
     cup = null;
+    rankBox.hidden = true;
+    rankRequest?.abort();
     cupBox.innerHTML = `<form class="taste-intro taste-stage" id="cupSetup">
       ${introCopy({
         kicker: 'PLAY / IDEAL TYPE WORLDCUP', id: 'playWorldcupTitle', motto: '내 취향의<br>마지막 한 표.',
@@ -983,6 +986,8 @@ const wikiResultShare = (() => {
       fileName: 'heukbaek-worldcup.png',
     });
     focus(cupBox.querySelector('#cupWinnerTitle'));
+    rankBox.hidden = false;
+    loadRanking();
     if (voteEndpoint) {
       const status = cupBox.querySelector('#cupVoteStatus');
       const retry = cupBox.querySelector('#cupVoteRetry');
@@ -1008,7 +1013,6 @@ const wikiResultShare = (() => {
       return;
     }
     updateCupSetup();
-    loadRanking();
   });
   cupBox.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -1046,7 +1050,7 @@ const wikiResultShare = (() => {
       const item = views[view];
       const heading = gamesPage.querySelector(item.root + ' h1');
       gamesPage.setAttribute('aria-label', item.title);
-      if (view === 'worldcup') loadRanking();
+      if (view === 'worldcup' && cup?.winner) loadRanking();
       return {heading, title: item.title};
     },
   };

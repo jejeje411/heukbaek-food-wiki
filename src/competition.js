@@ -206,10 +206,13 @@
   function dishSections(d,roundLabel){
     const prose=(d.sections||[]).filter(s=>!s.title.includes('한 줄')&&!/실제 요리|레시피/.test(s.title));
     const description=prose.filter(s=>/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
-    const other=prose.filter(s=>!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
+    const reviewTitle='심사위원 반응과 평가';
+    const reviews=prose.filter(s=>s.title===reviewTitle).flatMap(s=>s.paragraphs);
+    const other=prose.filter(s=>s.title!==reviewTitle&&!/설명|재료/.test(s.title)).flatMap(s=>s.paragraphs);
     // Only existing, explicitly attributed commentary is shown in the judge section.
-    const reaction=other.filter(p=>/(백종원|안성재|심사위원)/.test(p.text)&&/평가|극찬|칭찬|지적|아쉽|느꼈|느끼|맛이|맛을|식감|풍미|선택|점수|\d+\s*점|표를|투표|심사|판정/.test(p.text));
-    const story=other.filter(p=>!reaction.includes(p));
+    const recordedReaction=other.filter(p=>/(백종원|안성재|심사위원)/.test(p.text)&&/평가|극찬|칭찬|지적|아쉽|느꼈|느끼|맛이|맛을|식감|풍미|선택|점수|\d+\s*점|표를|투표|심사|판정/.test(p.text));
+    const reaction=[...reviews,...recordedReaction];
+    const story=other.filter(p=>!recordedReaction.includes(p));
     const section=(title,body)=>'<section class="detail-section"><h3>'+title+'</h3>'+body+'</section>';
     const paras=a=>a.map(p=>'<p>'+p.html+'</p>').join('');
     const rival=matchMap.get(d.id);
@@ -219,7 +222,7 @@
     return section('미션과 평가 방식','<p>'+esc(roundLabel)+'</p><p>'+esc(mission)+' '+source(d.roundSource||d.url)+'</p><a class="round-stage-link" href="'+roundHref(d.season,d.roundKey)+'">이 라운드 전체 대진과 결과 보기</a>')+
       ((paras(description)||d.ingredients)?section('설명과 재료',paras(description)||'<p>'+esc(d.ingredients)+'</p>'):'')+
       (story.length?section('요리에 담긴 서사와 방송 장면',paras(story)):'')+
-      ((judgeComparison||reaction.length)?section('심사위원 반응과 평가',judgeComparison?(judgeComparison+(reaction.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reaction)+'</details>':'')):paras(reaction)):'')+
+      ((judgeComparison||reaction.length)?section(reviewTitle,judgeComparison?(judgeComparison+(reaction.length?'<details class="judge-more"><summary>관련 방송 기록 더 보기</summary>'+paras(reaction)+'</details>':'')):paras(reaction)):'')+
       (rival?'<aside class="detail-section related-match"><span>같은 대결의 상대 요리</span>'+dishLink(rival)+'<small>'+esc(rival.result||'')+'</small></aside>':'');
   }
   // 대진 카드: 시즌과 회차는 라운드 머리말에 한 번만 표시하고, 결과는 배지 하나로만 보여준다. 상세 결과 문구는 요리 상세 화면에서 본다.
